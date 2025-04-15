@@ -1,0 +1,40 @@
+<?php
+
+use Entities\Base;
+use Doctrine\Common\Collections\ArrayCollection;
+
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Alunos extends MY_AdminActions {
+
+	public $searchFields = [
+		'name' => 'Nome',
+	];
+  public $path = 'alunos/';
+  public $documentos = [];
+  
+	public function __construct()
+	{
+		parent::__construct();
+	
+
+	}  
+
+	public function verAluno($idAluno)
+	{
+		$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $idAluno]);
+
+		$treinos = $this->doctrine->em->getRepository('Entities\Treino')->findBy(['aluno' => $aluno, 'status' => \Entities\Base::ACTIVED]);
+		$medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(['aluno' => $aluno, 'status' => \Entities\Base::ACTIVED]);
+		$pagamento = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['aluno' => $aluno, 'status' => \Entities\Base::ACTIVED]);
+
+		$this->data['treinos'] = $treinos;
+		$this->data['pagamento'] = $pagamento;
+		$this->data['medidas'] = $medidas;
+		$this->data['object'] = $aluno;
+
+		return $this->render('edit');
+	}
+
+
+}

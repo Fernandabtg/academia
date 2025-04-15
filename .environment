@@ -1,0 +1,28 @@
+type = development
+hostname = localhost
+username = root
+password =
+
+database = proj_academia
+
+dbdriver = mysqli
+char_set = utf8
+
+protocol = http
+
+primary_color = "#cc2d2d"
+secondary_color = "#3f3f3f"
+
+project_name = "Vibe"
+
+logo_img = "assets/img/image.png"
+logo_email = "assets/img/image.png"
+logo_colorida = "assets/img/image.png"
+logo_cinza = "assets/img/image.png"
+
+
+font-roman = "roboto"
+font-bold = "roboto"
+
+iframe_user = 123
+iframe_token = 123

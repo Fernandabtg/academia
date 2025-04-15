@@ -1,0 +1,63 @@
+.invoice {
+    min-width: 1100px;
+    max-width: 1170px;
+}
+
+.i-logo {
+        width: 150px;
+}
+
+.i-table {
+    .highlight { 
+        background-color: #eee; 
+        border-bottom: 1px solid darken(#eee, 3%); 
+    }
+    
+    td.highlight {
+        font-size: 14px;
+        font-weight: 500;
+    }
+}
+
+.mostrarBack {
+    -webkit-print-color-adjust: exact; 
+}
+
+.tabelaInvoice {
+    padding: 5px; 
+    background: #efefef; 
+    text-align: center;  
+    -webkit-print-color-adjust: exact; 
+    
+}
+
+.classTd {
+    vertical-align: baseline !important;
+    padding: 5px !important;
+    padding-left: 20px !important;
+}
+
+@media print 
+{
+    @page {
+      size: A4; /* DIN A4 standard, Europe */
+      margin: 0.5cm;
+    }
+    html, body {
+        width: 190mm;
+        /* height: 297mm; */
+        height: 282mm;
+        font-size: 11px;
+        background: #FFF;
+        overflow:visible;
+        padding:10mm;
+        padding-top: 0mm;
+    }
+    body {
+        padding-top:15mm;
+    }
+
+    .page-break { 
+        page-break-before: always; 
+    }
+}

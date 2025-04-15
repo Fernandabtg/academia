@@ -1,0 +1,91 @@
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+	RewriteEngine on
+
+	##############################################
+	# Redireciona para a página 404 caso:        #
+	# 1. O arquivo requisitado seja um diretório #
+	# 2. Esteja dentro das pastas restritas.     #
+	##############################################
+
+
+
+
+ 	<IfModule mod_ssl.c>
+		#RewriteCond %{HTTPS} !=on
+		#RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+	</IfModule>
+
+
+	RewriteCond $1 ^(application|system) [OR]
+	RewriteCond %{REQUEST_FILENAME} -d
+	RewriteRule ^(.*)$ index.php/error/e_404rror
+
+	RewriteCond $1 ^(uploads/empresa|uploads/beneficiario) [OR]
+	RewriteCond %{REQUEST_FILENAME} !-f
+	RewriteRule ^(.*)$ index.php/$1 [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+	Header set Cache-Control "public"
+</IfModule>
+
+<Files ".environment">
+	Order Allow,Deny
+	Deny from all
+</Files>
+
+<Files ".gitignore">
+	Order Allow,Deny
+	Deny from all
+</Files>
+
+<Files ".editorconfig">
+	Order Allow,Deny
+	Deny from all
+</Files>
+
+<Files "readme.md">
+	Order Allow,Deny
+	Deny from all
+</Files>
+
+<Files "package.json">
+	Order Allow,Deny
+	Deny from all
+</Files>
+
+<Files "composer.json">
+	Order Allow,Deny
+	Deny from all
+</Files>
+
+<Files "cli-config.php">
+	Order Allow,Deny
+	Deny from all
+</Files>
+
+<IfModule mod_expires.c>
+	ExpiresActive On
+	ExpiresByType text/css "access plus 1 year"
+	ExpiresByType application/javascript "access plus 1 year"
+	ExpiresByType image/gif "access plus 1 year"
+	ExpiresByType image/png "access plus 1 year"
+	ExpiresByType image/jpg "access plus 1 year"
+	ExpiresByType image/jpeg "access plus 1 year"
+	ExpiresByType image/x-icon "access plus 1 year"
+</IfModule>
+
+FileETag MTime Size
+
+
+# Escreve o log dos eventos ocorridos no arquivo especificado.
+#RewriteLog /public_html/log_htaccess.log
+
+# o invés de permitir o 'loop infinito' de redirecionamento, limita para X vezes
+#MaxRedirects=10
+
+# Não deixa listar os arquivos de de todos os diretórios caso não haja index.html da vida 
+Options All -Indexes
+

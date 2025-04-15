@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #a9a9a9;
+        stroke-width: 0px;
+      }
+    </style>
+  </defs>
+  <path id="Caminho_137" data-name="Caminho 137" class="cls-1" d="m18.87,46.69h22.27v-5.56h-22.27v5.56Zm0-11.13h22.27v-5.56h-22.27v5.56Zm-5.57,22.27c-3.07-.01-5.55-2.5-5.56-5.56V7.73c-.02-1.48.57-2.9,1.64-3.93,1.03-1.06,2.45-1.65,3.93-1.63h22.26l16.7,16.7v33.4c-.01,3.07-2.5,5.55-5.56,5.56H13.3Zm19.48-36.18V7.73H13.3v44.52h33.4v-30.61h-13.92ZM13.3,7.73"/>
+</svg>
