@@ -56,44 +56,7 @@ $route['sitemap.xml']                                                = 'Sitemap/
 $route['404_override']                                               = 'Empresa/error404';
 $route['translate_uri_dashes']                                       = FALSE;
 
-// PORTAL CREDENCIAMENTO
-
-
-$route['prestador/cadastrar']                                      = 'Prestador/Main/cadastrar';
-$route['prestador/atualizar/(:any)']                               = 'Prestador/Main/atualizar/$1';
-$route['prestador/preencher-outorga/(:any)']                       = 'Prestador/Main/verPreencherOutorga/$1';
-$route['prestador/aprovar-status-outorga/(:any)']                  = 'Prestador/Main/aprovarOutorga/$1';
-$route['prestador/atualizar-treinamento/(:any)']                   = 'Prestador/Main/atualizarTreinamento/$1';
-$route['prestador/ver-outorga/(:any)']                             = 'Prestador/Main/verOutorga/$1';
-$route['prestador/ver-termos/(:any)']                              = 'Prestador/Main/verTermos/$1';
-$route['prestador/assinar-termos/(:any)']                          = 'Prestador/Main/assinarTermos/$1';
-$route['prestador/cadastrar-form']                                 = 'Prestador/Main/cadastrarPrestador';
-$route['prestador/cadastrar-outorga']                              = 'Prestador/Main/cadastrarOutorga';
-$route['prestador/pesquisa-outorga/(:any)']                        = 'Prestador/Main/PesquisarOutorga/$1';
-$route['prestador/descricao-cargo/(:any)']                         = 'Prestador/Main/DescricaoCargo/$1';
-$route['medico/planos']                                            = 'Medico/Planos';
-$route['medico/index']                                             = 'Medico/Main/index';
-$route['download-termo/(:any)/(:any)']                             = 'Prestador/Main/downloadTermo/$1/$2';
-
-
-$route['prestador']                                                = 'Prestador/Main/index';
-$route['prestador/index']                                          = 'Prestador/Main/index';
-$route['prestador/login']                                          = 'Prestador/Main/do_login';
-$route['prestador/perfil/(:num)']                                  = 'Prestador/Main/perfil/$1';
-$route['prestador/salvar-perfil/(:num)']                           = 'Prestador/Main/salvarPerfil/$1';
-$route['primeiro-acesso']                                            = 'Home/primeiroAcesso';
-$route['medico/enviar-email']                                        = 'Home/enviarEmailPrimeiroAcesso';
-$route['prestador/configuracoes']                                  = 'Prestador/Main/configuracoes';
-$route['prestador/configuracoes-edit/(:num)']                      = 'Prestador/Main/configuracoesEditar/$1';
-$route['prestador/esqueci-senha']                                  = 'Home/esqueciSenha';
-$route['prestador/esqueci-senha-email']                            = 'Home/enviarEmailEsqueciSenha';
-
-
-$route['paciente']                                                 = 'Paciente/Main/index';
-$route['paciente/index']                                           = 'Paciente/Main/index';
-$route['paciente/login']                                           = 'Paciente/Main/do_login';
-$route['paciente/logout']                                          = 'Paciente/Main/do_logout';
-
+// PORTAL
 
 
 $route['aluno']                                                 = 'Aluno/Main/index';

@@ -14,25 +14,32 @@ class Main extends MY_Aluno
 	public function index()
 	{
 		if (!$this->user) {
-			$this->render();
-		} else {
+            $this->render();
+        } else {
 
-			$aluno = $this->user;
-			$idAluno = $aluno->getId();
-			
-			$this->data['aluno'] = $aluno;
-
-			$this->data['object'] = $aluno;
-			
-			$treinos = $this->doctrine->em->getRepository('Entities\Treino')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
+                  $treinos = $this->doctrine->em->getRepository('Entities\Treino')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
 			$medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
 			$pagamentos = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
-       
+	
 			$this->data['pagamento'] = $pagamentos;
 			$this->data['medidas'] = $medidas;
 			$this->data['treinos'] = $treinos;
+			$this->data['object'] = $this->user;
 
+			$aluno = $this->doctrine->em->find('Entities\Alunos', $this->user->getId());
+			$inicioMes = (new DateTime('first day of this month'))->setTime(0, 0);
+			$fimMes = (new DateTime('last day of this month'))->setTime(23, 59);
 
+			$presencas = $this->doctrine->em->getRepository('Entities\Presenca')->createQueryBuilder('p')
+				->where('p.aluno = :aluno')
+				->andWhere('p.date_created BETWEEN :inicio AND :fim')
+				->setParameter('aluno', $aluno)
+				->setParameter('inicio', $inicioMes)
+				->setParameter('fim', $fimMes)
+				->getQuery()
+				->getResult();
+
+			$this->data['presencasMes'] = $presencas;
 
 			$this->render('dashboard');
 		}

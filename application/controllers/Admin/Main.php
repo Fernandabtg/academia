@@ -451,6 +451,8 @@ class Main extends MY_Admin
 
 	public function adicionarTreino($id = null)
 	{
+		$this->module = '';
+		
 		if ($id) {
 			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
 
@@ -470,139 +472,137 @@ class Main extends MY_Admin
 
 	public function salvarTreino($id = null)
 {
-    // Verifica o aluno
+
+    $alunos = [];
+
+
     if ($id) {
-        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
+        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy([
+            'id' => $id,
+            'status' => \Entities\Base::ACTIVED
+        ]);
+
+        if ($aluno) {
+            $alunos[] = $aluno;
+        }
     } else {
-        $idAluno = $this->input->post('alunos');
-        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $idAluno, 'status' => \Entities\Base::ACTIVED]);
+
+        $idsAlunos = $this->input->post('alunos[]');
+
+        if (is_array($idsAlunos)) {
+            foreach ($idsAlunos as $idAluno) {
+                $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy([
+                    'id' => $idAluno,
+                    'status' => \Entities\Base::ACTIVED
+                ]);
+
+                if ($aluno) {
+                    $alunos[] = $aluno;
+                }
+            }
+        }
+    }
+
+    if (empty($alunos)) {
+        $this->setMessage("Nenhum aluno válido foi encontrado.", "error", false);
+        return $this->redirect('');
     }
 
     $treinos = [];
 
-    // Loop através de todos os dados do POST
-	foreach ($this->input->post() as $key => $value) {
-		// Identificar se a chave segue o padrão 'name_treino_X'
-		if (preg_match('/^name_treino_(\d+)$/', $key, $matches)) {
-			$treino_index = $matches[1]; // Pega o número do treino
-	
-			// Se esse índice de treino ainda não existir no array $treinos, inicialize
-			if (!isset($treinos[$treino_index])) {
-				$grupos = $this->input->post('grupos_' . $treino_index);
-				if (is_array($grupos)) {
-					// Armazena os grupos como uma string separada por vírgulas
-					$treinos[$treino_index] = [
-						'name_treino' => $value,
-						'tempo' => $this->input->post('tempo_' . $treino_index),
-						'grupos' => implode(', ', $grupos), // Converte o array em uma string separada por vírgulas
-						'exercicios' => []
-					];
-				} else {
-					// Caso não seja um array (caso de um único valor), só armazene normalmente
-					$treinos[$treino_index] = [
-						'name_treino' => $value,
-						'tempo' => $this->input->post('tempo_' . $treino_index),
-						'grupos' => $grupos, // Aqui não precisa fazer nada se for uma string simples
-						'exercicios' => []
-					];
-				}
-			}
-		}
-	
-		// Identificar se a chave segue o padrão 'exercicio_X_Y'
-		if (preg_match('/^exercicio_(\d+)_(\d+)$/', $key, $matches)) {
-			$treino_index = $matches[1]; // Número do treino
-			$exercicio_index = $matches[2]; // Número do exercício dentro do treino
-	
-			// Verifica se o treino já foi inicializado
-			if (isset($treinos[$treino_index])) {
-				// Adiciona o exercício ao treino correspondente
-				$treinos[$treino_index]['exercicios'][$exercicio_index] = [
-					'exercicio' => $value,
-					'series' => $this->input->post('series_' . $treino_index . '_' . $exercicio_index),
-					'repeticoes' => $this->input->post('repeticoes_' . $treino_index . '_' . $exercicio_index),
-				];
-			}
-		}
+    foreach ($this->input->post() as $key => $value) {
+        if (preg_match('/^name_treino_(\d+)$/', $key, $matches)) {
+            $treino_index = $matches[1];
+            if (!isset($treinos[$treino_index])) {
+                $grupos = $this->input->post('grupos_' . $treino_index);
+                $treinos[$treino_index] = [
+                    'name_treino' => $value,
+                    'tempo' => $this->input->post('tempo_' . $treino_index),
+                    'grupos' => is_array($grupos) ? implode(', ', $grupos) : $grupos,
+                    'exercicios' => []
+                ];
+            }
+        }
 
-		
+        if (preg_match('/^exercicio_(\d+)_(\d+)$/', $key, $matches)) {
+            $treino_index = $matches[1];
+            $exercicio_index = $matches[2];
+            if (isset($treinos[$treino_index])) {
+                $treinos[$treino_index]['exercicios'][$exercicio_index] = [
+                    'exercicio' => $value,
+                    'series' => $this->input->post('series_' . $treino_index . '_' . $exercicio_index),
+                    'repeticoes' => $this->input->post('repeticoes_' . $treino_index . '_' . $exercicio_index),
+                ];
+            }
+        }
+    }
+
+    $biSets = [];
+    foreach ($_POST as $key => $value) {
+        if (preg_match('/^biset_(\d+)_\d+$/', $key, $matches)) {
+            $treinoIndex = $matches[1];
+            if (!isset($biSets[$treinoIndex])) {
+                $biSets[$treinoIndex] = [];
+            }
+            if (is_array($value) && count($value) == 2) {
+                $biSets[$treinoIndex][] = [$value[0], $value[1]];
+            }
+        }
+    }
+
+    foreach ($alunos as $aluno) {
+        foreach ($treinos as $treino_index => $value) {
+            $treino = new \Entities\Treino();
+            $treino->setName($value['name_treino']);
+            $treino->setTempoDuracao($value['tempo']);
+            $treino->setGruposMusculares($value['grupos']);
+            $treino->setAluno($aluno);
+
+            $this->doctrine->em->persist($treino);
+            $this->doctrine->em->flush();
+            $exercicioIndexMap = [];
+
+            foreach ($value['exercicios'] as $exercicio_index => $exercicioData) {
+                $treinoExercicio = new \Entities\TreinoExercicio();
+                $exercicio = $this->doctrine->em->getRepository('Entities\Exercicios')->findOneBy([
+                    'id' => $exercicioData['exercicio']
+                ]);
+
+                $treinoExercicio->setExercicio($exercicio);
+                $treinoExercicio->setTreino($treino);
+                $treinoExercicio->setRepeticoes($exercicioData['repeticoes']);
+                $treinoExercicio->setSeries($exercicioData['series']);
+
+                $exercicioIndexMap[$exercicio_index] = $treinoExercicio;
+
+                $this->doctrine->em->persist($treinoExercicio);
+                $this->doctrine->em->flush();
+            }
+
+            if (!empty($biSets[$treino_index])) {
+                foreach ($biSets[$treino_index] as [$idx1, $idx2]) {
+                    if (isset($exercicioIndexMap[$idx1]) && isset($exercicioIndexMap[$idx2])) {
+                        $ex1 = $exercicioIndexMap[$idx1];
+                        $ex2 = $exercicioIndexMap[$idx2];
+
+                        $ex1->setBiSet($ex2);
+                        $ex2->setBiSet($ex1);
+                    }
+                }
+            }
+
+            $this->doctrine->em->flush();
+        }
 	}
 
-	$biSets = [];
-
-		foreach ($_POST as $key => $value) {
-			if (preg_match('/^biset_(\d+)_\d+$/', $key, $matches)) {
-				$treinoIndex = $matches[1];
-
-				if (!isset($biSets[$treinoIndex])) {
-					$biSets[$treinoIndex] = [];
-				}
-
-				if (is_array($value) && count($value) == 2) {
-					$biSets[$treinoIndex][] = [$value[0], $value[1]]; // salva como par de índices
-				}
-			}
-		}
-	foreach ($treinos as $value) {
-		// Cria o treino
-		$treino = new \Entities\Treino();
-		$treino->setName($value['name_treino']);
-		$treino->setTempoDuracao($value['tempo']);
-		$treino->setGruposMusculares($value['grupos']);
-		$treino->setAluno($aluno);
-	
-		// Persiste o treino
-		$this->doctrine->em->persist($treino);
-		$this->doctrine->em->flush();
-	
-		foreach ($value['exercicios'] as $exercicio_index => $exercicioData) {
-			// Cria o TreinoExercicio para o exercício principal
-			$treinoExercicio = new \Entities\TreinoExercicio();
-	
-			// Recupera o exercício principal
-			$exercicio = $this->doctrine->em->getRepository('Entities\Exercicios')->findOneBy(['id' => $exercicioData['exercicio']]);
-	
-			// Associa o exercício principal ao treinoExercicio
-			$treinoExercicio->setExercicio($exercicio);
-			$treinoExercicio->setTreino($treino);
-			$treinoExercicio->setRepeticoes($exercicioData['repeticoes']);
-			$treinoExercicio->setSeries($exercicioData['series']);
-	
-			$exercicioIndexMap[$exercicio_index] = $treinoExercicio;
-
-			// Persiste o treinoExercicio (exercício principal)
-			$this->doctrine->em->persist($treinoExercicio);
-			$this->doctrine->em->flush();
-		}
-
-		if (!empty($biSets[$treino_index])) {
-			foreach ($biSets[$treino_index] as $biSetPair) {
-				[$idx1, $idx2] = $biSetPair;
-		
-				if (isset($exercicioIndexMap[$idx1]) && isset($exercicioIndexMap[$idx2])) {
-					$ex1 = $exercicioIndexMap[$idx1];
-					$ex2 = $exercicioIndexMap[$idx2];
-		
-					$ex1->setBiSet($ex2);
-					$ex2->setBiSet($ex1); // se for bidirecional
-				}
-				
-			}
-		}
-		
-		$this->doctrine->em->flush();
-	}
-	
-	$this->doctrine->em->flush();
-	
-	
-
-    $this->setMessage("Treino cadastrado com sucesso.", "success", false);
-    return $this->redirect('');
+	$this->setMessage("Treino cadastrado com sucesso.", "success", false);
+	return $this->redirect('');
 }
 
 	public function adicionarMedidas($id = null)
 	{
+		$this->module = '';
+
 		if ($id) {
 			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
 
@@ -697,6 +697,8 @@ class Main extends MY_Admin
 	
 	public function pagamento()
 	{
+		$this->module = '';
+		
 		$pagamentos = $this->doctrine->em->getRepository('Entities\Pagamento')->findAll();
 
 		$porDia = [];

@@ -44,9 +44,6 @@ function isActiveSidebar($slug) {
             <?php endif; ?>
         </ul>
     </div>
-        <div>
-            <h4 style="text-align: center;color: #fff;">Módulo Administrador</h4>
-        </div>
     <ul class="main-menu">
     <?php $currentController = $this->module ? $this->module->getController() : ''; ?>
 
@@ -103,7 +100,7 @@ function isActiveSidebar($slug) {
             </div>
         </div>
         <hr>
-        <div style="margin-bottom: 10px;">
+        <div>
             <div class="logo-login base">
                 <img style="width:40%" src="<?= base_url() . 'assets/img/image.png'?>">
             </div>
@@ -237,7 +234,7 @@ function isActiveSidebar($slug) {
     }
 
     .li-sidebar a:hover {
-        background-color:#000  !important;
+        background-color: rgb(168, 11, 11) !important;
     }
 
     .active a {
@@ -248,7 +245,7 @@ function isActiveSidebar($slug) {
     }
 
     .active a:hover {
-        background-color:rgb(48, 48, 48) !important;
+        background-color:rgb(168, 11, 11) !important;
         color: #fff !important;
     }
 

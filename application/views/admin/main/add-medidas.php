@@ -11,7 +11,7 @@
       <div class="section-1">
         <div class="col-md-4">
           <h4 style="margin-left: 50px;color: #fff;">Definições</h4>
-          <p style="margin-left: 50px;color: #fff;">Preencha o treino para o aluno.</p>
+          <p style="margin-left: 50px;color: #fff;">Preencha as medidas do aluno</p>
         </div>
         <div class="col-md-7" style="margin-left: 7%;">
           <div class="col-md-12">

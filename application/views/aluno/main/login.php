@@ -5,15 +5,15 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title><?=CLIENT_NAME?></title>
-
+      
         <!-- Vendor CSS -->
         <link href="<?=$baseUrl?>assets/vendor/bower_components/animate.css/animate.min.css" rel="stylesheet">
         <link href="<?=$baseUrl?>assets/vendor/bower_components/material-design-iconic-font/dist/css/material-design-iconic-font.min.css" rel="stylesheet">
-       
+      
         <!-- CSS -->
         <link href="<?=$baseUrl?>assets/css/admin/app_1.min.css" rel="stylesheet">
         <link href="<?=$baseUrl?>assets/css/admin/app_2.min.css" rel="stylesheet">
-
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/jquery-growl/1.3.6/jquery.growl.min.css" rel="stylesheet" />
 
         <link rel="apple-touch-icon" sizes="48x48" href="<?=$baseUrl.GTS_CONFIG_ENV['logo_img']?>">
         <link rel="apple-touch-icon" sizes="70x70" href="<?=$baseUrl.GTS_CONFIG_ENV['logo_img']?>">
@@ -26,7 +26,7 @@
         <meta name="msapplication-TileColor" content="#ffffff">
         <meta name="msapplication-TileImage" content="<?=$baseUrl.GTS_CONFIG_ENV['logo_img']?>">
         <meta name="theme-color" content="#ffffff">
-        
+       
     </head>
 
     <body style="display: flex; align-items: center; justify-content: center; background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;">
@@ -67,11 +67,11 @@
 
                        
                         <div class="wrap-input100 validate-input m-b-16">
-                            <input class="input100" type="cpf" name="cpf" required placeholder="CPF">
+                            <input class="input100 cpf" id="cpf" type="cpf" name="cpf" required placeholder="CPF">
                             <span class="focus-input100"></span>
                         </div>
                         <div class="wrap-input100 validate-input m-b-16">
-                            <input class="input100" type="dtNascimento" name="dtNascimento" required placeholder="00/00/0000">
+                            <input class="input100 data_nascimento validaData" type="dtNascimento" id="dtNascimento" name="dtNascimento" required placeholder="Data de Nascimento">
                             <span class="focus-input100"></span>
                         </div>
 
@@ -86,21 +86,24 @@
             </div>
         </div>
     </section>
-
   
-    <!-- Javascript Libraries -->
-    <script src="<?= $baseUrl ?>assets/vendor/bower_components/jquery/dist/jquery.min.js"></script>
-    <script src="<?= $baseUrl ?>assets/vendor/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+  
+<!-- Javascript Libraries -->
+<script src="<?= $baseUrl ?>assets/vendor/bower_components/jquery/dist/jquery.min.js"></script>
+<script src="<?= $baseUrl ?>assets/vendor/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
 
-    <script src="<?= $baseUrl ?>assets/vendor/bower_components/Waves/dist/waves.min.js"></script>
-    <script src="<?= $baseUrl ?>assets/vendor/bower_components/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="<?= $baseUrl ?>assets/vendor/bower_components/Waves/dist/waves.min.js"></script>
+<script src="<?= $baseUrl ?>assets/vendor/bower_components/jquery-validation/dist/jquery.validate.min.js"></script>
 
-    <!-- Placeholder for IE9 -->
-    <!--[if IE 9 ]>
-        <script src="<?= $baseUrl ?>assets/vendor/bower_components/jquery-placeholder/jquery.placeholder.min.js"></script>
-    <![endif]-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-bootgrid/1.3.1/jquery.bootgrid.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-notify/0.2.0/js/bootstrap-notify.min.js"></script>
+<!-- Placeholder for IE9 --> <script src="<?=$baseUrl?>assets/vendor/bootstrap-growl/bootstrap-growl.min.js"></script>
+<!--[if IE 9 ]>
+    <script src="<?= $baseUrl ?>assets/vendor/bower_components/jquery-placeholder/jquery.placeholder.min.js"></script>
+<![endif]-->
 
-    <script src="<?= $baseUrl ?>assets/js/admin/app.min.js"></script>
+<script src="<?= $baseUrl ?>assets/js/admin/app.min.js"></script>
 
 
     </body>

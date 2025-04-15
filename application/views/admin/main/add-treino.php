@@ -13,7 +13,7 @@ use Helpers\List_data_helper;?>
       <div class="section-1">
         <div class="col-md-4">
           <h4 style="margin-left: 50px;color: #fff;">Definições</h4>
-          <p style="margin-left: 50px;color: #fff;">Preencha o treino para o aluno.</p>
+          <p style="margin-left: 50px;color: #fff;">Preencha o treino para os alunos</p>
         </div>
         <div class="col-md-7" style="margin-left: 7%;">
           <div class="col-md-12">
@@ -22,7 +22,7 @@ use Helpers\List_data_helper;?>
               <?php if (isset($object)) : ?>
                 <input type="text" class="form-control input-sm" required id="name" <?= getRetryInput('name') ?> name="name" value="<?= $object->getName() ?>" readonly>
               <?php else : ?>
-                <select class="form-control input-sm selectpicker descRequired doclimpa" id="alunos" title="Selecione" data-live-search="true" name="alunos">
+                <select class="form-control input-sm selectpicker descRequired doclimpa" id="alunos" title="Selecione" data-live-search="true" name="alunos[]" multiple>
                   <?php foreach ($alunos as $value) : ?>
                       <option value="<?= $value->getId() ?>"><?= $value->getName() ?></option>
                   <?php endforeach ?>
