@@ -838,4 +838,32 @@ class Main extends MY_Admin
 		return $this->render('pagamento');
 	}
 
+	public function buscarExercicios()
+{
+	$grupos = $this->input->post('grupos'); // array de nomes ou IDs dos grupos musculares
+
+	if (!$grupos || !is_array($grupos)) {
+		echo json_encode([]);
+		return;
+	}
+
+	$qb = $this->doctrine->em->createQueryBuilder();
+	$qb->select('e')
+	   ->from('Entities\Exercicios', 'e')
+	   ->where('e.status = :status')
+	   ->andWhere('e.grupo_muscular IN (:grupos)')
+	   ->setParameter('status', \Entities\Base::ACTIVED)
+	   ->setParameter('grupos', $grupos);
+
+	$exercicios = $qb->getQuery()->getResult();
+
+	$retorno = array_map(function ($e) {
+		return [
+			'id' => $e->getId(),
+			'nome' => $e->getName(),
+		];
+	}, $exercicios);
+
+	echo json_encode($retorno);
+}
 }

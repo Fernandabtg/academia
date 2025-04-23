@@ -66,7 +66,7 @@ use Helpers\List_data_helper;?>
       $('#div-tempo-' + treinos).append('<input type="number" class="form-control input-sm" required id="tempo" <?= getRetryInput('tempo') ?> name="tempo_' + treinos + '">');
       $('#div-treino-' + treinos).append('<div class="form-group fg-line" id="div-grupo-' + treinos + '"> </div>');
       $('#div-grupo-' + treinos).append('<label for="title">Grupos Musculares</label>');
-      $('#div-grupo-' + treinos).append('<select class="form-control selectpicker input-sm" title="Selecione" id="grupos" name="grupos_' + treinos + '[]" required multiple><option value="">Selecione uma opção</option><?php foreach (List_data_helper::grupo_muscular() as $value) : ?><option value="<?= $value ?>"><?= $value ?></option><?php endforeach ?></select>');
+      $('#div-grupo-' + treinos).append('<select class="form-control selectpicker input-sm" title="Selecione" id="grupos_' + treinos + '" name="grupos_' + treinos + '[]" required multiple><option value="">Selecione uma opção</option><?php foreach (List_data_helper::grupo_muscular() as $value) : ?><option value="<?= $value ?>"><?= $value ?></option><?php endforeach ?></select>');
 
 
       $('#div-tr-' + treinos).append('<div id="div-exerc-' + treinos + '" class="col-md-8" style="border-left: 1px solid #fff;"> </div>');
@@ -79,31 +79,79 @@ use Helpers\List_data_helper;?>
       $('.selectpicker').selectpicker('refresh');
 
   });
-  let exercicios = 0;       
-  function addExerc(idTreino) {
+  let exercicios = 0;
+  function filtrarExerciciosPorGrupo(idTreino, selectedGroups) {
+    // Filtrar exercícios de acordo com os grupos selecionados
+    $('select[name^="exercicio_' + idTreino + '_"]').each(function () {
+        const $select = $(this);
+
+        $select.find('optgroup').each(function () {
+            const grupo = $(this).attr('label').trim().toLowerCase();
+            const isVisible = selectedGroups.includes(grupo);
+
+            // Mostra ou oculta as opções dentro do grupo
+            $(this).find('option').each(function () {
+                $(this).toggle(isVisible);
+            });
+
+            // Mostra ou oculta o grupo completo
+            $(this).toggle($(this).find('option:visible').length > 0);
+        });
+
+        // Atualiza o dropdown
+        $select.selectpicker('refresh');
+    });
+}
+
+function addExerc(idTreino) {
     exercicios += 1;
-      $('#div-exerc-' + idTreino).append('<div id="div-exercicio-' + exercicios + '" class="col-md-12 div-exerc"> </div>');
-      $('#div-exercicio-' + exercicios).append('<h3 class="col-md-1" style="color:#fff;width: 3%;"> '+ exercicios +'</h3>');
-      $('#div-exercicio-' + exercicios).append('<div class="col-md-5" id="campo-' + exercicios + '"> </div>');
-      $('#campo-' + exercicios).append('<div class="form-group fg-line" id="div-ex-' + exercicios + '"> </div>');
-      $('#div-ex-' + exercicios).append('<label for="title">Exercicio</label>');
-      $('#div-ex-' + exercicios).append('<select class="form-control selectpicker input-sm" id="exercicio" name="exercicio_' + idTreino + '_' + exercicios + '" required><option value="">Selecione uma opção</option><?php foreach ($exercicios as $value) : ?><option value="<?= $value->getId() ?>"><?= $value->getName() ?></option><?php endforeach ?></select>');
 
-      $('#div-exercicio-' + exercicios).append('<div class="col-md-3" id="campo-ser-' + exercicios + '"> </div>');
-      $('#campo-ser-' + exercicios).append('<div class="form-group fg-line" id="div-exerc-ser-' + exercicios + '"> </div>');
-      $('#div-exerc-ser-' + exercicios).append('<label for="title">Séries</label>');
-      $('#div-exerc-ser-' + exercicios).append('<input type="text" class="form-control input-sm" required id="series" <?= getRetryInput('series') ?> name="series_' + idTreino + '_' + exercicios + '">');
+    // Adiciona o novo exercício ao DOM
+    $('#div-exerc-' + idTreino).append('<div id="div-exercicio-' + exercicios + '" class="col-md-12 div-exerc"> </div>');
+    $('#div-exercicio-' + exercicios).append('<h3 class="col-md-1" style="color:#fff;width: 3%;">' + exercicios + '</h3>');
+    $('#div-exercicio-' + exercicios).append('<div class="col-md-5" id="campo-' + exercicios + '"> </div>');
+    $('#campo-' + exercicios).append('<div class="form-group fg-line" id="div-ex-' + exercicios + '"> </div>');
+    $('#div-ex-' + exercicios).append('<label for="title">Exercício</label>');
+    $('#div-ex-' + exercicios).append('<select class="form-control selectpicker input-sm" id="exercicio_' + exercicios + '" data-live-search="true" name="exercicio_' + idTreino + '_' + exercicios + '" required>' +
+    '<option value="">Selecione uma opção</option>' +
+        '<?php 
+            $grupos = []; 
+            foreach ($exercicios as $value) { 
+                $grupo = $value->getGrupoMuscular(); 
+                $grupos[$grupo][] = $value; 
+            } 
+            foreach ($grupos as $grupo => $lista) { 
+                echo "<optgroup label=\"" . htmlspecialchars($grupo, ENT_QUOTES, 'UTF-8') . "\">"; 
+                foreach ($lista as $ex) { 
+                    echo "<option value=\"" . htmlspecialchars($ex->getId(), ENT_QUOTES, 'UTF-8') . "\">" . htmlspecialchars($ex->getName(), ENT_QUOTES, 'UTF-8') . "</option>"; 
+                } 
+                echo "</optgroup>"; 
+            } 
+        ?>' +
+    '</select>');
+    $('#div-exercicio-' + exercicios).append('<div class="col-md-3" id="campo-ser-' + exercicios + '"> </div>');
+    $('#campo-ser-' + exercicios).append('<div class="form-group fg-line" id="div-exerc-ser-' + exercicios + '"> </div>');
+    $('#div-exerc-ser-' + exercicios).append('<label for="title">Séries</label>');
+    $('#div-exerc-ser-' + exercicios).append('<input type="text" class="form-control input-sm" required name="series_' + idTreino + '_' + exercicios + '">');
 
-      $('#div-exercicio-' + exercicios).append('<div class="col-md-3" id="campo-rep-' + exercicios + '"> </div>');
-      $('#campo-rep-' + exercicios).append('<div class="form-group fg-line" id="div-exerc-rep-' + exercicios + '"> </div>');
-      $('#div-exerc-rep-' + exercicios).append('<label for="title">Repetições</label>');
-      $('#div-exerc-rep-' + exercicios).append('<input type="text" class="form-control input-sm" required id="repeticoes" <?= getRetryInput('series') ?> name="repeticoes_' + idTreino + '_' + exercicios + '">');
-      
-      $('#div-exercicio-' + exercicios).append('<div class="col-md-4 div_btns_drop" id="btns-exerc-drop-' + exercicios + '">');
-  
-      $('.selectpicker').selectpicker('refresh');
+    $('#div-exercicio-' + exercicios).append('<div class="col-md-3" id="campo-rep-' + exercicios + '"> </div>');
+    $('#campo-rep-' + exercicios).append('<div class="form-group fg-line" id="div-exerc-rep-' + exercicios + '"> </div>');
+    $('#div-exerc-rep-' + exercicios).append('<label for="title">Repetições</label>');
+    $('#div-exerc-rep-' + exercicios).append('<input type="text" class="form-control input-sm" required name="repeticoes_' + idTreino + '_' + exercicios + '">');
 
-  }
+    // Filtra as opções do novo select com base nos grupos selecionados
+    const selectedGroups = ($('select[name="grupos_' + idTreino + '[]"]').val() || []).map(g => g.trim().toLowerCase());
+    filtrarExerciciosPorGrupo(idTreino, selectedGroups);
+}
+
+// Atualiza os exercícios ao mudar os grupos musculares
+$(document).on('change', 'select[name^="grupos_"]', function () {
+    const selectedGroups = ($(this).val() || []).map(g => g.trim().toLowerCase());
+    const treinoId = this.name.match(/\d+/)[0]; // Extrai o ID do treino
+    filtrarExerciciosPorGrupo(treinoId, selectedGroups);
+});
+
+
   let biSetRegistry = {};
 let bisetCounters = {}; // Novo: contador separado por treino
 

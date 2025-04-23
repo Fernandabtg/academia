@@ -7,6 +7,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Exercicios extends MY_AdminActions {
 
+	public $imageWidth = 200;
+	public $imageHeight = 200;
+
+	public $imageThumbWidth = 60;
+	public $imageThumbHeight = 60;
+
 	public $searchFields = [
 		'name' => 'Nome',
 	];

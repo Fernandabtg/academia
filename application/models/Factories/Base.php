@@ -101,6 +101,7 @@ abstract class Base
 	public function uploadImage($field, $getMethod, $widthParam = null, $heightParam = null, $thumbWidthParam = null, $thumbHeightParam = null)
 	{
 		$imageName = $this->_uploadImage($field, $widthParam, $heightParam, $thumbWidthParam, $thumbHeightParam);
+		
 
         //Usuario nao enviou imagem
         if($imageName === false){
@@ -118,7 +119,6 @@ abstract class Base
                 $imageName = $this->oldObject->{$getMethod}();
             }
         }
-
         return $imageName;
 	}
 

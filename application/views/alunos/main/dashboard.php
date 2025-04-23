@@ -44,7 +44,7 @@ foreach (array_keys($presencasAgrupadas) as $data) {
 
 <div class="logo" style="display:flex; justify-content: center; align-items: center; margin-top: 10px;">
     <a href="<?= base_url() . "aluno" ?>" style="display: flex; justify-content: center;">
-        <img class="logoHeader" src="<?= $baseUrl . GTS_CONFIG_ENV["logo_img"] ?>" style="width: 85%; max-width: 270px; margin-top: 10px; align-self: center;">
+        <img class="logoHeader" src="<?= $baseUrl . GTS_CONFIG_ENV["logo_img"] ?>" style="width: 85%; max-width: 80%; margin: 10px; align-self: center;">
     </a>
 </div>
 <div class="card dados-colab" style="background: <?= GTS_CONFIG_ENV['secondary_color'] ?>;">

@@ -23,7 +23,7 @@ function isActiveSidebar($slug) {
 
 <aside id="sidebar" class="sidebar c-overflow" style="top: 0;">
     <div class="s-profile" style="display: flex; justify-content: center; align-items: center;width: 100%;">
-        <a id="logo" href="<?= base_url() ?>adm/" style="background: url(<?= $baseUrl ?>assets/img/image.png) left top no-repeat; height:165px;background-position: center; background-size:cover ;background-position-y: inherit;">
+        <a id="logo" href="<?= base_url() ?>adm/" style="background: url(<?= $baseUrl . GTS_CONFIG_ENV['logo_img'] ?>) left top no-repeat; height:165px;background-position: center; background-size:cover ;background-position-y: inherit;">
             <div class="sp-pic" style="padding-top:30px;">
                 <img src="<?= $baseUrl ?>assets/img/green-tec/gt.png" alt="" style="display: none;">
             </div>
@@ -102,7 +102,7 @@ function isActiveSidebar($slug) {
         <hr>
         <div>
             <div class="logo-login base">
-                <img style="width:40%" src="<?= base_url() . 'assets/img/image.png'?>">
+                <img style="width:40%" src="<?= base_url() . GTS_CONFIG_ENV['logo_img'] ?>">
             </div>
         </div>
     </div>
@@ -255,7 +255,8 @@ function isActiveSidebar($slug) {
     }
 
     .s-profile>a {
-        height: 179px !important;
+        height: 100px !important;
+        margin: 10px;
     }
 
     .main-menu>li>a {
@@ -293,10 +294,8 @@ function isActiveSidebar($slug) {
         }
 
         #logo {
-            width: 50% !important;
-            margin-right: 25%;
-            position: relative;
-            right: 45px;
+            width: 100% !important;
+            height: 79px !important;
         }
 
         #close-sidebar {

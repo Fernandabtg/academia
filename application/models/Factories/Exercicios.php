@@ -17,8 +17,7 @@ class Exercicios extends Base
 		$grupo_muscular           = $this->CI->input->post('grupo_muscular');
 		$status 	        	  = $this->CI->input->post('status');
 		
-
-
+		
 		$this->object->setName($name)
 					 ->setPicture($this->uploadImage("picture", "getPicture"))
 					 ->setDescricao($descricao)

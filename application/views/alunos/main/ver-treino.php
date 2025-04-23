@@ -23,7 +23,7 @@ $this->load->helper('form');
         <div class="card-box" style="padding: 1% 5%;margin:0!important;background:<?= GTS_CONFIG_ENV['primary_color'] ?>">
             <div class="logo" style="display:flex; justify-content: center; align-items: center; margin-top: 10px;">
                 <a style="display: flex; justify-content: center; margin-bottom: 10px;" href="<?= base_url() . "aluno" ?>">
-                    <img class="logoHeader" src="<?= $baseUrl . GTS_CONFIG_ENV["logo_img"] ?>" style="width: 85%; max-width: 270px; margin-top: 10px; align-self: center;">
+                    <img class="logoHeader" src="<?= $baseUrl . GTS_CONFIG_ENV["logo_img"] ?>" style="width: 85%; max-width: 80%; margin: 10px; align-self: center;">
                 </a>
             </div>
             <div class="card" style="background:<?= GTS_CONFIG_ENV['secondary_color'] ?>;border-radius: 20px;padding-bottom: 3%;">

@@ -156,6 +156,8 @@ $route['adm/adicionar-treino']                                       = 'Admin/Ma
 $route['adm/salvar-treino/(:any)']                                   = 'Admin/Main/salvarTreino/$1';
 $route['adm/salvar-treino']                                          = 'Admin/Main/salvarTreino';
 
+$route['adm/buscar-exercicios']                                      = 'Admin/Main/buscarExercicios';
+
 $route['adm/pagamento']                                              = 'Admin/Main/pagamento';
 
 $route['adm/aluno/visualizar/(:any)']                                = 'Admin/Alunos/verAluno/$1';
