@@ -42,7 +42,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
         <link href="<?=$baseUrl?>assets/css/admin/app_1.min.css?<?php echo filemtime('assets/css/admin/app_1.min.css'); ?>" rel="stylesheet">
         <link href="<?=$baseUrl?>assets/css/admin/app_2.min.css?<?php echo filemtime('assets/css/admin/app_2.min.css'); ?>" rel="stylesheet">
 
-
         
         <link rel="apple-touch-icon" sizes="48x48" href="<?=$baseUrl.GTS_CONFIG_ENV['favicon']?>">
         <link rel="apple-touch-icon" sizes="70x70" href="<?=$baseUrl.GTS_CONFIG_ENV['favicon']?>">

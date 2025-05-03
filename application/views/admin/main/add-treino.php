@@ -44,14 +44,123 @@ use Helpers\List_data_helper;?>
       </div>
 
       <div class="div-btns">
-        <a href="<?= $baseUrl ?>adm/aluno/visualizar/<?= isset($object) ? $object->getId() : '' ?>" class="btn m-t-10 m-l-10 btnAdd">Voltar</a>
-        <button type="submit" class="btn btn-sync m-t-10">Finalizar</button>
+        <a href="<?= $baseUrl ?>adm/treino" class="btn m-t-10 m-l-10 btnAdd">Voltar</a>
+        <button type="button" id="btnFinalizar" class="btn btn-sync m-t-10">Finalizar</button>
       </div>
     </form>
   </div>
 </div>
 
+<div class="modal fade" id="modalResumo" tabindex="-1" role="dialog" aria-labelledby="modalResumoLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content" style="border-radius: 15px;">
+      <div class="modal-header">
+        <h4 class="modal-title" id="modalResumoLabel">Resumo do Treino</h4>
+      </div>
+      <div class="modal-body" id="modalResumoBody">
+       
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btnAdd" data-dismiss="modal">Voltar</button>
+        <button type="submit" class="btn btn-sync" id="confirmarEnvio">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+
+$(document).on('click', '#btnFinalizar', function() {
+  const nomesAlunos = [];
+  $('#alunos option:selected').each(function () {
+      nomesAlunos.push($(this).text());
+  });
+
+    if (nomesAlunos.length === 0) {
+        notify("Selecione pelo menos um aluno.");
+        return;
+    }
+    let valido = true;
+    let conteudo = "";
+    conteudo += `<h5><strong>Aluno(s):</strong> ${nomesAlunos.join(', ')}</h4=5><hr>`;
+
+    $('.div-prin').each(function(index) {
+
+      const treinoIndex = index + 1;
+      const nome = $(this).find('input[name^="name_treino_"]').val()?.trim();
+      const tempo = $(this).find('input[name^="tempo_"]').val()?.trim();
+      const grupos = $(this).find('select[name^="grupos_"]').val();
+
+      if (!nome || !tempo || !grupos || grupos.length === 0) {
+          notify(`Preencha todos os campos do Treino ${treinoIndex}.`);
+          valido = false;
+          return false;
+      }
+
+      conteudo += `<h4>Treino ${treinoIndex}: ${nome}</h4>`;
+      conteudo += `<p><strong>Duração:</strong> ${tempo} meses</p>`;
+      conteudo += `<p><strong>Grupos Musculares:</strong> ${grupos.join(', ')}</p>`;
+      conteudo += `<h4 class="colorRed">Exercícios:</h4><ul>`;
+
+      let exercicioVazio = false;
+
+      // Prepara um mapa com IDs usados em bi-sets e seus pares
+      const biSetMap = {};
+      const biSetIds = biSetRegistry[treinoIndex] || [];
+      for (let i = 0; i < biSetIds.length; i += 2) {
+          const id1 = biSetIds[i].split('-').pop();
+          const id2 = biSetIds[i + 1].split('-').pop();
+          biSetMap[id1] = id2;
+          biSetMap[id2] = id1;
+      }
+
+      $(this).find('.div-exerc').each(function() {
+          const exercicioSelect = $(this).find('select[name^="exercicio_"]');
+          const exercicioId = exercicioSelect.attr('id')?.split('_').pop();
+          const exercicioNome = exercicioSelect.find('option:selected').text()?.trim();
+          const series = $(this).find('input[name^="series_"]').val()?.trim();
+          const reps = $(this).find('input[name^="repeticoes_"]').val()?.trim();
+
+          if (!exercicioNome || !series || !reps || exercicioNome === 'Selecione uma opção') {
+              exercicioVazio = true;
+              return false;
+          }
+
+          let biSetTexto = '';
+          if (biSetMap[exercicioId]) {
+              const outroId = biSetMap[exercicioId];
+              const outroNome = $(this).closest('.div-prin')
+                  .find(`#exercicio_${outroId} option:selected`)
+                  .text()
+                  .trim();
+
+              biSetTexto = `<br><h4><strong class="colorRed">Bi-set com:</strong></h4>`;
+             
+              delete biSetMap[outroId];
+          }
+
+          conteudo += `<li><h4>${exercicioNome}</h4> ${series} séries x ${reps} repetições ${biSetTexto}</li>`;
+      });
+
+      if (exercicioVazio) {
+          notify(`Preencha todos os campos dos exercícios do Treino ${treinoIndex}.`);
+          valido = false;
+          return false;
+      }
+
+      conteudo += `</ul><hr>`;
+      });
+
+
+    if (!valido) return;
+
+    $('#modalResumoBody').html(conteudo);
+    $('#modalResumo').modal('show');
+});
+
+$(document).on('click', '#confirmarEnvio', function() {
+    $('form').submit();
+});
 
   let treinos = 0;                
   $(document).on("click", ".novo-treino", function() {
@@ -102,18 +211,27 @@ use Helpers\List_data_helper;?>
         $select.selectpicker('refresh');
     });
 }
+let exerciciosPorTreino = {}; // contador local por treino
+let exercicioGlobalId = 0;    // contador único global
 
 function addExerc(idTreino) {
-    exercicios += 1;
+    if (!exerciciosPorTreino[idTreino]) {
+        exerciciosPorTreino[idTreino] = 1;
+    } else {
+        exerciciosPorTreino[idTreino]++;
+    }
+
+    exercicioGlobalId++; // sempre único para IDs
+    const localId = exerciciosPorTreino[idTreino];
 
     // Adiciona o novo exercício ao DOM
-    $('#div-exerc-' + idTreino).append('<div id="div-exercicio-' + exercicios + '" class="col-md-12 div-exerc"> </div>');
-    $('#div-exercicio-' + exercicios).append('<h3 class="col-md-1" style="color:#fff;width: 3%;">' + exercicios + '</h3>');
-    $('#div-exercicio-' + exercicios).append('<div class="col-md-5" id="campo-' + exercicios + '"> </div>');
-    $('#campo-' + exercicios).append('<div class="form-group fg-line" id="div-ex-' + exercicios + '"> </div>');
-    $('#div-ex-' + exercicios).append('<label for="title">Exercício</label>');
-    $('#div-ex-' + exercicios).append('<select class="form-control selectpicker input-sm" id="exercicio_' + exercicios + '" data-live-search="true" name="exercicio_' + idTreino + '_' + exercicios + '" required>' +
-    '<option value="">Selecione uma opção</option>' +
+    $('#div-exerc-' + idTreino).append('<div id="div-exercicio-' + exercicioGlobalId + '" class="col-md-12 div-exerc"> </div>');
+    $('#div-exercicio-' + exercicioGlobalId).append('<h3 class="col-md-1" style="color:#fff;width: 3%;">' + localId + '</h3>');
+    $('#div-exercicio-' + exercicioGlobalId).append('<div class="col-md-4" id="campo-' + exercicioGlobalId + '"> </div>');
+    $('#campo-' + exercicioGlobalId).append('<div class="form-group fg-line" id="div-ex-' + exercicioGlobalId + '"> </div>');
+    $('#div-ex-' + exercicioGlobalId).append('<label for="title">Exercício</label>');
+    $('#div-ex-' + exercicioGlobalId).append('<select class="form-control selectpicker input-sm" id="exercicio_' + exercicioGlobalId + '" data-live-search="true" name="exercicio_' + idTreino + '_' + exercicioGlobalId + '" required>' +
+        '<option value="">Selecione uma opção</option>' +
         '<?php 
             $grupos = []; 
             foreach ($exercicios as $value) { 
@@ -128,32 +246,40 @@ function addExerc(idTreino) {
                 echo "</optgroup>"; 
             } 
         ?>' +
-    '</select>');
-    $('#div-exercicio-' + exercicios).append('<div class="col-md-3" id="campo-ser-' + exercicios + '"> </div>');
-    $('#campo-ser-' + exercicios).append('<div class="form-group fg-line" id="div-exerc-ser-' + exercicios + '"> </div>');
-    $('#div-exerc-ser-' + exercicios).append('<label for="title">Séries</label>');
-    $('#div-exerc-ser-' + exercicios).append('<input type="text" class="form-control input-sm" required name="series_' + idTreino + '_' + exercicios + '">');
+        '</select>');
 
-    $('#div-exercicio-' + exercicios).append('<div class="col-md-3" id="campo-rep-' + exercicios + '"> </div>');
-    $('#campo-rep-' + exercicios).append('<div class="form-group fg-line" id="div-exerc-rep-' + exercicios + '"> </div>');
-    $('#div-exerc-rep-' + exercicios).append('<label for="title">Repetições</label>');
-    $('#div-exerc-rep-' + exercicios).append('<input type="text" class="form-control input-sm" required name="repeticoes_' + idTreino + '_' + exercicios + '">');
+    $('#div-exercicio-' + exercicioGlobalId).append('<div class="col-md-3" id="campo-ser-' + exercicioGlobalId + '"> </div>');
+    $('#campo-ser-' + exercicioGlobalId).append('<div class="form-group fg-line" id="div-exerc-ser-' + exercicioGlobalId + '"> </div>');
+    $('#div-exerc-ser-' + exercicioGlobalId).append('<label for="title">Séries</label>');
+    $('#div-exerc-ser-' + exercicioGlobalId).append('<input type="text" class="form-control input-sm" required name="series_' + idTreino + '_' + exercicioGlobalId + '">');
 
-    // Filtra as opções do novo select com base nos grupos selecionados
+    $('#div-exercicio-' + exercicioGlobalId).append('<div class="col-md-3" id="campo-rep-' + exercicioGlobalId + '"> </div>');
+    $('#campo-rep-' + exercicioGlobalId).append('<div class="form-group fg-line" id="div-exerc-rep-' + exercicioGlobalId + '"> </div>');
+    $('#div-exerc-rep-' + exercicioGlobalId).append('<label for="title">Repetições</label>');
+    $('#div-exerc-rep-' + exercicioGlobalId).append('<input type="text" class="form-control input-sm" required name="repeticoes_' + idTreino + '_' + exercicioGlobalId + '">');
+
+    $('#div-exercicio-' + exercicioGlobalId).append(
+        '<div class="col-md-1">' +
+        '<button type="button" class="btn btn-sm" style="margin-left: -10px;" onclick="removerExercicio(' + exercicioGlobalId + ', ' + idTreino + ')">' +
+        '<i class="fas fa-times"></i>' +
+        '</button>' +
+        '</div>'
+    );
+
     const selectedGroups = ($('select[name="grupos_' + idTreino + '[]"]').val() || []).map(g => g.trim().toLowerCase());
     filtrarExerciciosPorGrupo(idTreino, selectedGroups);
 }
 
-// Atualiza os exercícios ao mudar os grupos musculares
+
 $(document).on('change', 'select[name^="grupos_"]', function () {
     const selectedGroups = ($(this).val() || []).map(g => g.trim().toLowerCase());
-    const treinoId = this.name.match(/\d+/)[0]; // Extrai o ID do treino
+    const treinoId = this.name.match(/\d+/)[0]; 
     filtrarExerciciosPorGrupo(treinoId, selectedGroups);
 });
 
 
   let biSetRegistry = {};
-let bisetCounters = {}; // Novo: contador separado por treino
+let bisetCounters = {}; 
 
 function addBiSet(treinoIndex) {
   if (!biSetRegistry[treinoIndex]) {
@@ -170,7 +296,6 @@ function addBiSet(treinoIndex) {
 
   const exerciciosDivs = $('#div-exerc-' + treinoIndex + ' .div-exerc');
 
-  // Filtra os que ainda não estão em um Bi-Set
   const naoUsados = exerciciosDivs.filter(function () {
     const id = $(this).attr('id');
     return !biSetRegistry[treinoIndex].includes(id);
@@ -181,27 +306,68 @@ function addBiSet(treinoIndex) {
     return;
   }
 
-  // Pega os dois últimos não usados
   const penultimoExDiv = $(naoUsados[naoUsados.length - 2]);
   const ultimoExDiv = $(naoUsados[naoUsados.length - 1]);
 
-  // Aplica a marcação visual
   penultimoExDiv.addClass('biset-highlight');
   ultimoExDiv.addClass('biset-highlight');
 
-  // Marca como usados
+
   biSetRegistry[treinoIndex].push(penultimoExDiv.attr('id'));
   biSetRegistry[treinoIndex].push(ultimoExDiv.attr('id'));
 
-  const id1 = penultimoExDiv.attr('id').split('-').pop(); // ex: "div-exercicio-3" → "3"
+  const id1 = penultimoExDiv.attr('id').split('-').pop(); 
   const id2 = ultimoExDiv.attr('id').split('-').pop();
 
   const wrapper = $('#div-exerc-' + treinoIndex);
   wrapper.append(`<input type="hidden" name="biset_${treinoIndex}_${bisetCount}[]" value="${id1}" />`);
   wrapper.append(`<input type="hidden" name="biset_${treinoIndex}_${bisetCount}[]" value="${id2}" />`);
 
-  console.log(`Bi-Set ${bisetCount} entre:`, id1, 'e', id2);
 }
+function removerExercicio(idExercicio, idTreino) {
+    const exercicioDivId = 'div-exercicio-' + idExercicio;
+
+    // 1. Verifica e remove bi-set se o exercício fizer parte
+    if (biSetRegistry[idTreino]) {
+        const registro = biSetRegistry[idTreino];
+
+        // Verifica se o exercício está em algum par
+        const index = registro.indexOf(exercicioDivId);
+        if (index !== -1) {
+            // Descobre o par
+            const isPar = index % 2 === 0; // pares sempre são inseridos em dupla
+            const outroExercicioId = isPar ? registro[index + 1] : registro[index - 1];
+
+            // Remove classe highlight do outro exercício
+            $('#' + outroExercicioId).removeClass('biset-highlight');
+
+            // Remove ambos do registro
+            registro.splice(isPar ? index : index - 1, 2);
+
+            // Remove os inputs hidden relacionados
+            $(`input[name^="biset_${idTreino}_"]`).each(function () {
+                const val = $(this).val();
+                if (val === idExercicio.toString() || val === outroExercicioId.split('-').pop()) {
+                    $(this).remove();
+                }
+            });
+        }
+    }
+
+    // 2. Remove visualmente o exercício
+    $('#' + exercicioDivId).remove();
+
+    // 3. Reorganiza a numeração visual dos exercícios no treino
+    let count = 1;
+    $('#div-exerc-' + idTreino + ' .div-exerc').each(function () {
+        $(this).find('h3').text(count);
+        count++;
+    });
+
+    // 4. Atualiza o contador interno
+    exerciciosPorTreino[idTreino] = $('#div-exerc-' + idTreino + ' .div-exerc').length;
+}
+
 
 </script>
 <style>

@@ -3,10 +3,10 @@
 <div class="card">
     <div class="card-header" style="display: inline-flex;width: 100%;">
         <div class="col-md-9">
-            <h2 class="titulo-user">
+            <h2 class="titulo-user" style="color:#fff;">
                 <i class="<?= $this->module->getFontAwesomeClass() ?>"></i> <?= $this->module->getName() ?>
             </h2>
-            <small>
+            <small style="color:#fff;">
                 Manutenção de usuários do sistema. Contém os perfis de acesso ao administrador.
             </small>
             </h2>
@@ -17,7 +17,7 @@
     </div>
     <div class="card-body card-padding row">
         <div class="col-sm-3" style="margin-top: 25px;margin-bottom: 10px;">
-            <button class="pesquisar btn bgm-white btn-icon-text m-l-10 triggerSearch"><i class="zmdi zmdi-search"></i>Buscar</button>
+            <button class="pesquisar btn bgm-white btn-icon-text m-l-10 triggerSearch" style="color:#fff;"><i class="zmdi zmdi-search"></i>Buscar</button>
         </div>
         <div class="clearfix"></div>
         <?php if (!empty($this->searchFields)) : ?>
@@ -27,7 +27,7 @@
                 <div class="col-sm-3">
                     <div class="form-group">
                         <div class="fg-line">
-                            <p class="f-500 m-b-15 c-black" style="margin-left: 14px;margin-bottom: 5px !important;">Buscar por:</p>
+                            <p class="f-500 m-b-15" style="margin-left: 14px;margin-bottom: 5px !important;color: #fff;">Buscar por:</p>
                             <select class="selectpicker" name="field">
                                 <?php foreach ($this->searchFields as $field => $value) : ?>
                                     <option <?= (isset($fieldUsed) && $fieldUsed == $field) ? 'selected="selected"' : '' ?> value="<?= $field ?>"><?= $value ?></option>
@@ -39,7 +39,7 @@
 
                 <div class="col-sm-3">
                     <div class="form-group fg-line">
-                        <p class="f-500 m-b-10 c-black" style="margin-left: 14px;margin-bottom: 5px !important;">Critério:</p>
+                        <p class="f-500 m-b-10" style="margin-left: 14px;margin-bottom: 5px !important;color: #fff;">Critério:</p>
                         <input type="text" value="<?= isset($criteriaUsed) ? $criteriaUsed : '' ?>" name="criteria" class="form-control" id="criteria" placeholder="Digite sua busca...">
                     </div>
                 </div>
@@ -85,7 +85,7 @@
 
                         <?php if (empty($objects)) : ?>
                             <tr>
-                                <td colspan="6">Não há registros cadastrados.</td>
+                                <td colspan="6" style="color: #fff;">Não há registros cadastrados.</td>
                             </tr>
                         <?php endif ?>
                     </tbody>
@@ -106,39 +106,37 @@
     body {
         font-family: '<?= GTS_CONFIG_ENV['font-roman'] ?>';
     }
-
-    #header,
-    footer {
+    #header, footer {
         display: none;
     }
-
-    section {
-        background-color: #fff;
+    section, .card {
+        background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;
     }
-
     .titulo-user {
         font-size: 29px !important;
         font-family: '<?= GTS_CONFIG_ENV['font-bold'] ?>' !important;
         margin-bottom: 8px !important;
+        margin-top: 20px !important;
     }
-
     small {
         font-size: 16px !important;
     }
-
     #main {
         padding: 20px 0 !important;
     }
-
     .card {
         box-shadow: none !important;
         margin-bottom: 0;
     }
-
     .block-header {
         padding: 0;
     }
-
+    .dropdown-menu>li>a {
+        background: #797878;
+    }
+    .dropdown-menu>li>a:hover {
+        background: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+    }
     th {
         color: #797878 !important;
         text-transform: capitalize !important;
@@ -146,24 +144,23 @@
         border-bottom: 1px solid #d7d7d7 !important;
         background: #FCFCFD !important;
     }
-
     a {
-        color: #667085 !important;
+        color: #fff !important;
     }
-
+    .toggle-switch {
+        width: 100%;
+    }
     .card-body {
         padding: 0 !important;
         border-radius: 15px;
         border: 1px solid #d7d7d7 !important;
         margin: 0px 35px;
     }
-
     .sidebar {
-        background: #F6F6F7;
+        background: <?= GTS_CONFIG_ENV['primary_color'] ?>;
         top: 0px;
         height: 100%;
     }
-
     .nome {
         color: #101828 !important;
     }
@@ -174,27 +171,18 @@
         width: 100%;
         display: inline-flex;
         background: none !important;
-    }
-    .toggle-switch[data-ts-color="green"] input:not(:disabled):checked + .ts-helper:before {
-        background-color: <?= GTS_CONFIG_ENV['primary_color']?>;
-    }
-    .toggle-switch[data-ts-color="green"] input:not(:disabled):checked + .ts-helper {
-        background-color: #a3e9ff;
-    }
+   }
     .fa-search {
         font-size: 17px;
         padding: 10px;
     }
-
     #criteria {
         border: 0 !important;
     }
-
     .status_color {
         background: #ECFDF3;
         padding: 3px;
     }
-
     .btn {
         font-size: 16px;
         padding: 7px 25px;
@@ -203,121 +191,111 @@
         text-transform: capitalize;
         margin-left: 10px;
     }
-
     .btnAdd {
         font-size: 18px;
-        background-color: #FFFFFF !important;
-        border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
-        color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
-    }
-
-    .btnAdd:hover {
         background-color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
-        color: #FFFFFF !important;
+        color: #fff !important;
     }
-
+    .btnAdd:hover {
+        background-color: #000 !important;
+        color: #FFFFFF!important;
+    }
     .bgm-red:hover {
         background-color: #fff !important;
         border: 1px solid red;
         color: red !important;
     }
-
     #header-mobile {
         display: none;
     }
-
+    .toggle-switch[data-ts-color=green] input:not(:disabled):checked+.ts-helper:before {
+        background: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+    }
+    .toggle-switch[data-ts-color=green] input:not(:disabled):checked+.ts-helper {
+        background: #ffc1c1;
+    }
     .table-responsive {
         border-bottom: 1px solid #d7d7d7 !important;
     }
-
     .toggle-switch .ts-helper:before {
         border-radius: 10px !important;
         box-shadow: none !important;
     }
-
-    .filter-option-inner-inner,
-    #criteria {
+    th {
+        background-color: #b32727 !important;
+        color: #fff !important;
+    }
+    .bootstrap-select>.btn-default:before {
+        background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;
+    }
+    .filter-option-inner-inner, #criteria {
         margin-left: 20px;
         margin-top: 3px;
-        color: #696969;
+        color: #fff;
         font-size: 14px;
     }
-
     #criteria {
         border-bottom: 1px solid #d7d7d7 !important;
         padding: 22px;
     }
-
     .fg-line:not([class*=has-]):after {
         background: none !important;
     }
-
     .btn-pesq {
         font-size: 22px;
         margin-top: 15px;
         padding: 6px 13px !important;
-        background-color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
+        background-color: <?= GTS_CONFIG_ENV['primary_color']?> !important;
         color: #FFFFFF !important;
     }
-
-    .link-header {
-        justify-content: end;
+    .link-header{
+        justify-content: end; 
         margin: 30px 0px;
     }
-
     .checkbox .input-helper:before {
         width: 22px;
         height: 22px;
         border-radius: 5px;
     }
-
     .checkbox input:checked+.input-helper:before {
-        background-color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+        background-color: <?= GTS_CONFIG_ENV['primary_color']?>;
     }
-
     .checkbox .input-helper:after {
         font-size: 18px;
     }
-
-    .checkbox input:checked+.input-helper:before,
-    .radio input:checked+.input-helper:before {
-        border-color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+    .checkbox input:checked+.input-helper:before, .radio input:checked+.input-helper:before {
+        border-color: <?= GTS_CONFIG_ENV['primary_color']?>;
     }
-
     @media(max-width: 1280px) {
-
-        #main,
-        #content,
-        .container {
-            padding: 0 !important;
+        #main, #content, .container {
+          padding: 0 !important;
         }
-
         #header-mobile {
             display: block !important;
         }
     }
     @media(max-width: 704px) {
+        .titulo-user{
+            margin-top: 0px !important;
+        }
         .card {
+            width: 100%;
             display: flex;
             flex-direction: column;
             margin-top: 20px;
-
-        }        
-
+        }
         .card-header {
             width: 100%;
             display: flex !important;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
+            flex-direction: column;                     
         }
-
         .link-header{
             width: 100%;
             justify-content: center;
             align-items: center !important;
             margin: 30px 0px !important;
         }
+        
         .pesquisar {
             width: 100%;
             margin-left: 0 !important;

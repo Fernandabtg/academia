@@ -113,7 +113,7 @@ public $operadora = GTS_CONFIG_ENV['project_name'];
 				
 				$this->render('add');
 			} else {
-				$this->setMessage("Cadastro de efetuado com sucesso!", "success", true);
+				$this->setMessage("Cadastro de $this->controllerName efetuado com sucesso!", "success", true);
 				$this->redirect($this->controllerName);
 			}
 		}
@@ -156,13 +156,10 @@ public $operadora = GTS_CONFIG_ENV['project_name'];
 
 		}
 	
-		if ($this->entityRepository == '\Entities\Links') {
-			$link  = $this->doctrine->em->getRepository('Entities\Links')->findOneBy(['id' => $id, 'status' => Entities\Base::ACTIVED]);
-			$instituicoes = $this->doctrine->em->getRepository('Entities\Instituicao')->findBy(['status' => Entities\Base::ACTIVED]);
-	
-			$this->data['object'] = $link;
-			$this->data['instituicoes'] = $instituicoes;
-			$this->render('edit');
+		if ($this->entityRepository == '\Entities\Alunos') {
+			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => Entities\Base::ACTIVED]);
+			
+			$this->redirect('aluno/visualizar/' . $aluno->getId());
 		} else {
 			$this->render('edit');
 		}		

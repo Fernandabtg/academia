@@ -24,7 +24,7 @@ class Exercicios extends Base
 					 ->setGrupoMuscular($grupo_muscular)
 					
 					 //->setIsVendedor(($vendedor !== null) ? true : false)
-					 ->setStatus(($status !== null) ? \Entities\Base::ACTIVED : \Entities\Base::INACTIVED);
+					 ->setStatus(\Entities\Base::ACTIVED);
 					
 	}
 }

@@ -8,6 +8,6 @@
 <style>
     .alert-success {
         color: #fff;
-        background-color: <?= GTS_CONFIG_ENV['primary_color']?>;
+      
     }
 </style>

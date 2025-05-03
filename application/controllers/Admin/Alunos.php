@@ -37,4 +37,26 @@ class Alunos extends MY_AdminActions {
 	}
 
 
+	public function alterarStatus()
+	{
+
+		$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $_POST['id']]);
+
+		$aluno->setStatus($_POST['status']);
+			
+		$this->doctrine->em->persist($aluno);
+		$this->doctrine->em->flush();
+
+		$this->successJson("Status alterado com sucesso", "success");
+	}
+
+	public function remover($id)
+	{
+		$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id]);
+		$aluno->setStatus(Entities\Base::DELETED);
+		$this->doctrine->em->persist($aluno);
+		$this->doctrine->em->flush();
+
+		$this->successJson("Aluno removido com sucesso", "success");
+	}
 }

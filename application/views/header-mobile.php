@@ -45,6 +45,7 @@
     .iconeHeader {
         cursor: pointer;
         font-size: 30px !important;
+        color: #fff;
     }
     .menu-principal {
         width: 100%;

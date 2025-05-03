@@ -213,12 +213,12 @@ class Alunos extends \Entities\Alunos implements \Doctrine\ORM\Proxy\Proxy
     /**
      * {@inheritDoc}
      */
-    public function getCpf($cpf)
+    public function getCpf()
     {
 
-        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getCpf', [$cpf]);
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getCpf', []);
 
-        return parent::getCpf($cpf);
+        return parent::getCpf();
     }
 
     /**

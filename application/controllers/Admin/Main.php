@@ -458,7 +458,7 @@ class Main extends MY_Admin
 
 			$this->data['object'] = $aluno;
 		} else {
-			$alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findAll(['status' => \Entities\Base::ACTIVED]);
+			$alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findBy(['status' => \Entities\Base::ACTIVED]);
 
 			$this->data['alunos'] = $alunos;
 		}
@@ -596,9 +596,214 @@ class Main extends MY_Admin
 	}
 
 	$this->setMessage("Treino cadastrado com sucesso.", "success", false);
-	return $this->redirect('');
+	return $this->redirect('treino');
 }
 
+public function salvarEditTreino($id)
+{
+    $treino = $this->doctrine->em->getRepository('Entities\Treino')->findOneBy([
+        'id' => $id,
+        'status' => \Entities\Base::ACTIVED
+    ]);
+
+    if (!$treino) {
+        $this->setMessage("Treino não encontrado.", "danger", false);
+        return $this->redirect('');
+    }
+
+    $post = $this->input->post();
+
+    // Atualiza dados do treino
+    $treino->setName($post['name_treino']);
+    $treino->setTempoDuracao($post['tempo']);
+    $treino->setGruposMusculares(implode(', ', $post['grupos'] ?? []));
+
+    // Remove exercícios antigos
+	foreach ($treino->getExercicio() as $te) {
+		$te->setBiSet(null);	
+	}
+	$this->doctrine->em->flush();
+
+	foreach ($treino->getExercicio() as $te) {
+		$this->doctrine->em->remove($te);
+	}
+	$this->doctrine->em->flush();
+
+    $exercicioIndexMap = [];
+
+    // Recria exercícios
+    foreach ($post as $key => $value) {
+        if (preg_match('/^exercicio_(\d+)$/', $key, $matches)) {
+            $index = $matches[1];
+
+            $exercicio = $this->doctrine->em->getRepository('Entities\Exercicios')->findOneBy([
+                'id' => $value
+            ]);
+
+            if ($exercicio) {
+                $treinoExercicio = new \Entities\TreinoExercicio();
+                $treinoExercicio->setExercicio($exercicio);
+                $treinoExercicio->setTreino($treino);
+                $treinoExercicio->setRepeticoes($post['repeticoes_' . $index] ?? '');
+                $treinoExercicio->setSeries($post['series_' . $index] ?? '');
+
+                $exercicioIndexMap[$index] = $treinoExercicio;
+
+                $this->doctrine->em->persist($treinoExercicio);
+            }
+        }
+    }
+
+    $this->doctrine->em->flush();
+
+    // Monta os BiSets se houver
+	$biSets = [];
+	foreach ($_POST as $key => $value) {
+		if (preg_match('/^biset_(\d+)$/', $key, $matches)) {
+			if (is_array($value) && count($value) == 2) {
+				$biSets[] = [$value[0], $value[1]];
+			}
+		}
+	}
+	
+	foreach ($biSets as [$idx1, $idx2]) {
+	
+		if (isset($exercicioIndexMap[$idx1]) && isset($exercicioIndexMap[$idx2])) {
+			
+			$ex1 = $exercicioIndexMap[$idx1];
+			$ex2 = $exercicioIndexMap[$idx2];
+	
+			$ex1->setBiSet($ex2);
+			$ex2->setBiSet($ex1);
+	
+			
+			$this->doctrine->em->flush();
+		} else {
+
+		}
+	}
+	
+
+    $this->doctrine->em->flush();
+
+    $this->setMessage("Treino atualizado com sucesso.", "success", false);
+    return $this->redirect('treino');
+}
+
+
+public function editarTreino($id)
+{
+	
+		$teino = $this->doctrine->em->getRepository('Entities\Treino')->findOneBy(['id' => $id]);
+		
+		$this->data['object'] = $teino;
+
+	$exercicios = $this->doctrine->em->getRepository('Entities\Exercicios')->findBy(['status' => \Entities\Base::ACTIVED]);
+
+	$this->data['exercicios'] = $exercicios;
+
+	return $this->render('treino/edit');
+}
+public function copiarTreino()
+{
+    $treinoId = $_POST['treinoId'];
+    $alunoIds = $_POST['alunoIds'] ?? [];
+
+    $treinoRepo = $this->doctrine->em->getRepository('Entities\Treino');
+    $alunoRepo  = $this->doctrine->em->getRepository('Entities\Alunos');
+
+    $treinoOriginal = $treinoRepo->find($treinoId);
+
+    // Converte treino original em array compatível com sua função de criação
+    $dadosTreino = [
+        'name_treino' => $treinoOriginal->getName(),
+        'tempo' => $treinoOriginal->getTempoDuracao(),
+        'grupos' => $treinoOriginal->getGruposMusculares(),
+        'exercicios' => [],
+    ];
+
+    $biSetTemp = [];
+    $index = 0;
+    foreach ($treinoOriginal->getExercicio() as $treinoExercicio) {
+        $dadosTreino['exercicios'][] = [
+            'exercicio' => $treinoExercicio->getExercicio()->getId(),
+            'repeticoes' => $treinoExercicio->getRepeticoes(),
+            'series' => $treinoExercicio->getSeries(),
+        ];
+
+        $biSet = $treinoExercicio->getBiSet();
+        if ($biSet) {
+            $biSetIndex = array_search($biSet, $treinoOriginal->getExercicio()->toArray(), true);
+            if ($biSetIndex !== false && $biSetIndex > $index) {
+                $biSetTemp[] = [$index, $biSetIndex];
+            }
+        }
+
+        $index++;
+    }
+
+    // Agora, use sua lógica atual para cada aluno
+    $treinos = [$dadosTreino];
+    $biSets = [$biSetTemp];
+
+    $alunos = [];
+    foreach ($alunoIds as $id) {
+        $alunos[] = $alunoRepo->find($id);
+    }
+
+    // Chama sua lógica padrão com os dados montados
+    $this->criarTreinosParaAlunos($alunos, $treinos, $biSets);
+}
+
+
+private function criarTreinosParaAlunos(array $alunos, array $treinos, array $biSets = [])
+{
+    foreach ($alunos as $aluno) {
+        foreach ($treinos as $treino_index => $value) {
+            $treino = new \Entities\Treino();
+            $treino->setName($value['name_treino']);
+            $treino->setTempoDuracao($value['tempo']);
+            $treino->setGruposMusculares($value['grupos']);
+            $treino->setAluno($aluno);
+
+            $this->doctrine->em->persist($treino);
+            $this->doctrine->em->flush();
+
+            $exercicioIndexMap = [];
+
+            foreach ($value['exercicios'] as $exercicio_index => $exercicioData) {
+                $treinoExercicio = new \Entities\TreinoExercicio();
+                $exercicio = $this->doctrine->em->getRepository('Entities\Exercicios')->findOneBy([
+                    'id' => $exercicioData['exercicio']
+                ]);
+
+                $treinoExercicio->setExercicio($exercicio);
+                $treinoExercicio->setTreino($treino);
+                $treinoExercicio->setRepeticoes($exercicioData['repeticoes']);
+                $treinoExercicio->setSeries($exercicioData['series']);
+
+                $exercicioIndexMap[$exercicio_index] = $treinoExercicio;
+
+                $this->doctrine->em->persist($treinoExercicio);
+                $this->doctrine->em->flush();
+            }
+
+            if (!empty($biSets[$treino_index])) {
+                foreach ($biSets[$treino_index] as [$idx1, $idx2]) {
+                    if (isset($exercicioIndexMap[$idx1]) && isset($exercicioIndexMap[$idx2])) {
+                        $ex1 = $exercicioIndexMap[$idx1];
+                        $ex2 = $exercicioIndexMap[$idx2];
+
+                        $ex1->setBiSet($ex2);
+                        $ex2->setBiSet($ex1);
+                    }
+                }
+            }
+
+            $this->doctrine->em->flush();
+        }
+    }
+}
 	public function adicionarMedidas($id = null)
 	{
 		$this->module = '';
@@ -609,7 +814,7 @@ class Main extends MY_Admin
 			$this->data['object'] = $aluno;
 		} else {
 
-			$alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findAll(['status' => \Entities\Base::ACTIVED]);
+			$alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findBy(['status' => \Entities\Base::ACTIVED]);
 
 			$this->data['alunos'] = $alunos;
 		}
@@ -839,31 +1044,45 @@ class Main extends MY_Admin
 	}
 
 	public function buscarExercicios()
-{
-	$grupos = $this->input->post('grupos'); // array de nomes ou IDs dos grupos musculares
+	{
+		$grupos = $this->input->post('grupos'); // array de nomes ou IDs dos grupos musculares
 
-	if (!$grupos || !is_array($grupos)) {
-		echo json_encode([]);
-		return;
+		if (!$grupos || !is_array($grupos)) {
+			echo json_encode([]);
+			return;
+		}
+
+		$qb = $this->doctrine->em->createQueryBuilder();
+		$qb->select('e')
+		->from('Entities\Exercicios', 'e')
+		->where('e.status = :status')
+		->andWhere('e.grupo_muscular IN (:grupos)')
+		->setParameter('status', \Entities\Base::ACTIVED)
+		->setParameter('grupos', $grupos);
+
+		$exercicios = $qb->getQuery()->getResult();
+
+		$retorno = array_map(function ($e) {
+			return [
+				'id' => $e->getId(),
+				'nome' => $e->getName(),
+			];
+		}, $exercicios);
+
+		echo json_encode($retorno);
 	}
 
-	$qb = $this->doctrine->em->createQueryBuilder();
-	$qb->select('e')
-	   ->from('Entities\Exercicios', 'e')
-	   ->where('e.status = :status')
-	   ->andWhere('e.grupo_muscular IN (:grupos)')
-	   ->setParameter('status', \Entities\Base::ACTIVED)
-	   ->setParameter('grupos', $grupos);
+	public function desativarTreino($id)
+	{
+		$treino = $this->doctrine->em->getRepository('Entities\Treino')->findOneBy(['id' => $id]);
+		$aluno = $treino->getAluno();
+		if ($treino) {
+			$treino->setStatus(0);
+			
+			$this->doctrine->em->persist($treino);
+			$this->doctrine->em->flush();
 
-	$exercicios = $qb->getQuery()->getResult();
-
-	$retorno = array_map(function ($e) {
-		return [
-			'id' => $e->getId(),
-			'nome' => $e->getName(),
-		];
-	}, $exercicios);
-
-	echo json_encode($retorno);
-}
+		}
+		return $this->redirect('aluno/visualizar/' . $aluno->getId());
+	}
 }

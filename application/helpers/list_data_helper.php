@@ -19,9 +19,9 @@ class List_data_helper
             'Panturrilha',
             'Costas',
             'Peito',
-            'Bíceps',
+            'Biceps',
             'Tríceps',
-            'Ombros',
+            'Ombro',
             'Abdômen',
             'Cardio',
         ];

@@ -18,6 +18,17 @@ foreach (array_keys($presencasAgrupadas) as $data) {
         'color' => '#4caf50'
     ];
 }
+
+
+$dataHoje = new DateTime();
+$dataNascimento = DateTime::createFromFormat('d/m/Y',$object->getDtNascimento());
+
+// Comparar somente mês e dia
+if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
+    $mensagem = "🎉 Feliz Aniversário, {$object->getName()}! <br/> Que seu dia seja incrível! 🥳";
+} else {
+    $mensagem = null;
+}
 ?>
 <head>
     <script src="<?= base_url() ?>assets/vendor/bower_components/jquery/dist/jquery.min.js"></script>
@@ -56,6 +67,11 @@ foreach (array_keys($presencasAgrupadas) as $data) {
             <button type="button" class="login100-form-btn" title="Recarregar a página" style="width: 144.928px;background-color:#000;color: #fff; border: 2px solid #000;" onclick="recarregarPagina()">Recarregar</button>
         </div>
     </div>
+    <?php if ($mensagem): ?>
+        <div class="aniversario">
+            <?= $mensagem ?>
+        </div>
+    <?php endif; ?>
     <div class="card-header" style="display: grid;justify-items: center;">
         <div class="col-md-5">
             <a id="ver-treinos" class="btn btnAluno">Acessar meu treino</a>
@@ -414,6 +430,17 @@ foreach (array_keys($presencasAgrupadas) as $data) {
         transition: all .2s;
     }
 
+    .aniversario {
+        background-color: #6b6b6b;
+        border: 2px solid #000000;
+        padding: 20px;
+        margin: 20px auto;
+        width: 80%;
+        color: #fff;
+        text-align: center;
+        font-size: 1.3em;
+        border-radius: 10px;
+    }
 
     .menu-g img {
         margin-bottom: 5px;
@@ -529,7 +556,6 @@ foreach (array_keys($presencasAgrupadas) as $data) {
         padding: 0px 25px;
     }
 
-        
     }
    
     .tt5 {

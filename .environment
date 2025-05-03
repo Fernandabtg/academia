@@ -15,10 +15,11 @@ secondary_color = "#3f3f3f"
 
 project_name = "Vibe"
 
-logo_img = "assets/img/image.png"
-logo_email = "assets/img/image.png"
-logo_colorida = "assets/img/image.png"
-logo_cinza = "assets/img/image.png"
+logo_img = "assets/img/logo.png"
+logo_email = "assets/img/logo.png"
+favicon = "assets/img/fav.png"
+logo_colorida = "assets/img/logo.png"
+logo_cinza = "assets/img/logo.png"
 
 
 font-roman = "roboto"

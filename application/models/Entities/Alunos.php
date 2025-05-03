@@ -87,7 +87,7 @@ class Alunos extends Base
 
         return $this;
     }
-    public function getCpf($cpf)
+    public function getCpf()
     {
         return $this->cpf;
     }

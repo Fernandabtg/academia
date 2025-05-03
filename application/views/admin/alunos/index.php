@@ -124,7 +124,7 @@
 
                                 </a></td>
                                 
-                                <td class="toggle-switch" data-ts-color="green">
+                                <td class="toggle-switch" data-ts-color="green" style="    border: 0 !important;">
                                     <input id="status<?=$object->getId()?>" class="status_color" data-id='<?=$object->getId()?>' type="checkbox" <?=$object->isActive() ? "checked" : ""?> hidden="hidden">
                                     <label for="status<?=$object->getId()?>" class="ts-helper"></label>
                                 </td>
@@ -148,7 +148,28 @@
         <?php $this->load->view('admin/pagination_regras'); ?>
     </div>
 </div>
+<script>
+    $('.status_color').on('change', function() {
+        const id = $(this).data('id');
+        const status = $(this).is(':checked') ? 1 : 0;
 
+        $.ajax({
+            url: baseUrl + 'Admin/Alunos/alterarStatus',
+            type: 'POST',
+            data: {
+                id: id,
+                status: status
+            },
+            success: function(response) {
+                if (response.status) {
+                    notify('Status alterado com sucesso!', 'success');
+                } else {
+                    notify('Erro ao alterar status!', 'error');
+                }
+            }
+        });
+    });
+</script>
 <style>
     body {
         font-family: '<?= GTS_CONFIG_ENV['font-roman'] ?>';

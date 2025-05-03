@@ -59,14 +59,15 @@ $this->load->helper('form');
                                             <h2 class="col-md-12 text-biset">Bi-set</h2>
                                                 <?php foreach ([$exercicioPrincipal, $exercicio] as $e) : ?>
                                                     <div class="div-exerc">
+                                                        <h2><?= $e->getExercicio()->getName() ?></h2>
                                                         <div class="checkbox">
                                                             <label><input type="checkbox" class="select-box"><i class="input-helper"></i></label>
                                                         </div>
-                                                        <div class="col-md-5">
-                                                            <h2><?= $e->getExercicio()->getName() ?></h2>
+                                                        <div class="col-md-5 div-label">
+                                                           
                                                             <h4><?= $e->getSeries() ?> x <?= $e->getRepeticoes() ?> repetições</h4> 
                                                         </div>
-                                                        <div class="col-md-7" style="padding: 0 !important;">
+                                                        <div class="col-md-7 div-img" style="padding: 0 !important;">
                                                             <img class="img-exerc" src="<?= $baseUrl . 'uploads/exercicios/' . $e->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
                                                         </div>
                                                     </div>
@@ -81,11 +82,11 @@ $this->load->helper('form');
                                                 <div class="checkbox">
                                                     <label><input type="checkbox" class="select-box"><i class="input-helper"></i></label>
                                                 </div>
-                                                <div class="col-md-5">
+                                                <div class="col-md-5 div-label">
                                                     <h2><?= $exercicio->getExercicio()->getName() ?></h2>
                                                     <h4><?= $exercicio->getSeries() ?> x <?= $exercicio->getRepeticoes() ?> repetições</h4> 
                                                 </div>
-                                                <div class="col-md-7" style="padding: 0 !important;">
+                                                <div class="col-md-7 div-img" style="padding: 0 !important;">
                                                     <img class="img-exerc" src="<?= $baseUrl . 'uploads/exercicios/' . $exercicio->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
                                                 </div>
                                             </div>
@@ -346,7 +347,13 @@ $this->load->helper('form');
         font-size: 17px;
         padding: 10px;
     }
-
+    .div-label {
+        width: 150px;
+    }
+    
+    .div-img {
+         width: 100px;
+    }
     #criteria {
         border: 0 !important;
     }

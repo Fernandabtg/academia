@@ -2,49 +2,75 @@
 
 <div class="card">
   <div class="card-header">
-     <h2 class="titulo-user"> Dados do Aluno</h2>
-  
+    <div class="col-md-4">
+      <h2 class=" titulo-user"> Dados do Aluno</h2>
+    </div>
+     <div class="col-md-6 div-btns">
+        <a href="<?= $this->module->getUrl() ?>" class="btn m-t-10 m-l-10 btnAdd">Voltar</a>
+      </div>
   </div>
+  <div class="clearfix"></div>
 
   <div class="card-body card-padding">
-    <form role="form" action="<?= isset($this->object) ? $this->module->getUrlEdit($this->object) : $this->module->getUrlAdd() ?>" method="POST" enctype="multipart/form-data">
-      <div class="section-1">
+    <form role="form" action="<?= $this->module->getUrl() . "/edit/" . $object->getId() ?>" method="POST" enctype="multipart/form-data">
+      <div class="section-1" style="border-top: 1px solid #fff;padding-top: 20px;">
         <div class="col-md-4">
           <h4 style="margin-left: 50px;color: #fff;">Definições</h4>
           <p style="margin-left: 50px;color: #fff;">Preencha o treino, medidas e informações de pagamento do aluno.</p>
         </div>
         <div class="col-md-7" style="margin-left: 7%;">
           <div class="col-md-12">
-            <div class="form-group fg-line">
-              <label for="name">Nome</label>
-              <input type="text" class="form-control input-sm" required id="name" <?= getRetryInput('name') ?> name="name" value="<?= $object->getName() ?>">
+            <div class="col-md-12">
+              <div class="form-group fg-line">
+                <label for="name">Nome</label>
+                <input type="text" class="form-control input-sm" required id="name" <?= getRetryInput('name') ?> name="name" value="<?= $object->getName() ?>">
+              </div>
             </div>
-          </div>
+            <div class="col-md-6">
+              <div class="form-group fg-line">
+                <label for="email">CPF </label>
+                <input type="cpf" class="form-control input-sm" required id="cpf" <?= getRetryInput('cpf') ?> name="cpf" value="<?= $object->getCpf() ?>">
+              </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group fg-line">
+                  <label for="bio">Data de Nascimento</label>
+                  <input type="dtNascimento" class="form-control input-sm data_nascimento dataAjustada date-picker somenteNumeros" required id="dtNascimento" <?= getRetryInput('dtNascimento') ?> name="dtNascimento" value="<?= $object->getDtNascimento() ?>">
+                </div>
+            </div>
         
-          <div class="col-md-12">
+            <div class="col-md-12">
               <div class="form-group">
                 <div class="toggle-switch">
                   <label for="status" class="ts-label">Status</label>
-                  <input id="status" class="status_cred" data-id='<?= $object->getId() ?>' name="status" type="checkbox" <?= $object->isActive() ? 'checked' : '' ?> hidden="hidden">
+                  <input id="status" class="status_aluno" data-id='<?= $object->getId() ?>' name="status" type="checkbox" <?= $object->isActive() ? 'checked' : '' ?> hidden="hidden">
                   <label for="status" class="ts-helper"></label>
                 </div>
               </div>
             </div>
+              
+            <div class="col-md-12 div-btns" style="padding-top: 0 !important;justify-content: space-around !important;">
+                <button type="button" onclick="remover(<?=$object->getId()?>)" class="btn btnAdd m-t-10">Remover Aluno</button>
+                <button type="submit" class="btn btn-sync m-t-10">Editar Aluno</button>
+            </div>
+            </div>
         </div>
-      </div>
-      <div class="section col-md-5" style="display: grid;">
-      <div class="col-md-12 link-header" style="display: flex;justify-content: space-around;">
-          
-          <h4 style="margin-left: 0px;color: #fff;">Treino</h4>
+    </form>
+  </div>
+    <div class="section-1 col-12 col-md-11" style="justify-content: center;">
+      <div class="section col-md-8" style="display: grid;">
+          <div class="col-md-12 link-header" style="display: flex;justify-content: space-around;">
+            <h4 style="margin-left: 0px;color: #fff;">Treino</h4>
              <a style="display:flex; align-items: center; justify-content: center; margin-left:30 !important;" href="<?= $baseUrl . 'adm/adicionar-treino/' . $object->getId() ?>" class="btn btnAdd"><i class="zmdi zmdi-plus" style="margin-right: 5px;"></i> Adicionar</a>
           </div><br/>
           <div class="table-responsive m-t-10">
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th>Nome</th>
                             <th>Data</th>
                             <th>Status</th>
+                            <th>#</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -64,11 +90,19 @@
                              }
                           ?>
                             <tr>
-                                <td><?=$value->getName()?></td>
-                                <td><?=$value->getDateCreated()->format('d/m/Y')?></td>
-                                <td><?=$status?></td>
+                                <td><a onclick="modalTreino(<?=$value->getId()?>)">
+                               <h4 style="color: #fff;cursor: pointer;"><?=$value->getName()?></h4>
+                                <?=$value->getGruposMusculares()?>
+                              </a></td>
+
+                                <td> <a onclick="modalTreino(<?=$value->getId()?>)">
+                                <?=$value->getDateCreated()->format('d/m/Y')?></a></td>
+                                <td> <a onclick="modalTreino(<?=$value->getId()?>)">
+                                <?=$status?></a></td>
+                                <td><a href="<?= $baseUrl . 'adm/desativar-treino/' . $value->getId() ?>" onclick="return confirm('Deseja realmente remover este treino?');" class="btn btn-danger"><i class="zmdi zmdi-close"></i></a></td>
                               </tr>
-                        <?php endforeach ?>
+
+                    <?php endforeach ?>
                         <?php if (empty($treinos)): ?>
                             <tr>
                                 <td style="color: #fff;" colspan="6">Não há treinos cadastrados.</td>
@@ -78,16 +112,64 @@
                 </table>
             </div>
       </div>
-      <div class="section col-md-6" style="display: grid;margin-left: 40px;">
+    
+    </div>
+    <div class="section-1 col-12 col-md-11" style="justify-content: center;">
+    <div class="section col-md-8" style="display: grid;">
+        <div class="col-md-12 link-header" style="display: flex;justify-content: space-around;">
+            <h4 style="margin-left: 0px;color: #fff;">Medidas</h4>
+            <a style="display:flex; align-items: center; justify-content: center; margin-left:30 !important;" href="<?= $baseUrl . 'adm/adicionar-medidas/' . $object->getId() ?>" class="btn btnAdd"><i class="zmdi zmdi-plus" style="margin-right: 5px;"></i> Registrar Novas</a>
+        </div> <br/>
+        <div style="display: flex;justify-content: center;">
+          <div class="table-responsive m-t-10">
+                <table class="table">
+                    <th>Data</th>
+                    <th>Status</th>
+         
+                <?php foreach ($medidas as $key => $value): ?>
+                          <?php
+                              $hoje = new DateTime();
+                              $dataMedidas = $value->getDateCreated();
+                              $diferenca = $hoje->diff($dataMedidas);
+                              if ($diferenca->days <= 30) {
+                                  $status = "Em Dia";
+                              } else {
+                                  $status = "Vencida";
+                              }
+                          ?>
+                     <tr>
+                        <td><a onclick="modalMedidas(<?=$value->getId()?>)">
+                          <?= $value->getDateCreated()->format('d/m/Y') ?></a></td>
+                        <td><a onclick="modalMedidas(<?=$value->getId()?>)">
+                          <?=$status?></a></td>
+                    </tr>
+                        <?php endforeach ?>
+                       
+                        <?php if (empty($medidas)): ?>
+                            <tr>
+                                <td style="color: #fff;" colspan="6">Não há medidas cadastrados.</td>
+                            </tr>
+                        <?php endif ?>
+                    </tbody>
+                </table> 
+            </div>
+          </div>
+      </div>
+    </div>
+     <div class="col-12 col-md-12">
+      <div class="section-1 section col-md-11" style="display: grid;">
+
         <div class="col-md-12 link-header" style="display: flex;justify-content: space-around;">
             <h4 style="margin-left: 50px;color: #fff;">Pagamentos</h4>
             <a onclick="registrarPagamento(<?=$object->getId()?>)" style="display:flex; align-items: center; justify-content: center; margin-left:30 !important;" class="btn btnAdd"><i class="zmdi zmdi-plus" style="margin-right: 5px;"></i> Registrar Pagamento</a>
         </div><br/>
-          <div class="table-responsive m-t-10">
-                <table class="table">
+          <div class="table-responsive m-t-10" style="display: flex;justify-content: center;">
+                <table class="table" style="width: auto;">
                     <thead>
                         <tr>
                             <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Forma</th>
                             <th>Status</th>
                         </tr>
                     </thead>
@@ -105,75 +187,24 @@
                           ?>
                             <tr>
                                 <td><?=$value->getDateCreated()->format('d/m/Y')?></td>
+                                <td><?=$value->getTipoPagamento()?></td>
+                                <td><?=$value->getFormaPagamento()?></td>
                                 <td><?=$status?></td>
                             </tr>
                         <?php endforeach ?>
 
-                        <?php if (empty($treinos)): ?>
+                        <?php if (empty($pagamento)): ?>
                             <tr>
                                 <td style="color: #fff;" colspan="6">Não há pagamentos registrados.</td>
                             </tr>
                         <?php endif ?>
                     </tbody>
                 </table>
-            </div>
-      </div>
-      <div class="clearfix"> </div>
-      <hr>
-      <div class="section col-md-12" style="display: grid">
-        <div class="col-md-12 link-header" style="display: flex;justify-content: space-around;">
-            <h4 style="margin-left: 0px;color: #fff;">Medidas</h4>
-            <a style="display:flex; align-items: center; justify-content: center; margin-left:30 !important;" href="<?= $baseUrl . 'adm/adicionar-medidas/' . $object->getId() ?>" class="btn btnAdd"><i class="zmdi zmdi-plus" style="margin-right: 5px;"></i> Registrar Novas</a>
-        </div> <br/>
-        <div style="display: flex;justify-content: center;">
-        <div class="table-responsive m-t-10">
-                <table class="table">
-                    <th>#</th>
-                    <th>Peso</th>
-                    <th>Altura</th>
-                    <th>IMC</th>
-                    <th>Abdômen</th>
-                    <th>Cintura</th>
-                    <th>Quadril</th>
-                    <th>Peito</th>
-                    <th>Coxa</th>
-                    <th>Panturrilha</th>
-                    <th>Bíceps</th>
-                    <th>Antebraço</th>
+              </div>
          
-                <?php foreach ($medidas as $key => $value): ?>
-                     <tr>
-                        <td><?= $value->getDateCreated()->format('d/m/Y') ?></td>
-                        <td><?= $value->getPeso() ?> kg</td>
-                        <td><?= $value->getAltura() ?> cm</td>
-                        <td><?= $value->getImc() ?></td>
-                        <td><?= $value->getAbdomem() ?> cm</td>
-                        <td><?= $value->getCintura() ?> cm</td>
-                        <td><?= $value->getQuadril() ?> cm</td>
-                        <td><?= $value->getPeito() ?> cm</td>
-                        <td><?= $value->getCoxa() ?> cm</td>
-                        <td><?= $value->getPanturilha() ?> cm</td>
-                        <td><?= $value->getBiceps() ?> cm</td>
-                        <td><?= $value->getAntebraco() ?> cm</td>
-                    </tr>
-                        <?php endforeach ?>
-                       
-                        <?php if (empty($medidas)): ?>
-                            <tr>
-                                <td style="color: #fff;" colspan="6">Não há medidas cadastrados.</td>
-                            </tr>
-                        <?php endif ?>
-                    </tbody>
-                </table> 
-            </div>
-          </div>
-            <hr/>
-      <div class="div-btns">
-        <a href="<?= $this->module->getUrl() ?>" class="btn m-t-10 m-l-10 btnAdd">Voltar</a>
+       
       </div>
-    </form>
-  </div>
-</div>
+
 
 <div class="colab-min row removerBorderBoxMobile" style="height: unset; padding-bottom:20px;">
         <div id="myModalAlt" class="modal fade" role="dialog">
@@ -213,9 +244,165 @@
             </div>
         </div>
     </div>  
+  <?php foreach ($treinos as $value): ?>
+      <div class="colab-min row removerBorderBoxMobile" style="height: unset; padding-bottom:20px;">
+        <div id="modalTreino<?=$value->getId()?>" class="modal fade" role="dialog">
+          <div class="modal-dialog">
+            <div class="modal-content" style="border-radius: 15px;">
+              <div class="modal-header" style="border-bottom: 1px solid #E4E7EC;">
+                    <h3 class="modal-title" id="labelTreino<?=$value->getId()?>"><?=$value->getName()?></h3>
+                </div>
+                <div class="modal-body" style="margin-top: 20px;">
+                    <h5><strong>Criado em:</strong> <?=$value->getDateCreated()->format('d/m/Y')?></h5>
+                    <h5><strong>Grupos Musculares:</strong> <?=$value->getGruposMusculares()?></h5>
+                    <h5><strong>Tempo de Duração:</strong> <?=$value->getTempoDuracao()?> meses</h5>
 
+                    <hr>
+                    <h4 class="colorRed">Exercícios</h4>
+                    <ul>
+                        <?php foreach ($value->getExercicio() as $ex): ?>
+                            <li>
+                            <h4><?=$ex->getExercicio()->getName()?> </h4>
+                                <h5><?=$ex->getSeries()?> séries x <?=$ex->getRepeticoes()?> repetições</h5>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div> 
+                <div class="modal-footer" style="text-align: center;">
+                  <a class="btn m-t-10 m-l-10 btn-sync" data-dismiss="modal">OK</a>
+                </div>
+            </div>
+           
+        </div>
+    </div>  
+  <?php endforeach; ?>
+
+  
+  <?php foreach ($medidas as $value): ?>
+      <div class="colab-min row removerBorderBoxMobile" style="height: unset; padding-bottom:20px;">
+        <div id="modalMedidas<?=$value->getId()?>" class="modal fade" role="dialog">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius: 15px;">
+                <div class="modal-header" style="border-bottom: 1px solid #E4E7EC;">
+                    <h3 class="modal-title" id="labelTreino<?=$value->getId()?>"> Data: <?=$value->getDateCreated()->format('d/m/Y')?></h3>
+                </div>
+                <div class="modal-body" style="margin-top: 20px;">
+                  <div class="m-t-10">
+                  <table class="table table-bordered" style="background-color: #585858;">
+                    <tr>
+                        <th>Peso</th>
+                        <td><?= $value->getPeso() ?> kg</td>
+                    </tr>
+                    <tr>
+                        <th>Altura</th>
+                        <td><?= $value->getAltura() ?> cm</td>
+                    </tr>
+                    <tr>
+                        <th>IMC</th>
+                        <td><?= $value->getImc() ?></td>
+                    </tr>
+                    <tr>
+                        <th>Abdômen</th>
+                        <td><?= $value->getAbdomem() ?> cm</td>
+                    </tr>
+                    <tr>
+                        <th>Cintura</th>
+                        <td><?= $value->getCintura() ?> cm</td>
+                    </tr>
+                    <tr>
+                        <th>Quadril</th>
+                        <td><?= $value->getQuadril() ?> cm</td>
+                    </tr>
+                    <tr>
+                        <th>Peito</th>
+                        <td><?= $value->getPeito() ?> cm</td>
+                    </tr>
+                    <tr>
+                        <th>Coxa</th>
+                        <td><?= $value->getCoxa() ?> cm</td>
+                    </tr>
+                    <tr>
+                        <th>Panturrilha</th>
+                        <td><?= $value->getPanturilha() ?> cm</td>
+                    </tr>
+                    <tr>
+                        <th>Bíceps</th>
+                        <td><?= $value->getBiceps() ?> cm</td>
+                    </tr>
+                    <tr>
+                        <th>Antebraço</th>
+                        <td><?= $value->getAntebraco() ?> cm</td>
+                    </tr>
+                </table>
+                </div>
+                <div class="modal-footer" style="text-align: center;">
+                  <a class="btn m-t-10 m-l-10 btn-sync" data-dismiss="modal">OK</a>
+                </div>
+            </div>
+        </div>
+    </div>  
+  <?php endforeach; ?>
 <script>
- 
+
+function modalTreino(id) {
+  $('#modalTreino' + id).modal('show');
+}
+
+function modalMedidas(id) {
+  $('#modalMedidas' + id).modal('show');
+}
+
+function remover(id) {
+    swal({
+      title: "Tem certeza que deseja remover o aluno?",
+      type: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#DD6B55",
+      confirmButtonText: "Remover",
+      cancelButtonText: "Cancelar",
+      closeOnConfirm: false
+    }, function () {
+      $.ajax({
+        url: baseUrl + 'Admin/Alunos/remover/' + id,
+        type: 'POST', 
+        dataType: 'json',
+        data: {
+          id: id
+        },
+        success: function(response) {
+          if (response.status) {
+            notify('Aluno removido com sucesso!', 'success');
+            window.location.href = baseUrl + 'Admin/Alunos';
+          } else {
+            notify('Erro ao remover aluno!', 'error');
+          }
+        }
+      });
+    });
+  }
+  
+   $('.status_aluno').on('change', function() {
+        const id = $(this).data('id');
+        const status = $(this).is(':checked') ? 1 : 0;
+
+        $.ajax({
+            url: baseUrl + 'Admin/Alunos/alterarStatus',
+            type: 'POST',
+            data: {
+                id: id,
+                status: status
+            },
+            success: function(response) {
+                if (response.status) {
+                    notify('Status alterado com sucesso!', 'success');
+                } else {
+                    notify('Erro ao alterar status!', 'error');
+                }
+            }
+        });
+    });
+
+
  let pagamentoId = null;
 
 function registrarPagamento(id) {
@@ -272,7 +459,10 @@ $('#btnSalvaPagamento').on('click', function () {
   #main {
     padding: 20px 0 !important;
   }
-
+a {
+  color: #fff;
+  cursor: pointer;
+}
   section, .card {
     background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;
   }
@@ -337,7 +527,6 @@ $('#btnSalvaPagamento').on('click', function () {
 
   .titulo-user {
     margin-top: 20px !important;
-    border-bottom: 1px solid #E4E7EC;
     padding-bottom: 15px;
     width: 90%;
     padding-left: 30px;
@@ -489,6 +678,9 @@ $('#btnSalvaPagamento').on('click', function () {
     .div-btns {
       display: grid !important;
       justify-content: unset !important;
+    }
+    .table-responsive {
+      justify-content: flex-start !important;
     }
   }
 

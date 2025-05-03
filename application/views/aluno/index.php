@@ -10,7 +10,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 <!DOCTYPE html> 
 <html lang="en">
     <head>
-        <title><?=CLIENT_NAME?> Academia | Aluno </title>
+        <title><?=CLIENT_NAME?> | Aluno </title>
         
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">

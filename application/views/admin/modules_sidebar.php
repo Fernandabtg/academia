@@ -68,13 +68,6 @@ function isActiveSidebar($slug) {
                         </div>
                     </a>
                 </li>
-                 <li class="li-sidebar <?= isActiveSidebar('adicionar-treino'); ?>">
-                    <a href="<?= $baseUrl . 'adm/adicionar-treino' ?>">
-                        <div> 
-                            <i class="fa-solid fa-dumbbell" style="margin-right:10px"></i> Adicionar Treino
-                        </div>
-                    </a>
-                </li>
                 <li class="li-sidebar <?= isActiveSidebar('pagamento'); ?>">
                     <a href="<?= $baseUrl . 'adm/pagamento' ?>">
                         <div> 
@@ -117,7 +110,9 @@ function isActiveSidebar($slug) {
         justify-content: space-around;
         display: flex;
     }
-
+    .fa-times {
+        color: #fff;
+    }
     .flex-container {
         display: flex;
         flex-direction: row;

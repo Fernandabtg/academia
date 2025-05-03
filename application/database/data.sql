@@ -4,6 +4,7 @@ VALUES
     ,(NULL, NULL, 'Usuários (ADMIN)', 'User', '\\Entities\\User',  '1.0', 'zmdi zmdi-accounts', '2015-12-29 00:00:00', '2015-12-29 00:00:00','1', 'user', '1')
     ,(NULL, NULL, 'Alunos', 'Alunos', '\\Entities\\Alunos', '1.0', 'zmdi zmdi-accounts', '2015-12-29 00:00:00', '2015-12-29 00:00:00', '1', 'alunos', '2')
      ,(NULL, NULL, 'Exercicios', 'Exercicios', '\\Entities\\Exercicios', '1.0', 'fa-solid fa-dumbbell', '2015-12-29 00:00:00', '2015-12-29 00:00:00', '1', 'exercicios', '3')
+     ,(NULL, NULL, 'Treinos', 'Treino', '\\Entities\\Treino', '1.0', 'fa-solid fa-dumbbell', '2015-12-29 00:00:00', '2015-12-29 00:00:00', '1', 'treinos', '4')
 
      ;
 

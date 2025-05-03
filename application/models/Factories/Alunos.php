@@ -20,31 +20,49 @@ class Alunos extends Base
 		$tipo_pagamento            = $this->CI->input->post('tipo_pagamento');
 		$forma_pagamento            = $this->CI->input->post('forma_pagamento');
 	
-		$cpfDuplicado = $this->em->getRepository(\Entities\Alunos::class)->findOneBy(['cpf' => $cpf]);
+		if (!$id) {
 
-		if ($cpfDuplicado) {
-			$this->throwAException('Já existe um cadastro com esse CPF.', 103);
-		}
+			$cpfDuplicado = $this->em->getRepository(\Entities\Alunos::class)->findOneBy(['cpf' => $cpf]);
 
-		$this->object->setName($name)
-					 ->setCpf($cpf)
-					 ->setDtNascimento($dtNascimento)
+			if ($cpfDuplicado) {
+				$this->throwAException('Já existe um cadastro com esse CPF.', 103);
+			}
+
+			$this->object->setName($name)
+						->setCpf($cpf)
+						->setDtNascimento($dtNascimento)
+						->setStatus(\Entities\Base::ACTIVED);
+
+		
+				if ($pagamento == 'on') {
+					$pagament = new \Entities\Pagamento();
+
+
+					$pagament->setAluno($this->object);
+					$pagament->setTipoPagamento($tipo_pagamento);
+					$pagament->setFormaPagamento($forma_pagamento);
+
+					$this->em->persist($this->object);  
+					
+					$this->em->persist($pagament);
+				}	
+				$this->em->flush();
+
+		} else {
+			$aluno = $this->em->getRepository(\Entities\Alunos::class)->findOneBy(['id' => $id]);
+
+			$aluno->setName($name)
+					->setCpf($cpf)
+					->setDtNascimento($dtNascimento)
 					->setStatus(\Entities\Base::ACTIVED);
 
-	
-			if ($pagamento == 'on') {
-				$pagament = new \Entities\Pagamento();
-
-
-				$pagament->setAluno($this->object);
-				$pagament->setTipoPagamento($tipo_pagamento);
-				$pagament->setFormaPagamento($forma_pagamento);
-
-				$this->em->persist($this->object);  
-				
-				$this->em->persist($pagament);
-			}	
+			$this->em->persist($aluno);
 			$this->em->flush();
+
+
+		}
 				
 	}
+
+
 }

@@ -79,70 +79,7 @@ $route['portal/edit-user/(:num)']                                = 'Portal/Main/
 $route['portal/salvar-edit/(:any)']                              = 'Portal/Main/salvarEditUser/$1';
 
 
-$route['cirurgico/edit/(:num)']                                    = 'Cirurgico/Main/edit/$1';
-
-// Rotas do fluxo para cirurgico autorizado
-$route['cirurgico/cirurgicoAutorizado/cadastrar']                  = 'Cirurgico/CirurgicoAutorizado/cadastrarInicio';
-$route['cirurgico/cirurgicoAutorizado/cadastrar/(:num)']           = 'Cirurgico/CirurgicoAutorizado/cadastrarInicio/$1';
-$route['cirurgico/cirurgicoAutorizado/autorizacao/(:num)']         = 'Cirurgico/CirurgicoAutorizado/autorizacao/$1';
-$route['cirurgico/cirurgicoAutorizado/cad-autorizacao/(:num)']     = 'Cirurgico/CirurgicoAutorizado/cadastrarAutorizacao/$1';
-$route['cirurgico/cirurgicoAutorizado/dados-cirurgia/(:num)']      = 'Cirurgico/CirurgicoAutorizado/dadosCirurgia/$1';
-$route['cirurgico/cirurgicoAutorizado/definir-horarios/(:num)']    = 'Cirurgico/CirurgicoAutorizado/definirHorarios/$1';
-$route['cirurgico/cirurgicoAutorizado/cad-cirurgia/(:num)'] = 'Cirurgico/CirurgicoAutorizado/cadastrarCirurgia/$1';
-$route['cirurgico/cirurgicoAutorizado/dados-horarios/(:num)']      = 'Cirurgico/CirurgicoAutorizado/dadosHorarios/$1';
-$route['cirurgico/cirurgicoAutorizado/dados-horarios/(:any)']      = 'Cirurgico/CirurgicoAutorizado/dadosHorariosData/$1';
-$route['cirurgico/cirurgicoAutorizado/dados-horarios/sala/(:num)/(:num)'] = 'Cirurgico/CirurgicoAutorizado/cadastroSala/$1/$2';
-$route['cirurgico/cirurgicoAutorizado/cad-horarios/(:num)']        = 'Cirurgico/CirurgicoAutorizado/cadastrarHorarios/$1';
-$route['cirurgico/cirurgicoAutorizado/confirmacao/(:num)']         = 'Cirurgico/CirurgicoAutorizado/confirmacao/$1';
-
-// Rotas do fluxo para cirurgico não autorizado
-$route['cirurgico/cirurgicoNaoAutorizado/cadastrar']               = 'Cirurgico/CirurgicoNaoAutorizado/cadastrarInicio';
-$route['cirurgico/cirurgicoNaoAutorizado/cadastrar/(:num)']        = 'Cirurgico/CirurgicoNaoAutorizado/cadastrarInicio/$1';
-$route['cirurgico/cirurgicoNaoAutorizado/dados-paciente/(:num)']   = 'Cirurgico/CirurgicoNaoAutorizado/dadosPaciente/$1';
-$route['cirurgico/cirurgicoNaoAutorizado/cad-paciente/(:num)']     = 'Cirurgico/CirurgicoNaoAutorizado/cadastrarPaciente/$1';
-$route['cirurgico/cirurgicoNaoAutorizado/dados-cirurgia/(:num)']   = 'Cirurgico/CirurgicoNaoAutorizado/dadosCirurgia/$1';
-$route['cirurgico/cirurgicoNaoAutorizado/cad-cirurgia/(:num)']     = 'Cirurgico/CirurgicoNaoAutorizado/cadastrarCirurgia/$1';
-$route['cirurgico/cirurgicoNaoAutorizado/dados-horarios/(:num)']   = 'Cirurgico/CirurgicoNaoAutorizado/dadosHorarios/$1';
-$route['cirurgico/cirurgicoNaoAutorizado/cad-horarios/(:num)']     = 'Cirurgico/CirurgicoNaoAutorizado/cadastrarHorarios/$1';
-$route['cirurgico/cirurgicoNaoAutorizado/confirmacao/(:num)']      = 'Cirurgico/CirurgicoNaoAutorizado/confirmacao/$1';
-
-
-// Rotas do fluxo para o modulo médico
-
-$route['medico']                                                 = 'Medico/Main/index';
-$route['medico/index']                                           = 'Medico/Main/index';
-$route['medico/agendamentos']                                    = 'Medico/Main/agendamentos';
-$route['medico/agenda']                                          = 'Medico/Main/agenda';
-$route['medico/login']                                           = 'Medico/Main/do_login';
-$route['medico/logout']                                          = 'Medico/Main/do_logout';
-$route['medico/edit/(:num)']                                     = 'Medico/Main/edit/$1';
-$route['medico/edit-user/(:num)']                                = 'Medico/Main/editUser/$1';
-$route['medico/salvar-edit/(:any)']                              = 'Medico/Main/salvarEditUser/$1';
-
-
-$route['prestador/aprovar-cadastro']                               = 'Webservice/aprovarCadastro';
-$route['prestador/solicitar-outorga']                              = 'Webservice/solicitarOutorga';
-$route['prestador/solicitar-alteracao']                            = 'Webservice/alterarPrestador';
-$route['prestador/aprovar-outorgas']                               = 'Webservice/aprovarOutorgas';
-$route['prestador/virar-conta']                                    = 'Webservice/virarConta';
-$route['prestador/gerar-lead']                                     = 'Webservice/gerarLead';
-$route['prestador/concluir-cadastramento']                         = 'Webservice/concluirCadastramento';
-$route['prestador/solicitar-treinamentos-expirados']               = 'Webservice/solicitarTreinamentosExpirados';
-$route['prestador/finalizar-treinamentos-expirados']               = 'Webservice/finalizarTreinamentosExpirados';
-
-$route['backoffice/enviar-email-quantidade']                       = 'Webservice/enviarEmailContagemBackOffice';
-
-// $route['prestador/acompanhar-credenciamento/(:any)']               = 'Prestador/Main/acompanhaCredenciamento/$1';
-$route['prestador/finalizar-correcoes/(:any)']                     = 'Prestador/Main/finalizarCorrecoes/$1';
-
-$route['prestador/documentos-expirados']                           = 'Webservice/documentosExpirados';
-$route['prestador/aprovar-documentos']                             = 'Webservice/aprovarDocumentos';
-$route['prestador/solicitar-alteracao-expirados']                            = 'Webservice/corrigirDocumentosExpirados';
-
-$route['prestador/importar-prestador']                            = 'Webservice/importarPrestador';
-
 $route['login/(:any)']                                             = 'Prestador/Prestador/viewLogin/$1';
-$route['prestador-login/(:any)']                                   = 'Prestador/Prestador/do_login/$1';
 
 // PORTAl AGENDAMENTO
 
@@ -151,10 +88,15 @@ $route['prestador-login/(:any)']                                   = 'Prestador/
 //ADMIN
 $route['adm/sincronizacoes']                                         = 'Admin/Main/sincronizacoes';
 
+$route['adm/treino/add']                                             = 'Admin/Main/adicionarTreino';
+$route['adm/treino/editar/(:num)']                                   = 'Admin/Main/editarTreino/$1';
 $route['adm/adicionar-treino/(:num)']                                = 'Admin/Main/adicionarTreino/$1';
 $route['adm/adicionar-treino']                                       = 'Admin/Main/adicionarTreino';
 $route['adm/salvar-treino/(:any)']                                   = 'Admin/Main/salvarTreino/$1';
 $route['adm/salvar-treino']                                          = 'Admin/Main/salvarTreino';
+$route['adm/salvar-edit-treino/(:any)']                              = 'Admin/Main/salvarEditTreino/$1';
+
+$route['adm/desativar-treino/(:any)']                                = 'Admin/Main/desativarTreino/$1';
 
 $route['adm/buscar-exercicios']                                      = 'Admin/Main/buscarExercicios';
 
@@ -182,28 +124,6 @@ $route['adm/edit_env']                                               = 'Admin/Ma
 $route['adm/edit_envform']                                           = 'Admin/Main/editEnvironmentForm';
 $route['adm/(.*)']                                                   = 'Admin/$1';
 
-//RESIDENTE
-$route['backoffice/salvar-residente']                                = 'BackOffice/cadastroResidente/salvarResidente';
-$route['prestador/cadastrar-residente/(:any)']                       = 'Prestador/Main/cadastroResidente/$1';
-
-//BACKOFFICE
-
-$route['backoffice']                                                 = 'BackOffice/Main/index';
-$route['backoffice/index']                                           = 'BackOffice/Main/index';
-$route['backoffice/edit/(:any)']                                     = 'BackOffice/Main/edit/$1';
-$route['backoffice/edit-user/(:num)']                                = 'BackOffice/Main/editUser/$1';
-$route['backoffice/salvar-edit/(:any)']                              = 'BackOffice/Main/salvarEditUser/$1';
-$route['backoffice/login']                                           = 'BackOffice/Main/do_login';
-$route['backoffice/logout']                                          = 'BackOffice/Main/do_logout';
-$route['backoffice/esqueci-senha']                                   = 'Home/esqueciSenhaBackOffice';
-$route['backoffice/esqueci-senha-email']                             = 'Home/enviarEmailEsqueciSenhaBackOffice';
-$route['mostrar-gerar-senha-backoffice/(:any)']                      = 'Home/GerarNovaSenhaBackOffice/$1';
-$route['backoffice/senha-gerada/(:any)']                             = 'Home/CriarSenhaBackOffice/$1';
-$route['backoffice/aprovar-outorgas/(:any)']                         = 'BackOffice/AprovarOutorga/salvarAprovarOutorgas/$1';
-$route['backoffice/(.*)']                                            = 'BackOffice/$1';
-$route['backoffice/prestador/index/(:any)']                          = 'BackOffice/Prestador/index/$1';
-
-
 
 //UPLOAD IFRAME
 //upload?user=user_sales&token=123456&id="id_salesforce"
@@ -212,29 +132,7 @@ $route['upload/doc-form']                                            = 'Upload/e
 
 $route['usuario-nova-senha/(:any)']                                  = 'Home/gerarSenhaBackOffice/$1';
 $route['mostrar-gerar-senha/(:any)']                                 = 'Home/GerarSenhaAtendente/$1';
-$route['cirurgico/senha-gerada/(:any)']                              = 'Home/CriarSenhaAtendente/$1';
-
-$route['atendente-nova-senha/(:any)']                                = 'Home/gerarNovaSenhaAtendente/$1';
 
 $route['webservice/(:any)/(:any)/(:any)']                            = 'Webservice/$1/$2/$3';
 $route['background/(:any)/(:any)']                                   = 'Backgroundscript/$1/$2';
 
-$route['prestador/logout']                                              = 'Prestador/Main/do_logout';
-$route['prestador/(.*)']                                                = 'Prestador/$1';
-
-// Sincronizacoes
-$route['sincronizar/(:any)/(:any)/(:any)']                             = 'Sincronizacoes/$1/$2/$3';
-$route['sincronizar-instituicoes']                                     = 'Sincronizacoes/sincronizarInstituicoes';
-$route['sincronizar-procedimentos']                                    = 'Sincronizacoes/sincronizarProcedimentos';
-$route['sincronizar-convenios']                                        = 'Sincronizacoes/sincronizarConvenios';
-$route['sincronizar-planos']                                           = 'Sincronizacoes/sincronizarPlanos';
-$route['sincronizar-motivos-cancelamento']                             = 'Sincronizacoes/sincronizarMotivosCancelamento';
-$route['sincronizar-atendentes']                                       = 'Sincronizacoes/sincronizarAtendentes';
-
-$route['sincronizar/(:any)/(:any)/(:any)']                             = 'Sincronizacoes/$1/$2/$3';
-$route['sincronizar-tipos_documentos']                                 = 'Sincronizacoes/sincronizarTiposDocumentos';
-$route['sincronizar-instituicoes']                                     = 'Sincronizacoes/sincronizarInstituicoes';
-$route['sincronizar-procedimentos']                                    = 'Sincronizacoes/sincronizarProcedimentos';
-$route['sincronizar-tipos_prestadores']                                = 'Sincronizacoes/sincronizarTiposPrestadores';
-$route['sincronizar-especialidades']                                   = 'Sincronizacoes/sincronizarEspecialidades';
-$route['sincronizar-backoffice']                                       = 'Sincronizacoes/sincronizarUsersBackoffice';
