@@ -108,52 +108,67 @@
     </div>
 </div>
 
-
 <style>
     body {
         font-family: '<?= GTS_CONFIG_ENV['font-roman'] ?>';
     }
-    #header, footer {
+    section, .card {
+        background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;
+    }
+    #header,
+    footer {
         display: none;
+    }
+    .sidebar {
+        background: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+        top: 0px;
+        height: 100%;
     }
     #main {
         padding: 20px 0 !important;
     }
-    section {
-        background-color: #fff;
-    }
+
     .titulo-user {
         font-size: 29px !important;
         font-family: '<?= GTS_CONFIG_ENV['font-bold'] ?>' !important;
         margin-bottom: 8px !important;
+        color: #fff;
+    }
+    h4, p {
+        color: #fff;
     }
     small {
         font-size: 16px !important;
     }
-    .sidebar {
-        background: #F6F6F7;
-        top: 0px;
-        height: 100%;
+    .toggle-switch:not([data-ts-color]) input:not(:disabled):checked + .ts-helper {
+        background-color: #fe9797;
     }
+
     .card {
         border-left: 1px solid #E4E7EC;
         box-shadow: none !important;
     }
-    .form-group, .bootstrap-select>.btn-default:before {
+
+    .form-group,
+    .bootstrap-select>.btn-default:before {
         background: #f7f6f6;
         border-radius: 10px;
-        padding: 8px; 
+        padding: 8px;
         padding-left: 20px;
     }
-    .section-1, .section-2 {
+
+    .section-1,
+    .section-2 {
         border-bottom: 1px solid #E4E7EC;
         display: flex;
     }
+
     .div-btns {
         display: flex;
         justify-content: flex-end;
         padding: 20px;
     }
+
     .titulo-user {
         margin-top: 20px !important;
         border-bottom: 1px solid #E4E7EC;
@@ -161,43 +176,49 @@
         width: 90%;
         padding-left: 30px;
     }
+
     form {
         margin: 0px 150px 0px 30px;
     }
+
     .bootstrap-select {
         height: 20px;
     }
-    .toggle-switch:not([data-ts-color]) input:not(:disabled):checked + .ts-helper:before {
-        background-color: <?= GTS_CONFIG_ENV['primary_color']?>;
-    }
-    .toggle-switch:not([data-ts-color]) input:not(:disabled):checked + .ts-helper {
-        background-color: #a3e9ff;
-    }
+
     .form-control {
         border: none !important;
         height: 20px;
         color: #373535;
     }
+
     label {
         margin-bottom: 0;
         color: #858585;
     }
-    .dropdown-toggle{
+
+    .dropdown-toggle {
         height: 30px !important;
     }
+
     .filter-option {
         font-size: 13px;
     }
+    .toggle-switch:not([data-ts-color]) input:not(:disabled):checked + .ts-helper:before {
+        background-color: <?= GTS_CONFIG_ENV['primary_color']?>;
+    }
+ 
     .btn-sync {
         font-size: 18px !important;
-        background-color: <?= GTS_CONFIG_ENV['primary_color']?> !important;
+        background-color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
         color: #FFFFFF !important;
     }
+
     .btn-sync:hover {
         background-color: #FFFFFF !important;
-        border: 1px solid <?= GTS_CONFIG_ENV['primary_color']?>;
-        color: <?= GTS_CONFIG_ENV['primary_color']?> !important;
+        border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
+        color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
     }
+
     .btn {
         font-size: 16px;
         padding: 7px 25px;
@@ -206,66 +227,88 @@
         text-transform: capitalize;
         margin-left: 10px;
     }
+
     .btnAdd {
         font-size: 18px;
         background-color: #FFFFFF !important;
-        border: 1px solid <?= GTS_CONFIG_ENV['primary_color']?>;
-        color: <?= GTS_CONFIG_ENV['primary_color']?> !important;
+        border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
+        color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
     }
+
     .btnAdd:hover {
-        background-color: <?= GTS_CONFIG_ENV['secondary_color']?> !important;
-        color: #FFFFFF!important;
+        background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?> !important;
+        color: #FFFFFF !important;
     }
+
     #header-mobile {
         display: none;
     }
+
     .toggle-switch .ts-helper:before {
         border-radius: 10px !important;
         box-shadow: none !important;
     }
-   .fg-line:not([class*=has-]):after {
-    background: none !important;
-   }
-   .bootstrap-select>.btn-default {
-    border-bottom: 0px !important;
-   }
+
+    .fg-line:not([class*=has-]):after {
+        background: none !important;
+    }
+
+    .bootstrap-select>.btn-default {
+        border-bottom: 0px !important;
+    }
 
     .checkbox .input-helper:before {
         width: 22px;
         height: 22px;
         border-radius: 5px;
     }
+
     .checkbox input:checked+.input-helper:before {
-        background-color: <?= GTS_CONFIG_ENV['primary_color']?>;
+        background-color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
     }
+
     .checkbox .input-helper:after {
         font-size: 18px;
     }
-    .checkbox input:checked+.input-helper:before, .radio input:checked+.input-helper:before {
-        border-color: <?= GTS_CONFIG_ENV['primary_color']?>;
+
+    .checkbox input:checked+.input-helper:before,
+    .radio input:checked+.input-helper:before {
+        border-color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
     }
+
     @media(max-width: 1004px) {
-        .section-1, .section-2 {
+
+        .section-1,
+        .section-2 {
             display: block !important;
         }
+
         form {
             margin: 0px 40px 0px 10px;
         }
     }
+
     @media(max-width: 1280px) {
-        #main, #content, .container {
-          padding: 0 !important;
+
+        #main,
+        #content,
+        .container {
+            padding: 0 !important;
         }
+
         #header-mobile {
             display: block !important;
         }
+
         .card {
             margin-top: 20px;
         }
+
         .pesquisar {
             width: 70%;
         }
     }
+
     #div-file {
       display: flex;
     }
@@ -280,8 +323,8 @@
         height: 150px;
         width: 250px;
         border-radius: 15px;
-        background: #F3FFFF;
-        border: 2px dashed #004953;
+        background: #f7f6f6;
+        border: 2px dashed red;
         height: 140px;
         width: 230px;
     }
@@ -292,8 +335,9 @@
     .icon-preview {
       filter: saturate(8%) brightness(120%) contrast(61%);
     }
+
     .icon-file {
-       filter: invert(96%) sepia(9%) saturate(8653%) hue-rotate(156deg) brightness(53%) contrast(61%);
+       filter: invert(96%) sepia(9%) saturate(8653%) hue-rotate(298deg) brightness(53%) contrast(61%);
     }
     .fileinput-preview a {
       width: 100%;

@@ -1085,4 +1085,13 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 		}
 		return $this->redirect('aluno/visualizar/' . $aluno->getId());
 	}
+
+	public function consultarExercicio()
+	{
+		$exercicio = $this->doctrine->em->getRepository('Entities\Exercicios')->findOneBy(['id' => $_POST['id']]);
+	
+		$image = base_Url() . 'uploads/exercicios/' . $exercicio->getPicture();
+		
+		$this->successJson($image, "success");
+	}
 }

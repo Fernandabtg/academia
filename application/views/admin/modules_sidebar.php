@@ -68,6 +68,7 @@ function isActiveSidebar($slug) {
                         </div>
                     </a>
                 </li>
+                <?php if ($this->user->hasAccessSistemas()) : ?>
                 <li class="li-sidebar <?= isActiveSidebar('pagamento'); ?>">
                     <a href="<?= $baseUrl . 'adm/pagamento' ?>">
                         <div> 
@@ -75,6 +76,7 @@ function isActiveSidebar($slug) {
                         </div>
                     </a>
                 </li>
+                <?php erndif; ?>
     </ul>
 
     <div class="footer">
@@ -124,6 +126,17 @@ function isActiveSidebar($slug) {
         align-content: center;
         align-items: center;
         width: 16.66666667%;
+    }
+    .btn-sync {
+        font-size: 18px !important;
+        background-color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
+        color: #FFFFFF !important;
+    }
+
+    .btn-sync:hover {
+        background-color: #FFFFFF !important;
+        border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
+        color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
     }
 
     #dados-user {

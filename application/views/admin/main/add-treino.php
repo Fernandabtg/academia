@@ -68,7 +68,36 @@ use Helpers\List_data_helper;?>
   </div>
 </div>
 
+  <div id="imagemModal" class="modal-img" onclick="fecharModal()">
+        <span class="fechar">&times;</span>
+        <img class="modal-img-conteudo" id="imagemModalConteudo">
+    </div>
+
 <script>
+document.addEventListener('change', function (e) {
+    if (e.target && e.target.classList.contains('exercicios')) {
+        const exercicioId = e.target.value;
+        if (!exercicioId) return;
+  
+        $.ajax({
+            url: baseUrl + 'Admin/Main/consultarExercicio',
+            type: 'POST',
+            data: { id: exercicioId },
+            success: function(response) {
+                document.getElementById("imagemModal").style.display = "block";
+                document.getElementById("imagemModalConteudo").src = response.message;
+            },
+            error: function() {
+                document.getElementById('image').innerHTML = `<p>Erro ao carregar a imagem</p>`;
+            }
+        });
+    }
+});
+
+
+function fecharModal() {
+   document.getElementById("imagemModal").style.display = "none";
+}
 
 $(document).on('click', '#btnFinalizar', function() {
   const nomesAlunos = [];
@@ -230,7 +259,7 @@ function addExerc(idTreino) {
     $('#div-exercicio-' + exercicioGlobalId).append('<div class="col-md-4" id="campo-' + exercicioGlobalId + '"> </div>');
     $('#campo-' + exercicioGlobalId).append('<div class="form-group fg-line" id="div-ex-' + exercicioGlobalId + '"> </div>');
     $('#div-ex-' + exercicioGlobalId).append('<label for="title">Exercício</label>');
-    $('#div-ex-' + exercicioGlobalId).append('<select class="form-control selectpicker input-sm" id="exercicio_' + exercicioGlobalId + '" data-live-search="true" name="exercicio_' + idTreino + '_' + exercicioGlobalId + '" required>' +
+    $('#div-ex-' + exercicioGlobalId).append('<select class="form-control selectpicker input-sm exercicios" id="exercicio_' + exercicioGlobalId + '" data-live-search="true" name="exercicio_' + idTreino + '_' + exercicioGlobalId + '" required>' +
         '<option value="">Selecione uma opção</option>' +
         '<?php 
             $grupos = []; 
@@ -434,7 +463,33 @@ function removerExercicio(idExercicio, idTreino) {
     top: 0px;
     height: 100%;
   }
-
+ .modal-img {
+        display: none;
+        position: fixed;
+        z-index: 999;
+        padding-top: 60px;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.8);
+    }
+    .modal-img-conteudo {
+        margin: auto;
+        display: block;
+        max-width: 90%;
+        max-height: 80vh;
+    }
+    .fechar {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: #fff;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+    }
   .add-exerc {
     color: #fff;
     font-size: 20px;
@@ -608,4 +663,10 @@ function removerExercicio(idExercicio, idTreino) {
       width: 70%;
     }
   }
+  @media(max-width: 780px) {
+    .col-md-1 {
+      width: 100% !important;
+      text-align: center;
+    }
+}
 </style>

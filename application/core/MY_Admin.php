@@ -114,6 +114,9 @@ class MY_Admin extends CI_Controller {
 			unset($_SESSION['alert']);
 		}
 
+		$exercicios = $this->doctrine->em->getRepository('Entities\Exercicios')->findBy(['status' => \Entities\Base::ACTIVED]);
+		$this->data['exercicios'] = $exercicios;
+
 		$this->data['requestMessage'] = $alert;
 		$this->data['adminBaseUrl'] = $this->adminBaseUrl();
 		$this->data['baseUrl'] = base_url();

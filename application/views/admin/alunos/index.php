@@ -65,7 +65,9 @@
                                 <td><a href="<?=$baseUrl . 'adm/aluno/visualizar/' . $object->getId()?>"><?=$object->getName()?></a></td>
                                 <td><a href="<?=$baseUrl . 'adm/aluno/visualizar/' . $object->getId()?>">
                                     <?php foreach ($object->getTreino() as $value) : ?>
+                                        <?php if ($value->getStatus() == Entities\Base::ACTIVED) : ?>
                                         <?= $value->getName()?> <br/>
+                                        <?php endif; ?>
                                     <?php endforeach ?>
                                 </a></td>
                                 <td><a href="<?=$baseUrl . 'adm/aluno/visualizar/' . $object->getId()?>">

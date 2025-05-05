@@ -110,7 +110,7 @@ foreach ($object->getExercicio() as $exercicio) {
                         <div class="col-md-4" id="campo-<?= $contador ?>">
                             <div class="form-group fg-line" id="div-ex-<?= $contador ?>">
                                 <label for="title">Exercício</label>
-                                <select class="form-control selectpicker input-sm" data-live-search="true" id="exercicio_<?= $contador ?>" name="exercicio_<?= $contador ?>" required>
+                                <select class="form-control selectpicker input-sm exercicios" data-live-search="true" id="exercicio_<?= $contador ?>" name="exercicio_<?= $contador ?>" required>
                                     <option value="">Selecione uma opção</option>
                                     <?php 
                                     $grupos = []; 
@@ -186,7 +186,34 @@ foreach ($object->getExercicio() as $exercicio) {
   </div>
 </div>
 
+    <div id="imagemModal" class="modal-img" onclick="fecharModal()">
+        <span class="fechar">&times;</span>
+        <img class="modal-img-conteudo" id="imagemModalConteudo">
+    </div>
 <script>
+document.addEventListener('change', function (e) {
+    if (e.target && e.target.classList.contains('exercicios')) {
+        const exercicioId = e.target.value;
+        if (!exercicioId) return;
+  
+        $.ajax({
+            url: baseUrl + 'Admin/Main/consultarExercicio',
+            type: 'POST',
+            data: { id: exercicioId },
+            success: function(response) {
+                document.getElementById("imagemModal").style.display = "block";
+                document.getElementById("imagemModalConteudo").src = response.message;
+            },
+            error: function() {
+                document.getElementById('image').innerHTML = `<p>Erro ao carregar a imagem</p>`;
+            }
+        });
+    }
+});
+
+function fecharModal() {
+   document.getElementById("imagemModal").style.display = "none";
+}
 
 const biSetRegistry = [];
 let bisetCounter = 1;
@@ -194,8 +221,7 @@ let bisetCounter = 1;
 $(document).ready(function () {
   $('input[name^="biset_"]').each(function () {
     const exercicioId = $(this).val(); 
-    console.log(exercicioId);
-
+   
     const name = $(this).attr('name');
     const contador = name.replace('biset_', '').replace(/\[\]$/, ''); 
     
@@ -210,8 +236,7 @@ $(document).ready(function () {
     if (!biSetRegistry.includes('div-exercicio-' + exercicioId)) {
       biSetRegistry.push('div-exercicio-' + exercicioId);
     }
-    console.log(biSetRegistry);
-
+   
     if (parseInt(contador, 10) >= bisetCounter) {
       bisetCounter = parseInt(contador, 10) + 1;
     }
@@ -339,7 +364,7 @@ function addExerc() {
     $('#div-exercicio-' + exercicios).append('<div class="col-md-4" id="campo-' + exercicios + '"> </div>');
     $('#campo-' + exercicios).append('<div class="form-group fg-line" id="div-ex-' + exercicios + '"> </div>');
     $('#div-ex-' + exercicios).append('<label for="title">Exercício</label>');
-    $('#div-ex-' + exercicios).append('<select class="form-control selectpicker input-sm" id="exercicio_' + exercicios + '" data-live-search="true" name="exercicio_' + exercicios + '" required>' +
+    $('#div-ex-' + exercicios).append('<select class="form-control selectpicker input-sm exercicios" id="exercicio_' + exercicios + '" data-live-search="true" name="exercicio_' + exercicios + '" required>' +
     '<option value="">Selecione uma opção</option>' +
         '<?php 
             $grupos = []; 
@@ -531,7 +556,33 @@ function removerExercicio(divId) {
     border: 1px solid;
     border-radius: 30px;
   }
-
+  .modal-img {
+        display: none;
+        position: fixed;
+        z-index: 999;
+        padding-top: 60px;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.8);
+    }
+    .modal-img-conteudo {
+        margin: auto;
+        display: block;
+        max-width: 90%;
+        max-height: 80vh;
+    }
+    .fechar {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: #fff;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+    }
   .card {
     border-left: 1px solid #E4E7EC;
     box-shadow: none !important;
