@@ -60,8 +60,17 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
 </div>
 <div class="card dados-colab" style="background: <?= GTS_CONFIG_ENV['secondary_color'] ?>;">
     <div class="card-header" style="border-bottom: 1px solid;">
-        <h3 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-left:1%; color: #fff;"><b><?= $object->getName() ?></b></h3>
-        <span class="text-left" style="font-family:'<?= GTS_CONFIG_ENV["font-roman"] ?>'; font-size:19px; color:#fff; margin-left:1%">Seja bem vindo(a)!</span>
+        <div style="display: inline-flex;align-items: center;">
+            <div class="profile-wrapper" id="profile-display" style="background-image: url('<?= base_url() . $object->getPicture() ?: '' ?>')">
+                <?php if (!$object->getPicture()): ?>
+                    <i class="fas fa-user" style="font-size: 38px;"></i>
+                <?php endif; ?>
+            </div>
+            <div style="margin-left: 20px;">
+                <h3 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-left:1%; color: #fff;"><b><?= $object->getName() ?></b></h3>
+                <span class="text-left" style="font-family:'<?= GTS_CONFIG_ENV["font-roman"] ?>'; font-size:19px; color:#fff; margin-left:1%">Seja bem vindo(a)!</span>
+            </div>
+        </div>
         <div class="xs-column-reverse">
             <button type="button" id=logout class="login100-form-btn" style="width: 89.709px;background-color:#ea4335;" onclick="window.location.href='<?= base_url('aluno/logout') ?>'">Sair</button>
             <button type="button" class="login100-form-btn" title="Recarregar a página" style="width: 144.928px;background-color:#000;color: #fff; border: 2px solid #000;" onclick="recarregarPagina()">Recarregar</button>
@@ -169,9 +178,113 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         <div id="calendar"></div>
     </div>
 </div>
+
+<div id="profile-modal">
+  <div id="profile-modal-content">
+    <span id="modal-close" style="float: right;cursor: pointer;font-size: 38px;">&times;</span>
+    
+    <h3>Foto de Perfil</h3>
+
+    <!-- Área da imagem ou ícone -->
+    <div id="modal-photo-display" style="font-size: 180px; color: #ccc;">
+      <?php if ($object->getPicture()): ?>
+        <img id="preview" src="<?= base_url() . $object->getPicture() ?>" style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover;">
+      <?php else: ?>
+        <i class="fas fa-user-circle"></i>
+      <?php endif; ?>
+    </div>
+
+    <br>
+    <button type="button" class="login100-form-btn btnFoto" id="btn-alterar-foto">Alterar Foto</button>
+
+    <form id="upload-form" enctype="multipart/form-data" style="margin-top: 15px;">
+        <input type="file" name="foto" id="foto-input" accept="image/*" style="display: none;">
+        <button type="submit" class="login100-form-btn btnFoto" id="btn-salvar" style="display: none;">Salvar Foto</button>
+    </form>
+  </div>
+</div>
+
 <?php $this->load->view('alunos/footer'); ?>
 
 <script>
+   function recarregarPagina() {
+        $("#loadCompleto").show();
+        location.reload();
+    }
+
+    const profileWrapper = document.getElementById("profile-display");
+const modal = document.getElementById("profile-modal");
+const btnAlterar = document.getElementById("btn-alterar-foto");
+const fotoInput = document.getElementById("foto-input");
+const btnSalvar = document.getElementById("btn-salvar");
+const modalPhotoDisplay = document.getElementById("modal-photo-display");
+const modalClose = document.getElementById("modal-close");
+
+// Abrir o modal
+profileWrapper.addEventListener("click", () => {
+  modal.style.display = "flex";
+  btnAlterar.style.display = "inline-block";
+  btnSalvar.style.display = "none";
+});
+
+// Fechar o modal
+modalClose.addEventListener("click", () => {
+  modal.style.display = "none";
+});
+
+// Abrir explorador ao clicar em "Alterar Foto"
+btnAlterar.addEventListener("click", () => {
+  fotoInput.click();
+});
+
+// Atualiza imagem e mostra botão salvar
+fotoInput.addEventListener("change", function () {
+  const file = this.files[0];
+  if (file) {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    img.style.width = "200px";
+    img.style.height = "200px";
+    img.style.borderRadius = "50%";
+    img.style.objectFit = "cover";
+
+    modalPhotoDisplay.innerHTML = '';
+    modalPhotoDisplay.appendChild(img);
+    btnSalvar.style.display = "inline-block";
+    btnAlterar.style.display = "none";
+  }
+});
+
+// Envio da imagem via AJAX
+document.getElementById("upload-form").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const formData = new FormData(this);
+
+  $.ajax({
+    url: baseUrl + 'Aluno/Main/salvarFotoPerfil/' + <?= $object->getId() ?>,
+    type: 'POST',
+    data: formData,
+    processData: false,
+    contentType: false,
+    success: function (response) {
+      if (response.status) {
+        notify('Foto do perfil alterada com sucesso!', 'success');
+        location.reload();
+        if (response.foto) {
+          document.getElementById("profile-display").style.backgroundImage = `url('${response.foto}')`;
+          document.getElementById("profile-display").innerHTML = "";
+        }
+        modal.style.display = "none";
+      } else {
+        notify('Erro ao alterar foto do perfil!', 'error');
+      }
+    },
+    error: function () {
+      notify('Erro na requisição AJAX!', 'error');
+    }
+  });
+});
 
     $(document).on("click", "#ver-treinos", function() {
         if ($('.div-treino').is(":visible")) {
@@ -278,6 +391,10 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         font-size: 18px;
         margin: 10px;
         width: 100%;
+    }
+    .btnFoto {
+        background-color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+        margin-top: 10px;
     }
     .btnTreino {
         background-color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
@@ -801,6 +918,40 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         margin-top: 20px;
         margin-bottom: 5px;
     }
+    .profile-wrapper {
+        border: 1px solid #fff;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background-color: #eee;
+        background-size: cover;
+        background-position: center;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: #999;
+        overflow: hidden;
+    }
+
+  #profile-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+  }
+
+  #profile-modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    width: 80%;
+  }
 
     .dados-colab {
         /* width: 1160px;

@@ -69,23 +69,26 @@ function isActiveSidebar($slug) {
                     </a>
                 </li>
                 <?php if ($this->user->hasAccessSistemas()) : ?>
-                <li class="li-sidebar <?= isActiveSidebar('pagamento'); ?>">
-                    <a href="<?= $baseUrl . 'adm/pagamento' ?>">
-                        <div> 
-                        <i class="fa-solid fa-sack-dollar" style="margin-right:10px"></i> Pagamentos
-                        </div>
-                    </a>
-                </li>
-                <?php erndif; ?>
+                    <li class="li-sidebar <?= isActiveSidebar('pagamento'); ?>">
+                        <a href="<?= $baseUrl . 'adm/pagamento' ?>">
+                            <div> 
+                            <i class="fa-solid fa-sack-dollar" style="margin-right:10px"></i> Pagamentos
+                            </div>
+                        </a>
+                    </li>
+                <?php endif; ?>
     </ul>
 
     <div class="footer">
         <hr>
         <div id="card-bakcoffice" class="flex-container" style="">
             <div id="img-user" class="" style="">
+            <?php if ($this->user->getPicture()) : ?>
+                <div class="imgHeader" id="icon"><img id="Imghea" src="<?= base_url() . $this->user->getPicture() ?>"></div>
+            <?php else : ?>
                 <div class="imgHeader" id="icon"><img id="Imghea" src="<?= base_url() ?>/assets/img/icons/ICONE-PORTAL_7.svg"></div>
                 <!-- <div class="fas fa-user" style="padding-top: 15%;color: #c2bbbb;font-size:130px;"></div>s -->
-
+            <?php endif; ?>
             </div>
             <div id="dados-user" class="" style="text-align: left;">
                 <p style="margin: 0px;color:#fff"><?= $this->user->getName() ?></p>
@@ -163,7 +166,6 @@ function isActiveSidebar($slug) {
         height: 40px;
         position: initial !important;
         background: #e5e5e5;
-        padding: 5px;
     }
 
     .icon {

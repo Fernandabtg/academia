@@ -158,6 +158,25 @@ class Main extends MY_Admin
 		$user->setName($name);
 		$user->setEmail($email);
 		$user->setBio($bio);
+		
+		if (isset($_FILES['picture'])) {
+			$arquivo = $_FILES['picture'];
+			$nomeTemporario = $arquivo['tmp_name'];
+			$nomeOriginal = basename($arquivo['name']);
+			$extensao = pathinfo($nomeOriginal, PATHINFO_EXTENSION);
+
+			$novoNome = uniqid('foto_') . "." . $extensao;
+			$caminho = "uploads/user/" . $novoNome;
+
+			if (!move_uploaded_file($nomeTemporario, $caminho)) {
+				echo json_encode(['status' => false, 'mensagem' => 'Erro ao salvar a foto']);
+				return;
+			}
+			
+			$user->setPicture($caminho);
+		} else {
+			$user->setPicture('');
+		}
 
 		if ($pass != '' && $pass == $password_confirm) {
 			$user->setPassword($pass);

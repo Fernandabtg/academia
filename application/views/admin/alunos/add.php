@@ -83,6 +83,71 @@
             }
         });
     });
+
+
+    function isValidCPF(cpf) {
+    cpf = cpf.replace(/[^\d]+/g, '');
+    if (cpf === '' || cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
+    
+    let soma = 0, resto;
+    for (let i = 1; i <= 9; i++) soma += parseInt(cpf[i - 1]) * (11 - i);
+    resto = (soma * 10) % 11;
+    if (resto === 10 || resto === 11) resto = 0;
+    if (resto !== parseInt(cpf[9])) return false;
+
+    soma = 0;
+    for (let i = 1; i <= 10; i++) soma += parseInt(cpf[i - 1]) * (12 - i);
+    resto = (soma * 10) % 11;
+    if (resto === 10 || resto === 11) resto = 0;
+    return resto === parseInt(cpf[10]);
+  }
+
+  // Valida Data de Nascimento (formato brasileiro DD/MM/AAAA ou ISO AAAA-MM-DD)
+  function isValidDate(dateStr) {
+    const parts = dateStr.includes('/') ? dateStr.split('/') : dateStr.split('-');
+    let day, month, year;
+    
+    if (parts.length === 3) {
+      if (dateStr.includes('/')) {
+        [day, month, year] = parts.map(Number);
+      } else {
+        [year, month, day] = parts.map(Number);
+      }
+      const date = new Date(year, month - 1, day);
+      const today = new Date();
+      return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day &&
+        date <= today &&
+        year > 1900
+      );
+    }
+    return false;
+  }
+
+  // Intercepta o envio do formulário
+  document.querySelector('form').addEventListener('submit', function (e) {
+    const cpfInput = document.getElementById('cpf');
+    const dtNascimentoInput = document.getElementById('dtNascimento');
+
+    const cpfValido = isValidCPF(cpfInput.value);
+    const dataValida = isValidDate(dtNascimentoInput.value);
+
+    if (!cpfValido) {
+      notify('CPF inválido!');
+      cpfInput.focus();
+      e.preventDefault();
+      return false;
+    }
+
+    if (!dataValida) {
+      notify('Data de nascimento inválida!');
+      dtNascimentoInput.focus();
+      e.preventDefault();
+      return false;
+    }
+  });
 </script>
 
 <style>

@@ -179,4 +179,31 @@ class Main extends MY_Aluno
 		$this->successJson("Treino finalizado com sucesso.", "success");
 		return $this->redirect('');
     }
+
+    public function salvarFotoPerfil($id)
+    {
+       
+        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
+        
+        $arquivo = $_FILES['foto'];
+        $nomeTemporario = $arquivo['tmp_name'];
+        $nomeOriginal = basename($arquivo['name']);
+        $extensao = pathinfo($nomeOriginal, PATHINFO_EXTENSION);
+
+        // Caminho onde você quer salvar
+        $novoNome = uniqid('foto_') . "." . $extensao;
+        $caminho = "uploads/fotos_perfil/" . $novoNome;
+
+        if (!move_uploaded_file($nomeTemporario, $caminho)) {
+            echo json_encode(['status' => false, 'mensagem' => 'Erro ao salvar a foto']);
+            return;
+        }
+        
+        $aluno->setPicture($caminho);
+        $this->doctrine->em->persist($aluno);
+        $this->doctrine->em->flush();
+    
+      	$this->successJson("Foto do perfil alterada com sucesso.", "success");
+		return $this->redirect('');
+    }
 }

@@ -176,9 +176,10 @@ function copiarTreinoParaAluno(treinoId) {
     const select = document.getElementById('alunoSelect' + treinoId);
     
     const alunoIds = Array.from(select.selectedOptions).map(option => option.value);
-
-    if (!alunoIds) {
-        alert('Selecione um aluno para copiar o treino.');
+    console.log(alunoIds);
+    
+    if (alunoIds.length == 0) {
+        swal("Atenção", "Você precisa selecionar um aluno.", "warning");
         return;
     }
 
@@ -190,8 +191,9 @@ function copiarTreinoParaAluno(treinoId) {
             alunoIds: alunoIds
             },
             success: function(response) {
+               
+                window.location.href = "<?= $baseUrl . 'adm/treino'?>";
                 notify('Treino copiado com sucesso!', 'success');
-                window.location.href = "<?= $baseUrl . 'admin/treino'?>";
             },
             error: function() {
                 notify('Erro ao copiar treino!', 'error');
@@ -253,7 +255,12 @@ function copiarTreinoParaAluno(treinoId) {
         padding: 0;
     }
    
-   
+    .alert {
+        z-index: 9999; /* maior que o modal */
+        position: fixed; /* ou absolute, dependendo do layout */
+        top: 20px;
+        right: 20px;
+    }
     .form-group,
     .bootstrap-select>.btn-default:before {
         border-radius: 10px;

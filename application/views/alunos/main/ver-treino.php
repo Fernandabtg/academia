@@ -28,6 +28,16 @@ $this->load->helper('form');
             </div>
             <div class="card" style="background:<?= GTS_CONFIG_ENV['secondary_color'] ?>;border-radius: 20px;padding-bottom: 3%;">
                 <div class="card-header" style="border-bottom: 1px solid #d7d7d7;">
+                    <div style="display: inline-flex;align-items: center;border-bottom: 1px solid #fff;padding-bottom: 15px;">
+                        <div class="profile-wrapper" id="profile-display" style="background-image: url('<?= base_url() . $aluno->getPicture() ?: '' ?>')">
+                            <?php if (!$aluno->getPicture()): ?>
+                                <i class="fas fa-user" style="font-size: 38px;"></i>
+                            <?php endif; ?>
+                        </div>
+                        <div style="margin-left: 20px;">
+                            <h3 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-left:1%; color: #fff;"><b><?= $aluno->getName() ?></b></h3>
+                        </div>
+                    </div>
                     <h1 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 30px;margin-left: 1%;color: #fff"><b><?= $treino->getName() ?></b></h1>
                     <h2 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 10px;margin-left: 1%;color: #fff;font-size: 22px;"><?= $treino->getGruposMusculares() ?></h2>
                     <h4 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 30px;margin-left: 1%;color: #fff"><?= $data ?></h4>
@@ -341,6 +351,23 @@ $this->load->helper('form');
         border: 1px solid #e1e1e1;
         border-radius: 8px;
         margin: 3% 6%;
+    }
+
+    .profile-wrapper {
+        border: 1px solid #fff;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background-color: #eee;
+        background-size: cover;
+        background-position: center;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: #999;
+        overflow: hidden;
     }
 
     .fa-search {

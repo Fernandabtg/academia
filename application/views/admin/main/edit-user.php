@@ -43,7 +43,29 @@
                         <label for="bio">Biografia</label>
                         <textarea class="form-control auto-size" id="bio" name="bio" placeholder="Digite uma biografia ou comentário sobre este usuário" data-autosize-on="true" style="overflow: hidden; word-wrap: break-word; height: 61px;"><?= $this->object->getBio() ?></textarea>
                     </div>
-
+                    <div class="fg-line">
+                        <p class="f-500 m-b-20" style="color: #fff;">Foto do usuário</p>
+                        <div class="fileinput fileinput-<?= $this->object->getPicture() == '' ? 'new' : 'exists' ?>" data-provides="fileinput">
+                            <div class="fileinput-new" style="height: 170px; width: 250px;">
+                                <div class="btn btn-file">
+                                    <img class="icon-file" src="<?= $baseUrl ?>assets/img/icons/ICONE-PORTAL_2.svg" style="height: 30px;margin: 20px;">
+                                    <p style="text-transform: math-auto;color:<?= GTS_CONFIG_ENV['primary_color'] ?>">Selecione o arquivo PNG,<br/> JPG ou PDF.</p>
+                                    <input type="file" name="picture">
+                                </div>
+                                <label style="margin: 12px;;color:<?= GTS_CONFIG_ENV['secondary_color'] ?>"> Clique para selecionar o arquivo. </label>
+                            </div>
+                            <div id="file-prev" class="fileinput-exists">
+                                <div style="display: flex;">
+                                    <img class="icon-preview" src="<?= $baseUrl ?>assets/img/icons/ICONE-PORTAL_3.svg" style="height: 30px;margin: 20px;">
+                                    <p class="col-md-8 f-500 m-b-20" style="padding-top: 15px;">Foto do usuário</p>
+                                    <div class="fileinput-preview thumbnail fileinput-exists"></div>
+                                    <a href="#" class="btn btnRemover fileinput-exists removerImg" data-dismiss="fileinput">
+                                        <i class="fa fa-times" style="margin-right: 10px;margin-top: 3px;color: #a5a5a5;" ></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -344,8 +366,8 @@
         height: 150px;
         width: 250px;
         border-radius: 15px;
-        background: #F3FFFF;
-        border: 2px dashed #004953;
+        background: #fff3f3;
+        border: 2px dashed rgb(166, 4, 4);
         height: 140px;
         width: 230px;
     }
@@ -360,7 +382,7 @@
     }
 
     .icon-file {
-        filter: invert(96%) sepia(9%) saturate(8653%) hue-rotate(156deg) brightness(53%) contrast(61%);
+        filter: invert(96%) sepia(9%) saturate(8653%) hue-rotate(322deg) brightness(53%) contrast(61%);
     }
 
     .fileinput-preview a {
