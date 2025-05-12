@@ -41,7 +41,7 @@ $this->load->helper('form');
                     <h1 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 30px;margin-left: 1%;color: #fff"><b><?= $treino->getName() ?></b></h1>
                     <h2 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 10px;margin-left: 1%;color: #fff;font-size: 22px;"><?= $treino->getGruposMusculares() ?></h2>
                     <h4 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 30px;margin-left: 1%;color: #fff"><?= $data ?></h4>
-                    <div id="div-crono"><span id="tempo">0</span></div>
+                    <div id="div-crono"><div id="cronometro">00:00:00</div></div>
                 </div>
                 <div class="card-body card-padding" style="padding: 0 !important;">
                     <div class="container" style="padding: 0 !important;">
@@ -68,17 +68,19 @@ $this->load->helper('form');
                                             <div class="div-biset-aluno">
                                             <h2 class="col-md-12 text-biset">Bi-set</h2>
                                                 <?php foreach ([$exercicioPrincipal, $exercicio] as $e) : ?>
-                                                    <div class="div-exerc">
+                                                    <div class="div-exer">
                                                         <h2><?= $e->getExercicio()->getName() ?></h2>
-                                                        <div class="checkbox">
-                                                            <label><input type="checkbox" class="select-box"><i class="input-helper"></i></label>
-                                                        </div>
-                                                        <div class="col-md-5 div-label">
-                                                           
-                                                            <h4><?= $e->getSeries() ?> x <?= $e->getRepeticoes() ?> repetições</h4> 
-                                                        </div>
-                                                        <div class="col-md-7 div-img" style="padding: 0 !important;">
-                                                            <img class="img-exerc" src="<?= $baseUrl . 'uploads/exercicios/' . $e->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
+                                                        <div class="div-exerc">
+                                                            <div class="checkbox">
+                                                                <label><input type="checkbox" class="select-box"><i class="input-helper"></i></label>
+                                                            </div>
+                                                            <div class="col-md-5 div-label">
+                                                            
+                                                                <h4><?= $e->getSeries() ?> x <?= $e->getRepeticoes() ?> repetições</h4> 
+                                                            </div>
+                                                            <div class="col-md-7 div-img" style="padding: 0 !important;">
+                                                                <img class="img-exerc" src="<?= $baseUrl . 'uploads/exercicios/' . $e->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 <?php endforeach ?>
@@ -88,16 +90,18 @@ $this->load->helper('form');
                                             // Exercício normal, sem Bi-Set
                                             $renderizados[] = $exercicioId;
                                         ?>
-                                            <div class="div-exerc">
-                                                <div class="checkbox">
-                                                    <label><input type="checkbox" class="select-box"><i class="input-helper"></i></label>
-                                                </div>
-                                                <div class="col-md-5 div-label">
-                                                    <h2><?= $exercicio->getExercicio()->getName() ?></h2>
-                                                    <h4><?= $exercicio->getSeries() ?> x <?= $exercicio->getRepeticoes() ?> repetições</h4> 
-                                                </div>
-                                                <div class="col-md-7 div-img" style="padding: 0 !important;">
-                                                    <img class="img-exerc" src="<?= $baseUrl . 'uploads/exercicios/' . $exercicio->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
+                                            <div class="div-exer">
+                                                <h2><?= $exercicio->getExercicio()->getName() ?></h2>
+                                                <div class="div-exerc">
+                                                    <div class="checkbox">
+                                                        <label><input type="checkbox" class="select-box"><i class="input-helper"></i></label>
+                                                    </div>
+                                                    <div class="col-md-5 div-label">
+                                                        <h4><?= $exercicio->getSeries() ?> x <?= $exercicio->getRepeticoes() ?> repetições</h4> 
+                                                    </div>
+                                                    <div class="col-md-7 div-img" style="padding: 0 !important;">
+                                                        <img class="img-exerc" src="<?= $baseUrl . 'uploads/exercicios/' . $exercicio->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
+                                                    </div>
                                                 </div>
                                             </div>
                                         <?php 
@@ -137,27 +141,30 @@ $this->load->helper('form');
     </div>
 </div>
 <script>
-      let tempoSegundos = 0;
-        const tempoElement = document.getElementById("tempo");
+    if (!localStorage.getItem("cronometro_inicio")) {
+        localStorage.setItem("cronometro_inicio", new Date().toISOString());
+    }
 
-        function formatarTempo(segundos) {
-            const horas = Math.floor(segundos / 3600);
-            const minutos = Math.floor((segundos % 3600) / 60);
-            const segundosRestantes = segundos % 60; 
+    function atualizarCronometro() {
+        const inicio = new Date(localStorage.getItem("cronometro_inicio"));
+        const agora = new Date();
+        const diffMs = agora - inicio; // diferença em milissegundos
 
-            const horasFormatadas = String(horas).padStart(2, '0');
-            const minutosFormatados = String(minutos).padStart(2, '0');
-            const segundosFormatados = String(segundosRestantes).padStart(2, '0');
+        const segundos = Math.floor(diffMs / 1000) % 60;
+        const minutos = Math.floor(diffMs / 1000 / 60) % 60;
+        const horas = Math.floor(diffMs / 1000 / 60 / 60);
 
-            return `${horasFormatadas}:${minutosFormatados}:${segundosFormatados}`;
-        }
+        document.getElementById("cronometro").textContent =
+            `${horas.toString().padStart(2, '0')}:` +
+            `${minutos.toString().padStart(2, '0')}:` +
+            `${segundos.toString().padStart(2, '0')}`;
+    }
 
-        function atualizarTempo() {
-            tempoSegundos++;
-            tempoElement.textContent = formatarTempo(tempoSegundos);
-        }
+    // Atualiza a cada segundo
+    setInterval(atualizarCronometro, 1000);
 
-        setInterval(atualizarTempo, 1000);
+    // Atualiza ao carregar
+    atualizarCronometro();
 
 
         function finalizar() {
@@ -284,13 +291,16 @@ $this->load->helper('form');
     .img-exerc {
         width: 70%;
     }
-    .div-exerc {
+    .div-exer {
         background: #fff;
         border-radius: 10px;
-        display: flex;
-        align-items: center;
         margin: 20px 0;
         padding: 10px;
+    }
+    .div-exerc {
+         display: flex;
+        align-items: center;
+       
     }
     .checkbox .input-helper:before {
         width: 28px;

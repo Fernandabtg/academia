@@ -80,7 +80,7 @@
                              $tempoDuracaoMeses = $value->getTempoDuracao();
                              
                              $dataVencimento = clone $dataCriacao;
-                             $dataVencimento->modify("+$tempoDuracaoMeses months");
+                             $dataVencimento->modify("+$tempoDuracaoMeses weeks");
                              $hoje = new DateTime();
                              
                              if ($hoje >= $dataVencimento) {
@@ -255,7 +255,7 @@
                 <div class="modal-body" style="margin-top: 20px;">
                     <h5><strong>Criado em:</strong> <?=$value->getDateCreated()->format('d/m/Y')?></h5>
                     <h5><strong>Grupos Musculares:</strong> <?=$value->getGruposMusculares()?></h5>
-                    <h5><strong>Tempo de Duração:</strong> <?=$value->getTempoDuracao()?> meses</h5>
+                    <h5><strong>Tempo de Duração:</strong> <?=$value->getTempoDuracao()?> semanas</h5>
 
                     <hr>
                     <h4 class="colorRed">Exercícios</h4>

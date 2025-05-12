@@ -72,7 +72,7 @@ class Main extends MY_Admin
 					$duracaoMeses = $treino->getTempoDuracao(); 
 
 					$dataFinal = clone $dataCriacao;
-					$dataFinal->modify("+{$duracaoMeses} months");
+					$dataFinal->modify("+{$duracaoMeses} weeks");
 					
 					$hoje = new DateTime();
 					if ($hoje > $dataFinal) {

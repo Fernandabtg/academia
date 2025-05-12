@@ -70,7 +70,7 @@ foreach ($object->getExercicio() as $exercicio) {
                 <input type="text" class="form-control input-sm" required id="name_treino" <?= getRetryInput('name_treino') ?> name="name_treino" value="<?= $object->getName() ?>">
               </div>
               <div class="form-group fg-line" id="div-tempo">
-                <label for="title">Tempo de Duração (meses)</label>
+                <label for="title">Tempo de Duração (semanas)</label>
                 <input type="number" class="form-control input-sm" required id="tempo" <?= getRetryInput('tempo') ?> name="tempo" value="<?= $object->getTempoDuracao() ?>">
               </div>
               <?php 
@@ -267,7 +267,7 @@ $(document).on('click', '#btnFinalizar', function () {
       }
 
       conteudo += `<h4>Treino : ${nome}</h4>`;
-      conteudo += `<p><strong>Duração:</strong> ${tempo} meses</p>`;
+      conteudo += `<p><strong>Duração:</strong> ${tempo} semanas</p>`;
       conteudo += `<p><strong>Grupos Musculares:</strong> ${grupos.join(', ')}</p>`;
       conteudo += `<h4 class="colorRed"><strong>Exercícios:</strong></h4><ul>`;
 
