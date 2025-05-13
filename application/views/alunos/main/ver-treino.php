@@ -41,7 +41,7 @@ $this->load->helper('form');
                     <h1 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 30px;margin-left: 1%;color: #fff"><b><?= $treino->getName() ?></b></h1>
                     <h2 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 10px;margin-left: 1%;color: #fff;font-size: 22px;"><?= $treino->getGruposMusculares() ?></h2>
                     <h4 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 30px;margin-left: 1%;color: #fff"><?= $data ?></h4>
-                    <div id="div-crono"><div id="cronometro">00:00:00</div></div>
+                    <div id="div-crono"><div id="tempo">00:00:00</div></div>
                 </div>
                 <div class="card-body card-padding" style="padding: 0 !important;">
                     <div class="container" style="padding: 0 !important;">
@@ -141,30 +141,40 @@ $this->load->helper('form');
     </div>
 </div>
 <script>
-    if (!localStorage.getItem("cronometro_inicio")) {
-        localStorage.setItem("cronometro_inicio", new Date().toISOString());
+
+    const dataHoje = new Date().toISOString().slice(0, 10);
+
+    const treinoId = 'treino_' + <?= $aluno->getId() ?> + '_' + <?= $treino->getId() ?> + '_' + dataHoje ;
+    const chaveTempo = `inicio_treino_${treinoId}`;
+   
+    if (!localStorage.getItem(chaveTempo)) {
+        localStorage.setItem(chaveTempo, Date.now());
     }
 
-    function atualizarCronometro() {
-        const inicio = new Date(localStorage.getItem("cronometro_inicio"));
-        const agora = new Date();
-        const diffMs = agora - inicio; // diferença em milissegundos
+    function formatarTempo(segundos) {
+        const horas = Math.floor(segundos / 3600);
+        const minutos = Math.floor((segundos % 3600) / 60);
+        const segundosRestantes = segundos % 60;
 
-        const segundos = Math.floor(diffMs / 1000) % 60;
-        const minutos = Math.floor(diffMs / 1000 / 60) % 60;
-        const horas = Math.floor(diffMs / 1000 / 60 / 60);
-
-        document.getElementById("cronometro").textContent =
-            `${horas.toString().padStart(2, '0')}:` +
-            `${minutos.toString().padStart(2, '0')}:` +
-            `${segundos.toString().padStart(2, '0')}`;
+        return `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}:${String(segundosRestantes).padStart(2, '0')}`;
     }
 
-    // Atualiza a cada segundo
-    setInterval(atualizarCronometro, 1000);
+    const tempoElement = document.getElementById("tempo");
 
-    // Atualiza ao carregar
-    atualizarCronometro();
+    function atualizarTempo() {
+        const inicio = parseInt(localStorage.getItem(chaveTempo), 10);
+        const agora = Date.now();
+        const segundos = Math.floor((agora - inicio) / 1000);
+        tempoElement.textContent = formatarTempo(segundos);
+    }
+
+    setInterval(atualizarTempo, 1000);
+
+
+    function zerarCronometro() {
+        localStorage.removeItem(chaveTempo);
+        tempoElement.textContent = "00:00:00";
+    }
 
 
         function finalizar() {
@@ -174,13 +184,22 @@ $this->load->helper('form');
             if (!todosMarcados) {
                 Swal.fire({
                     title: 'Atenção!',
-                    text: 'Você precisa marcar todos os exercicios antes finalizar o treino.',
+                    text: 'Você precisa marcar todos os exercicios para finalizar o treino.',
                     icon: 'warning'
                 });
                 return;
             }
+            const dataHoje = new Date().toISOString().slice(0, 10);
 
-            const tempoFinal = formatarTempo(tempoSegundos); 
+            const treinoId = 'treino_' + <?= $aluno->getId() ?> + '_' + <?= $treino->getId() ?> + '_' + dataHoje ;
+            const chaveTempo = `inicio_treino_${treinoId}`;
+
+            const inicio = parseInt(localStorage.getItem(chaveTempo), 10);
+            const agora = Date.now();
+            const tempoSegundos = Math.floor((agora - inicio) / 1000);
+
+            const tempoFinal = formatarTempo(tempoSegundos);
+
             Swal.fire({
                 title: 'Excelente!',
                 html: `Treino finalizado com sucesso!<br/>Tempo total: ${tempoFinal}`,
