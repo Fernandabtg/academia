@@ -255,6 +255,8 @@ public $operadora = GTS_CONFIG_ENV['project_name'];
 
 	public function search($page = 1)
 	{
+		$tipo = $this->router->fetch_class();
+
 		$criteria = $this->input->get('criteria') or redirect($this->module->getUrl());
 		$field = $this->input->get('field') or redirect($this->module->getUrl());
 
@@ -265,8 +267,30 @@ public $operadora = GTS_CONFIG_ENV['project_name'];
 
 		$offset = ($page == 1) ? 0 : (($page - 1) * $this->limitEntries);
 
-		$result = $this->rep->search($field, $criteria, $offset, $this->limitEntries);
+		if ($tipo != 'treino') {
+			$result = $this->rep->search($field, $criteria, $offset, $this->limitEntries);
+		} else {
+			$qb = $this->em->createQueryBuilder();
 
+			$result = $qb->select('t')
+			->from('Entities\Treino', 't')
+			->join('t.aluno', 'a');
+			if ($field == 'aluno') {
+				$qb->where('LOWER(a.name) LIKE LOWER(:criteria)');
+			} else {
+				$qb->where('LOWER(t.' . $field . ') LIKE LOWER(:criteria)');
+			}
+			$qb->setParameter('criteria', '%' . $criteria . '%')
+			->setFirstResult($offset)
+			->setMaxResults($this->limitEntries);
+
+			$objects = $qb->getQuery()->getResult();
+
+			$result = [
+				'objects' => $objects,
+			];
+		}
+		
 		$count = count($result);
 
 		$this->data['count']   = $count;

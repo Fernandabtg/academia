@@ -27,7 +27,7 @@ class Main extends MY_Admin
 			$this->data['treinos'] = count($treinos);
 			
 			$exercicios = $this->doctrine->em->getRepository('Entities\Exercicios')->findAll();
-			$this->data['exercicios'] = count($exercicios);
+			$this->data['exercicios'] = $exercicios;
 
 			$pendentesPagamento = 0;
 			$treinosAtualizar = 0;
@@ -892,6 +892,27 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 		 return $this->redirect('');
 	}
 
+	public function registrarVenda()
+	{
+		
+		$valor = $this->input->post('valor');
+		$produto = $this->input->post('produto');
+		
+		$pagamento = new \Entities\Pagamento();
+		$valor = preg_replace('/[,.].*/', '', $valor);
+		
+		$pagamento->setTipoPagamento('Venda');
+		$pagamento->setFormaPagamento($valor);
+		$pagamento->setProduto($produto);
+
+		$this->doctrine->em->persist($pagamento);
+		$this->doctrine->em->flush();
+
+	
+		echo json_encode(array("status" => "success", "msg" => "Venda registrada com sucesso!"));
+
+	}
+
 	public function registrarPagamento($id = null)
 	{
 		if ($id != null) { 
@@ -918,7 +939,6 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 
 	}
 
-	
 	public function pagamento()
 	{
 		$this->module = '';
@@ -999,6 +1019,7 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 		$pixDia = $cartaoDia = $especieDia = 0;
 		$pixSemana = $cartaoSemana = $especieSemana = 0;
 		$pixMes = $cartaoMes = $especieMes = 0;
+		$vendaDia = $vendaSemana = $vendaMes = 0;
 
 		foreach ($pagamentos as $pagamento) {
 			$tipo = $pagamento->getTipoPagamento();
@@ -1010,30 +1031,48 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 				$valor = 50;
 			} elseif ($tipo === 'Promoção Casal') {
 				$valor = 45;
+			} elseif ($tipo === 'Venda') {
+				$valor = is_numeric($forma) ? floatval($forma) : 0;
 			}
 
 			if ($dataPagamento->isSameDay($hoje)) {
-				$recebidoDia += $valor;
-			
-				if ($forma === 'Pix') $pixDia += $valor;
-				elseif ($forma === 'Cartão') $cartaoDia += $valor;
-				elseif ($forma === 'Espécie') $especieDia += $valor;
-		}
+				if ($tipo === 'Venda') {
+					$vendaDia += $valor;
+					$recebidoDia += $valor;
+		
+				} else {
+					$recebidoDia += $valor;
+		
+					if ($forma === 'Pix') $pixDia += $valor;
+					elseif ($forma === 'Cartão') $cartaoDia += $valor;
+					elseif ($forma === 'Espécie') $especieDia += $valor;
+				}
+			}
 
 			if ($dataPagamento->between($inicioSemana, $fimSemana)) {
-				$recebidoSemana += $valor;
-
-				if ($forma === 'Pix') $pixSemana += $valor;
-				elseif ($forma === 'Cartão') $cartaoSemana += $valor;
-				elseif ($forma === 'Espécie') $especieSemana += $valor;
+				if ($tipo === 'Venda') {
+					$vendaSemana += $valor;
+					$recebidoSemana += $valor;
+				} else {
+					$recebidoSemana += $valor;
+		
+					if ($forma === 'Pix') $pixSemana += $valor;
+					elseif ($forma === 'Cartão') $cartaoSemana += $valor;
+					elseif ($forma === 'Espécie') $especieSemana += $valor;
+				}
 			}
 
 			if ($dataPagamento->between($inicioMes, $fimMes)) {
-				$recebidoMes += $valor;
-
-				if ($forma === 'Pix') $pixMes += $valor;
-				elseif ($forma === 'Cartão') $cartaoMes += $valor;
-				elseif ($forma === 'Espécie') $especieMes += $valor;
+				if ($tipo === 'Venda') {
+					$vendaMes += $valor;
+					$recebidoMes += $valor;
+				} else {
+					$recebidoMes += $valor;
+		
+					if ($forma === 'Pix') $pixMes += $valor;
+					elseif ($forma === 'Cartão') $cartaoMes += $valor;
+					elseif ($forma === 'Espécie') $especieMes += $valor;
+				}
 			}
 		}
 
@@ -1053,11 +1092,67 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 		$this->data['cartaoMes'] = $cartaoMes;
 		$this->data['especieMes'] = $especieMes;
 
+		$this->data['vendaDia'] = $vendaDia;
+		$this->data['vendaSemana'] = $vendaSemana;
+		$this->data['vendaMes'] = $vendaMes;
+
 		$alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findAll();
 		$this->data['alunos'] = $alunos;
 
-		$objects = $this->doctrine->em->getRepository('Entities\Pagamento')->findAll();
-		$this->data['objects'] = $objects;
+		$pagamentosVenda = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['tipo' => 'Venda']);
+		$this->data['pagamentosVenda'] = $pagamentosVenda;
+
+
+		$inicioMesAtual = (new DateTime('first day of this month'))->setTime(0, 0, 0);
+		$fimMesAtual = (new DateTime('last day of this month'))->setTime(23, 59, 59);
+
+		$inicioMesAnterior = (new DateTime('first day of last month'))->setTime(0, 0, 0);
+		$fimMesAnterior = (new DateTime('last day of last month'))->setTime(23, 59, 59);
+
+		$qbAtual = $this->doctrine->em->getRepository('Entities\Pagamento')
+			->createQueryBuilder('p');
+
+		$qbAtual->where('p.date_created BETWEEN :inicioMesAtual AND :fimMesAtual')
+			->andWhere('p.aluno IS NOT NULL') 
+			->setParameter('inicioMesAtual', $inicioMesAtual)
+			->setParameter('fimMesAtual', $fimMesAtual)
+			->orderBy('p.date_created', 'DESC');
+
+		$pagamentosMesAtual = $qbAtual->getQuery()->getResult();
+
+		$qbAnterior = $this->doctrine->em->getRepository('Entities\Pagamento')
+			->createQueryBuilder('p');
+
+		$qbAnterior->where('p.date_created BETWEEN :inicioMesAnterior AND :fimMesAnterior')
+			->andWhere('p.aluno IS NOT NULL') 
+			->setParameter('inicioMesAnterior', $inicioMesAnterior)
+			->setParameter('fimMesAnterior', $fimMesAnterior)
+			->orderBy('p.date_created', 'DESC');
+
+		$pagamentosMesAnterior = $qbAnterior->getQuery()->getResult();
+
+		$this->data['pagamentosMesAtual'] = $pagamentosMesAtual;
+		$this->data['pagamentosMesAnterior'] = $pagamentosMesAnterior;
+
+		$hoje = new DateTime();
+		$limite = (clone $hoje)->modify('-30 days');
+		$qb = $this->doctrine->em->createQueryBuilder();
+
+		$qb->select('p')
+			->from('Entities\Pagamento', 'p')
+			->join('p.aluno', 'a')
+			->where('p.date_created = (
+				SELECT MAX(p2.date_created) 
+				FROM Entities\Pagamento p2 
+				WHERE p2.aluno = a.id
+			)')
+			->andWhere('p.date_created < :limite')
+			->setParameter('limite', $limite)
+			->orderBy('p.date_created', 'ASC');
+
+		$pagamentosPendentes = $qb->getQuery()->getResult();
+
+		$this->data['alunosSemPagamento'] = $pagamentosPendentes;
 
 		return $this->render('pagamento');
 	}

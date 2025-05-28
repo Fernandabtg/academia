@@ -53,7 +53,7 @@
         <div class="col-sm-6 col-md-3">
             <div class="medium-charts">
                 <small>Total Exercicios Cadastrados</small>
-                <h2 class="text-color"><?= $exercicios ?></h2>
+                <h2 class="text-color"><?= count($exercicios) ?></h2>
             </div>
         </div>
         <a href="<?= $baseUrl . 'adm/alunos/add'?>">

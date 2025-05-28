@@ -1,5 +1,5 @@
 <footer id="footer">
-    Copyright &copy; ADM - 2025. LTDA.
+  
 </footer>
 
 

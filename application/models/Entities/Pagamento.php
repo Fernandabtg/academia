@@ -28,6 +28,11 @@ class Pagamento extends Base
      */
     private $forma = "";
 
+     /**
+     * @Column(type="string", nullable=true)
+     */
+    private $produto = "";
+
     public function __construct()
     {
         parent::__construct();
@@ -68,6 +73,19 @@ class Pagamento extends Base
     {
         return $this->forma;
     }
+
+    
+    public function setProduto($produto)
+    {
+        $this->produto = $produto;
+
+        return $this;
+    }
+    public function getProduto()
+    {
+        return $this->produto;
+    }
+
 
 
     public function setExercicio($treino_exercicio)

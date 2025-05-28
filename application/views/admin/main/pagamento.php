@@ -25,6 +25,7 @@
                   <small>No Pix: R$ <?= number_format($pixDia, 2, ',', '.') ?></small>
                   <small>No Cartão: R$ <?= number_format($cartaoDia, 2, ',', '.') ?></small>
                   <small>Em Espécie: R$ <?= number_format($especieDia, 2, ',', '.') ?></small>
+                  <small>Vendas: R$ <?= number_format($vendaDia, 2, ',', '.') ?></small>
               </div>
           </div>
           <div class="col-sm-4 col-md-4">
@@ -35,6 +36,7 @@
                   <small>No Pix: R$ <?= number_format($pixSemana, 2, ',', '.') ?></small>
                   <small>No Cartão: R$ <?= number_format($cartaoSemana, 2, ',', '.') ?></small>
                   <small>Em Espécie: R$ <?= number_format($especieSemana, 2, ',', '.') ?></small>
+                  <small>Vendas: R$ <?= number_format($vendaSemana, 2, ',', '.') ?></small>
               </div>
           </div>
           <div class="col-sm-4 col-md-4">
@@ -45,9 +47,241 @@
                   <small>No Pix: R$ <?= number_format($pixMes, 2, ',', '.') ?></small>
                   <small>No Cartão: R$ <?= number_format($cartaoMes, 2, ',', '.') ?></small>
                   <small>Em Espécie: R$ <?= number_format($especieMes, 2, ',', '.') ?></small>
+                  <small>Vendas: R$ <?= number_format($vendaMes, 2, ',', '.') ?></small>
               </div>
           </div>
         </div>
+    </div>
+   
+    <div class="card-body card-padding row" style="margin-bottom: 10px;">
+        <h3 id="togglePagPendentes" style="cursor: pointer; color: #fff; margin: 15px;">
+            Pagamentos Pendentes <i class="fa fa-angle-down"></i>
+        </h3>
+        <div id="PagPendentesContainer" style="display:none;">
+            <div class="card-header">
+                <div class="col-md-3 buscaTxt">
+                    <div class="pesquisar form-group">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="text" value="<?= isset($criteriaUsed) ? $criteriaUsed : '' ?>" name="criteria" class="form-control" id="criteria" placeholder="Buscar">
+                    </div>
+                </div>
+            </div>              
+            <div id="exibir10Lead" style="width: 100%; overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome do Aluno</th>
+                            <th>Último Pagamento</th>
+                            <th>Tempo de atraso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($alunosSemPagamento as $key => $object): ?> 
+                           <?php
+                              $tempoAtraso = 0;
+                              $hoje = new DateTime();
+                              $dataUltimoPagamento = $object->getDateCreated();
+                              $intervalo = $dataUltimoPagamento->diff($hoje);
+
+                              // 🔹 Monta o texto do atraso
+                              if ($intervalo->y > 0) {
+                                  $tempoAtraso = $intervalo->y . ' ano(s) ';
+                              }
+                              if ($intervalo->m > 0) {
+                                  $tempoAtraso .= $intervalo->m . ' mês(es) ';
+                              }
+                              if ($intervalo->d > 0) {
+                                  $tempoAtraso .= $intervalo->d . ' dia(s)';
+                              }
+                              if (empty($tempoAtraso)) {
+                                  $tempoAtraso = 'Hoje';
+                              }
+                              ?>
+                            <tr>
+                              <td><?=$object->getId()?></td>
+                              <td><?=$object->getAluno()->getName()?></td>
+                              <td><?=$object->getDateCreated()->format('d/m/Y H:i')?></td>
+                              <td><?= $tempoAtraso ?></td>
+                            </tr>
+                        <?php endforeach ?>
+
+                        <?php if (empty($alunosSemPagamento)): ?>
+                            <tr>
+                                <td style="color: #fff;" colspan="6">Não há registros cadastrados.</td>
+                            </tr>
+                        <?php endif ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12">
+             <div id="data-table-basic-footer" class="bootgrid-footer container-fluid">
+                  <div class="col-sm-6 infoBar" style="float: right;">
+                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($alunosSemPagamento)?> registros</div>
+                  </div>
+              </div>
+            </div>
+        </form>
+      </div>
+    </div>
+    <div class="card-body card-padding row" style="margin-bottom: 10px;">
+        <h3 id="togglePagVendas" style="cursor: pointer; color: #fff; margin: 15px;">
+            Registros Vendas <i class="fa fa-angle-down"></i>
+        </h3>
+        <div id="PagVendasContainer" style="display:none;">
+            <div class="card-header">
+                <div class="col-md-3 buscaTxt">
+                    <div class="pesquisar form-group">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="text" value="<?= isset($criteriaUsed) ? $criteriaUsed : '' ?>" name="criteria" class="form-control" id="criteria2" placeholder="Buscar">
+                    </div>
+                </div>
+            </div>              
+            <div id="exibir10Lead2" style="width: 100%; overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Produto</th>
+                            <th>Valor</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($pagamentosVenda as $key => $object): ?>
+                            <tr>
+                              <td><?=$object->getId()?></td>
+                              <td><?=$object->getProduto()?></td>
+                              <td>R$ <?= (strpos($object->getFormaPagamento(), ',') === false) ? $object->getFormaPagamento() . ',00' : $object->getFormaPagamento() ?>
+                              </td>
+                              <td><?=$object->getDateCreated()->format('d/m/Y H:i')?></td>
+                            </tr>
+                        <?php endforeach ?>
+
+                        <?php if (empty($pagamentosVenda)): ?>
+                            <tr>
+                                <td style="color: #fff;" colspan="6">Não há registros cadastrados.</td>
+                            </tr>
+                        <?php endif ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12">
+             <div id="data-table-basic-footer" class="bootgrid-footer container-fluid">
+                  <div class="col-sm-6 infoBar" style="float: right;">
+                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($pagamentosVenda)?> registros</div>
+                  </div>
+              </div>
+            </div>
+        </form>
+      </div>
+    </div>
+    <div class="card-body card-padding row" style="margin-bottom: 10px;">
+        <h3 id="togglePagAtual" style="cursor: pointer; color: #fff; margin: 15px;">
+            Registros desse Mês <i class="fa fa-angle-down"></i>
+        </h3>
+        <div id="PagAtualContainer" style="display:none;">
+            <div class="card-header">
+                <div class="col-md-3 buscaTxt">
+                    <div class="pesquisar form-group">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="text" value="<?= isset($criteriaUsed) ? $criteriaUsed : '' ?>" name="criteria" class="form-control" id="criteria3" placeholder="Buscar">
+                    </div>
+                </div>
+            </div>              
+            <div id="exibir10Lead3" style="width: 100%; overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome do Aluno</th>
+                            <th>Tipo de Pagamento</th>
+                            <th>Forma de Pagamento</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($pagamentosMesAtual as $key => $object): ?> 
+                            <tr>
+                              <td><?=$object->getId()?></td>
+                              <td><?=$object->getAluno()->getName()?></td>
+                              <td><?=$object->getTipoPagamento()?></td>
+                              <td><?=$object->getFormaPagamento()?></td>
+                              <td><?=$object->getDateCreated()->format('d/m/Y H:i')?></td>
+                            </tr>
+                        <?php endforeach ?>
+
+                        <?php if (empty($pagamentosMesAtual)): ?>
+                            <tr>
+                                <td style="color: #fff;" colspan="6">Não há registros cadastrados.</td>
+                            </tr>
+                        <?php endif ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12">
+             <div id="data-table-basic-footer" class="bootgrid-footer container-fluid">
+                  <div class="col-sm-6 infoBar" style="float: right;">
+                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($pagamentosMesAtual)?> registros</div>
+                  </div>
+              </div>
+            </div>
+        </form>
+    </div>
+    </div>
+
+    <div class="card-body card-padding row" style="margin-bottom: 10px;">
+        <h3 id="togglePagAnterior" style="cursor: pointer; color: #fff; margin: 15px;">
+            Registros do Mês Anterior <i class="fa fa-angle-down"></i>
+        </h3>
+        <div id="PagAnteriorContainer" style="display:none;">
+            <div class="card-header">
+                <div class="col-md-3 buscaTxt">
+                    <div class="pesquisar form-group">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="text" value="<?= isset($criteriaUsed) ? $criteriaUsed : '' ?>" name="criteria" class="form-control" id="criteria4" placeholder="Buscar">
+                    </div>
+                </div>
+            </div>              
+            <div id="exibir10Lead4" style="width: 100%; overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome do Aluno</th>
+                            <th>Tipo de Pagamento</th>
+                            <th>Forma de Pagamento</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($pagamentosMesAnterior as $key => $object): ?> 
+                            <tr>
+                              <td><?=$object->getId()?></td>
+                              <td><?=$object->getAluno()->getName()?></td>
+                              <td><?=$object->getTipoPagamento()?></td>
+                              <td><?=$object->getFormaPagamento()?></td>
+                              <td><?=$object->getDateCreated()->format('d/m/Y H:i')?></td>
+                            </tr>
+                        <?php endforeach ?>
+
+                        <?php if (empty($pagamentosMesAnterior)): ?>
+                            <tr>
+                                <td style="color: #fff;" colspan="6">Não há registros cadastrados.</td>
+                            </tr>
+                        <?php endif ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12">
+             <div id="data-table-basic-footer" class="bootgrid-footer container-fluid">
+                  <div class="col-sm-6 infoBar" style="float: right;">
+                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($pagamentosMesAnterior)?> registros</div>
+                  </div>
+              </div>
+            </div>
+        </form>
+      </div>
     </div>
     <div class="card-body card-padding row" style="margin-bottom: 10px;">
         <h3 id="toggleGraficos" style="cursor: pointer; color: #fff; margin: 15px;">
@@ -67,55 +301,6 @@
             </div>
         </div>
     </div>
-    <div class="card-body card-padding row">
-            <div class="card-header">
-                <div class="col-md-3 buscaTxt">
-                    <div class="pesquisar form-group">
-                        <i class="fa fa-search" aria-hidden="true"></i>
-                        <input type="text" value="<?= isset($criteriaUsed) ? $criteriaUsed : '' ?>" name="criteria" class="form-control" id="criteria" placeholder="Buscar">
-                    </div>
-                </div>
-            </div>
-            <div id="exibir10Lead" style="width: 100%; overflow-x: auto;">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Nome do Aluno</th>
-                            <th>Tipo de Pagamento</th>
-                            <th>Forma de Pagamento</th>
-                            <th>Data</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($objects as $key => $object): ?> 
-                            <tr>
-                            <td><?=$object->getId()?></td>
-                              <td><?=$object->getAluno()->getName()?></td>
-                              <td><?=$object->getTipoPagamento()?></td>
-                              <td><?=$object->getFormaPagamento()?></td>
-                              <td><?=$object->getDateCreated()->format('d/m/Y H:i')?></td>
-                             
-                            </tr>
-                        <?php endforeach ?>
-
-                        <?php if (empty($objects)): ?>
-                            <tr>
-                                <td style="color: #fff;" colspan="6">Não há registros cadastrados.</td>
-                            </tr>
-                        <?php endif ?>
-                    </tbody>
-                </table>
-            </div>
-            <div class="col-md-12">
-             <div id="data-table-basic-footer" class="bootgrid-footer container-fluid">
-                  <div class="col-sm-6 infoBar" style="float: right;">
-                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($objects)?> registros</div>
-                  </div>
-              </div>
-            </div>
-        </form>
-    </div>
 </div>
 
 
@@ -126,7 +311,7 @@
                 <div class="modal-header" style="border-bottom: 1px solid #E4E7EC;">
                     <h3 class="modal-title">Pagamento</h3>
                 </div>
-                    <div class="modal-body" style="padding: 16px 40px !important;height: 200px;border-bottom: 1px solid #E4E7EC;">
+                    <div class="modal-body" style="padding: 16px 40px !important;height: 300px;border-bottom: 1px solid #E4E7EC;">
                     <div class="col-md-12">
                         <div class="form-group fg-line">
                           <label for="name">Aluno:</label>
@@ -168,6 +353,38 @@
         </div>
     </div>  
 <script> 
+
+$('#togglePagVendas').on('click', function () {
+  $('#PagVendasContainer').slideToggle(200);
+
+  // Troca o ícone de seta
+  const icon = $('#toggleIcon');
+  icon.text(icon.text() === '▼' ? '▲' : '▼');
+});
+
+$('#togglePagAnterior').on('click', function () {
+  $('#PagAnteriorContainer').slideToggle(200);
+
+  // Troca o ícone de seta
+  const icon = $('#toggleIcon');
+  icon.text(icon.text() === '▼' ? '▲' : '▼');
+});
+
+$('#togglePagPendentes').on('click', function () {
+  $('#PagPendentesContainer').slideToggle(200);
+
+  // Troca o ícone de seta
+  const icon = $('#toggleIcon');
+  icon.text(icon.text() === '▼' ? '▲' : '▼');
+});
+
+$('#togglePagAtual').on('click', function () {
+  $('#PagAtualContainer').slideToggle(200);
+
+  // Troca o ícone de seta
+  const icon = $('#toggleIcon');
+  icon.text(icon.text() === '▼' ? '▲' : '▼');
+});
 
 $('#toggleGraficos').on('click', function () {
   $('#graficosContainer').slideToggle(200);
@@ -213,7 +430,91 @@ $('#toggleFaturamento').on('click', function () {
             }
         });
 
-        
+        document.getElementById("criteria2").addEventListener("input", function() {
+            var busca = this.value.toLowerCase();
+            var tabela = document.getElementById("exibir10Lead2");
+            var linhas = tabela.getElementsByTagName("tr");
+
+            for (var i = 0; i < linhas.length; i++) {
+                var linha = linhas[i];
+                var colunas = linha.getElementsByTagName("td");
+                var colunasTitu = linha.getElementsByTagName("th");
+                var linhaVisivel = false;
+
+                if (colunasTitu.length > 0) {
+                    linhaVisivel = true;
+                } else {
+
+                    for (var j = 0; j < colunas.length; j++) {
+                        var coluna = colunas[j];
+
+                        if (coluna.innerText.toLowerCase().indexOf(busca) > -1) {
+                            linhaVisivel = true;
+                            break;
+                        }
+                    }
+                }
+                linha.style.display = linhaVisivel ? "" : "none";
+            }
+        });
+
+        document.getElementById("criteria3").addEventListener("input", function() {
+            var busca = this.value.toLowerCase();
+            var tabela = document.getElementById("exibir10Lead3");
+            var linhas = tabela.getElementsByTagName("tr");
+
+            for (var i = 0; i < linhas.length; i++) {
+                var linha = linhas[i];
+                var colunas = linha.getElementsByTagName("td");
+                var colunasTitu = linha.getElementsByTagName("th");
+                var linhaVisivel = false;
+
+                if (colunasTitu.length > 0) {
+                    linhaVisivel = true;
+                } else {
+
+                    for (var j = 0; j < colunas.length; j++) {
+                        var coluna = colunas[j];
+
+                        if (coluna.innerText.toLowerCase().indexOf(busca) > -1) {
+                            linhaVisivel = true;
+                            break;
+                        }
+                    }
+                }
+                linha.style.display = linhaVisivel ? "" : "none";
+            }
+        });
+
+        document.getElementById("criteria4").addEventListener("input", function() {
+            var busca = this.value.toLowerCase();
+            var tabela = document.getElementById("exibir10Lead4");
+            var linhas = tabela.getElementsByTagName("tr");
+
+            for (var i = 0; i < linhas.length; i++) {
+                var linha = linhas[i];
+                var colunas = linha.getElementsByTagName("td");
+                var colunasTitu = linha.getElementsByTagName("th");
+                var linhaVisivel = false;
+
+                if (colunasTitu.length > 0) {
+                    linhaVisivel = true;
+                } else {
+
+                    for (var j = 0; j < colunas.length; j++) {
+                        var coluna = colunas[j];
+
+                        if (coluna.innerText.toLowerCase().indexOf(busca) > -1) {
+                            linhaVisivel = true;
+                            break;
+                        }
+                    }
+                }
+                linha.style.display = linhaVisivel ? "" : "none";
+            }
+        });
+
+
  let pagamentoId = null;
 
   function registrarPagamento() {
@@ -544,7 +845,7 @@ new Chart(ctxMes, {
         font-size: 17px;
         padding: 10px;
     }
-    #criteria {
+    #criteria, #criteria2, #criteria3, #criteria4 {
         border: 0 !important;
         color: #fff;
     }
@@ -563,7 +864,7 @@ new Chart(ctxMes, {
             transition: all .25s ease;
             color: white;
             font-size: 17px;
-            height: 190px;
+            height: 220px;
             font-family: '<?= GTS_CONFIG_ENV['font-bold'] ?>' !important;
             transform: scale(1);
         }
@@ -624,7 +925,7 @@ new Chart(ctxMes, {
     .bootstrap-select>.btn-default {
       border-bottom: 0 !important;
     }
-    .filter-option-inner-inner, #criteria {
+    .filter-option-inner-inner {
         color: #202020;
     }
     .text {

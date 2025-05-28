@@ -10,6 +10,26 @@ use Entities\Alunos;
 
 $this->load->helper('form');
 
+$presencasAgrupadas = [];
+if (isset($presencasMes)) {
+    foreach ($presencasMes as $p) {
+        $data = $p->getDateCreated()->format('Y-m-d');
+        $presencasAgrupadas[$data] = true; // Marca que teve presença nesse dia
+    }
+}
+
+// Gera a semana atual (domingo a sábado)
+$hoje = new DateTime();
+$inicioSemana = (clone $hoje)->modify('last sunday');
+
+$diasSemana = [];
+for ($i = 0; $i < 7; $i++) {
+    $data = (clone $inicioSemana)->modify("+$i days")->format('Y-m-d');
+    $diasSemana[] = [
+        'data' => $data,
+        'presente' => isset($presencasAgrupadas[$data])
+    ];
+}
 ?>
 
 <head>
@@ -27,7 +47,7 @@ $this->load->helper('form');
                 </a>
             </div>
             <div class="card" style="background:<?= GTS_CONFIG_ENV['secondary_color'] ?>;border-radius: 20px;padding-bottom: 3%;">
-                <div class="card-header" style="border-bottom: 1px solid #d7d7d7;">
+                <div class="card-header">
                     <div style="display: inline-flex;align-items: center;border-bottom: 1px solid #fff;padding-bottom: 15px;">
                         <div class="profile-wrapper" id="profile-display" style="background-image: url('<?= base_url() . $aluno->getPicture() ?: '' ?>')">
                             <?php if (!$aluno->getPicture()): ?>
@@ -38,9 +58,9 @@ $this->load->helper('form');
                             <h3 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-left:1%; color: #fff;"><b><?= $aluno->getName() ?></b></h3>
                         </div>
                     </div>
-                    <h1 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 30px;margin-left: 1%;color: #fff"><b><?= $treino->getName() ?></b></h1>
+                    <h1 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 15px;margin-left: 1%;color: #fff"><b><?= $treino->getName() ?></b></h1>
                     <h2 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 10px;margin-left: 1%;color: #fff;font-size: 22px;"><?= $treino->getGruposMusculares() ?></h2>
-                    <h4 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-top: 30px;margin-left: 1%;color: #fff"><?= $data ?></h4>
+                    <h4 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-left: 1%;color: #fff"><b><?= $dataHoje ?> - <?= $diaSemana ?></b></h4>
                     <div id="div-crono"><div id="tempo">00:00:00</div></div>
                 </div>
                 <div class="card-body card-padding" style="padding: 0 !important;">
@@ -79,7 +99,7 @@ $this->load->helper('form');
                                                                 <h4><?= $e->getSeries() ?> x <?= $e->getRepeticoes() ?> repetições</h4> 
                                                             </div>
                                                             <div class="col-md-7 div-img" style="padding: 0 !important;">
-                                                                <img class="img-exerc" src="<?= $baseUrl . 'uploads/exercicios/' . $e->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
+                                                                <img class="img-exerc" loading="lazy" src="<?= $baseUrl . 'uploads/exercicios/' . $e->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
                                                             </div>
                                                         </div>
                                                     </div>
@@ -100,7 +120,7 @@ $this->load->helper('form');
                                                         <h4><?= $exercicio->getSeries() ?> x <?= $exercicio->getRepeticoes() ?> repetições</h4> 
                                                     </div>
                                                     <div class="col-md-7 div-img" style="padding: 0 !important;">
-                                                        <img class="img-exerc" src="<?= $baseUrl . 'uploads/exercicios/' . $exercicio->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
+                                                        <img class="img-exerc" loading="lazy" src="<?= $baseUrl . 'uploads/exercicios/' . $exercicio->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
                                                     </div>
                                                 </div>
                                             </div>
@@ -141,6 +161,9 @@ $this->load->helper('form');
     </div>
 </div>
 <script>
+    
+    const presencasSemana = <?= json_encode($diasSemana) ?>;
+    console.log(presencasSemana);
 
     const dataHoje = new Date().toISOString().slice(0, 10);
 
@@ -176,49 +199,80 @@ $this->load->helper('form');
         tempoElement.textContent = "00:00:00";
     }
 
+    function formatarTempoModal(segundos) {
+        const horas = Math.floor(segundos / 3600);
+        const minutos = Math.floor((segundos % 3600) / 60);
+        const segundosRestantes = segundos % 60;
 
-        function finalizar() {
-            const checkboxes = document.querySelectorAll('.select-box');
-            const todosMarcados = Array.from(checkboxes).every(cb => cb.checked);
+        let resultado = '';
 
-            if (!todosMarcados) {
-                Swal.fire({
-                    title: 'Atenção!',
-                    text: 'Você precisa marcar todos os exercicios para finalizar o treino.',
-                    icon: 'warning'
-                });
-                return;
-            }
-            const dataHoje = new Date().toISOString().slice(0, 10);
-
-            const treinoId = 'treino_' + <?= $aluno->getId() ?> + '_' + <?= $treino->getId() ?> + '_' + dataHoje ;
-            const chaveTempo = `inicio_treino_${treinoId}`;
-
-            const inicio = parseInt(localStorage.getItem(chaveTempo), 10);
-            const agora = Date.now();
-            const tempoSegundos = Math.floor((agora - inicio) / 1000);
-
-            const tempoFinal = formatarTempo(tempoSegundos);
-
-            Swal.fire({
-                title: 'Excelente!',
-                html: `Treino finalizado com sucesso!<br/>Tempo total: ${tempoFinal}`,
-                icon: 'success',
-            }).then(() => {
-                $.ajax({
-                    url: baseUrl + 'aluno/registrar-presenca/' + <?= $aluno->getId() ?>,
-                    type: 'POST',
-                    dataType: 'json',
-                    success: function(response) {
-                        window.location.href = "<?= $baseUrl . 'aluno'?>";
-                    },
-                    error: function() {
-                        Swal.fire("Erro", "Não foi possível registrar a presença. Tente novamente.", "error");
-                    }
-                });
-            });
+        if (horas > 0) {
+            resultado += `${horas}h `;
+            resultado += `${minutos}min`;
+        } else {
+            resultado += `${minutos}min `;
+            resultado += `${segundosRestantes}s`;
         }
 
+
+        return resultado.trim();
+    }
+
+    function finalizar() {
+        const checkboxes = document.querySelectorAll('.select-box');
+        const todosMarcados = Array.from(checkboxes).every(cb => cb.checked);
+
+        if (!todosMarcados) {
+            Swal.fire({
+                title: 'Atenção!',
+                text: 'Você precisa marcar todos os exercicios para finalizar o treino.',
+                icon: 'warning'
+            });
+            return;
+        }
+        const diasSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+        const hoje = new Date();
+        const diaSemana = diasSemana[hoje.getDay()];
+
+        const dataHoje = new Date().toISOString().slice(0, 10);
+        const treinoId = 'treino_' + <?= $aluno->getId() ?> + '_' + <?= $treino->getId() ?> + '_' + dataHoje;
+        const chaveTempo = `inicio_treino_${treinoId}`;
+        const [ano, mes, dia] = dataHoje.split('-');
+        const dataFormatada = `${dia}/${mes}`;
+
+        const inicio = parseInt(localStorage.getItem(chaveTempo), 10);
+        const agora = Date.now();
+        const tempoSegundos = Math.floor((agora - inicio) / 1000);
+
+        const tempoFinal = formatarTempoModal(tempoSegundos);
+        const htmlPresenca = gerarPresencaSemanaHTML(presencasSemana);
+
+        Swal.fire({
+            title: '<i class="fas fa-dumbbell" style="color:#333; font-size: 60px;"></i><br>Treino Finalizado!',
+ 
+             html: `
+                <h4 style="margin-bottom: 20px;margin-top: -10px;">${dataFormatada} - ${diaSemana}</h4>
+                <h4>Tempo: ${tempoFinal}</h4>
+                <span style="margin: 10px"> Frequência </span>
+                <br/>
+                ${htmlPresenca}
+            `,
+        }).then(() => {
+            zerarCronometro();
+
+            $.ajax({
+                url: baseUrl + 'aluno/registrar-presenca/' + <?= $aluno->getId() ?>,
+                type: 'POST',
+                dataType: 'json',
+                success: function(response) {
+                    window.location.href = "<?= $baseUrl . 'aluno'?>";
+                },
+                error: function() {
+                    Swal.fire("Erro", "Não foi possível registrar a presença. Tente novamente.", "error");
+                }
+            });
+        });
+    }
         function abrirModal(src) {
             document.getElementById("imagemModal").style.display = "block";
             document.getElementById("imagemModalConteudo").src = src;
@@ -226,6 +280,38 @@ $this->load->helper('form');
         function fecharModal() {
             document.getElementById("imagemModal").style.display = "none";
         }
+
+        function gerarPresencaSemanaHTML(presencas) {
+            const dias = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']; // Domingo a Sábado
+            const hoje = new Date().getDay(); // Índice do dia atual (0 a 6)
+
+            let html = '<div style="display: flex; gap: 5px; justify-content: center; margin-top: 10px;">';
+
+            presencas.forEach((p, index) => {
+                const presente = p.presente || index === hoje; // Marca se tem presença OU se é hoje
+
+                html += `
+                    <div style="
+                        width: 35px;
+                        height: 35px;
+                        border-radius: 50%;
+                        background-color: ${presente ? '#d62619' : '#e0e0e0'};
+                        color: ${presente ? 'white' : 'black'};
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-weight: bold;
+                        font-family: sans-serif;
+                        ">
+                        ${dias[index]}
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            return html;
+        }
+
 </script>
 <style>
     body {
@@ -251,7 +337,7 @@ $this->load->helper('form');
         border-radius: 10px;
         text-align: center;
         font-size: 20px;
-        margin: 35px 50px;
+        margin: 25px 50px 2px;
     }
     .form-check {
         border-bottom: 1px solid #e1e1e1;

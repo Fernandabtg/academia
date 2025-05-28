@@ -154,12 +154,40 @@ class Main extends MY_Aluno
 
         $treino = $this->doctrine->em->getRepository('Entities\Treino')->findOneBy(['id' => $id, "status" => \Entities\Base::ACTIVED]);
         $exercicios = $this->doctrine->em->getRepository('Entities\TreinoExercicio')->findBy(['treino' => $treino, "status" => \Entities\Base::ACTIVED]);
-       
-        $data = date('d/m/Y', time());
-        $this->data['data'] = $data;
+        $dias = [
+            'Domingo',
+            'Segunda-feira',
+            'Terça-feira',
+            'Quarta-feira',
+            'Quinta-feira',
+            'Sexta-feira',
+            'Sábado'
+        ];
+        
+        $data = date('d/m', time());
+        $diaSemana = $dias[date('w')];
+        
+        $this->data['dataHoje'] = $data;
+        $this->data['diaSemana'] = $diaSemana;
+      
         $this->data['treino'] = $treino;
         $this->data['exercicios'] = $exercicios;
         $this->data['aluno'] = $treino->getAluno();
+        
+        $aluno = $this->doctrine->em->find('Entities\Alunos', $this->user->getId());
+        $inicioMes = (new DateTime('first day of this month'))->setTime(0, 0);
+        $fimMes = (new DateTime('last day of this month'))->setTime(23, 59);
+
+        $presencas = $this->doctrine->em->getRepository('Entities\Presenca')->createQueryBuilder('p')
+        ->where('p.aluno = :aluno')
+        ->andWhere('p.date_created BETWEEN :inicio AND :fim')
+        ->setParameter('aluno', $aluno)
+        ->setParameter('inicio', $inicioMes)
+        ->setParameter('fim', $fimMes)
+        ->getQuery()
+        ->getResult();
+
+        $this->data['presencasMes'] = $presencas;
 
         $this->render('ver-treino');
     }

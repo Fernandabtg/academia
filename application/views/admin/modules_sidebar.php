@@ -62,9 +62,16 @@ function isActiveSidebar($slug) {
             <?php endif ?>
         <?php endforeach ?>
                 <li class="li-sidebar <?= isActiveSidebar('adicionar-medidas'); ?>">
-                    <a href="<?= $baseUrl . 'adm/adicionar-medidas' ?>">
+                <a href="<?= $baseUrl . 'adm/adicionar-medidas' ?>">
                         <div> 
                             <i class="fas fa-ruler-vertical" style="margin-right:10px"></i> Adicionar Medidas
+                        </div>
+                    </a>
+                </li>
+                <li class="li-sidebar <?= isActiveSidebar('registrar-venda'); ?>">
+                    <a onclick="modalVenda()" style="cursor: pointer;">
+                        <div> 
+                            <i class="fas fa-ruler-vertical" style="margin-right:10px"></i> Registrar Venda
                         </div>
                     </a>
                 </li>
@@ -107,6 +114,80 @@ function isActiveSidebar($slug) {
 
 </aside>
 
+
+<div class="colab-min row removerBorderBoxMobile" style="height: unset; padding-bottom:20px;">
+        <div id="modalVenda" class="modal fade" role="dialog">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius: 15px;">
+                    <div class="modal-header" style="border-bottom: 1px solid #E4E7EC;">
+                        <h3 class="modal-title">Registrar Venda</h3>
+                    </div>
+
+                    <div class="col-md-12" style="padding: 10px 60px;">
+                        <div class="form-group fg-line">
+                          <label for="name">Produto:</label>
+                           <input type="text" class="form-control" name="produto" id="produto">
+                        </div>
+                      </div>
+                      <div class="col-md-12" style="padding: 10px 60px;">
+                        <div class="form-group fg-line">
+                          <label for="name">Valor:</label>
+                           <input type="number" class="form-control" name="valor" id="valor">
+                        </div>
+                      </div>
+        
+                    <div class="modal-footer">
+                      <a class="btn m-t-10 m-l-10 btnAdd" data-dismiss="modal">Voltar</a>
+                      <button type="button" id="btnSalvaVenda" class="btn btn-sync m-t-10">Registrar</button>
+                    </div>
+                </div>
+        
+            </div>
+        </div>
+    </div>  
+
+<script>
+     function modalVenda() {
+        $('#modalVenda').modal('show');
+    }
+
+    $('#btnSalvaVenda').on('click', function () {
+     const valor = $('#valor').val();
+     const produto = $('#produto').val();
+
+     if (!produto) {
+        notify("Você precisa preencher o produto.");
+        return;
+      }
+
+      if (!valor) {
+        notify("Você precisa preencher um valor.");
+        return;
+      }
+
+      $("#loadCompleto").show();
+
+      $.ajax({
+        url: baseUrl + "Admin/Main/registrarVenda",
+        type: "POST",
+        dataType: "json",
+        data: {
+            valor: valor,
+            produto: produto,
+        }
+      }).done(function(result) {
+        $("#loadCompleto").hide();
+        $('#myModalAlt').modal('hide');
+        swal("Sucesso!", "Venda Registrada com Sucesso!", "success");
+        location.reload();
+      }).fail(function() {
+        $("#loadCompleto").hide();
+        swal("Erro!", "Erro ao registrar venda. Tente novamente!", "error");
+      });
+  });
+
+
+</script>
 <style>
       body, h4, a, p {
         font-family: <?= GTS_CONFIG_ENV['font-roman'] ?> !important;
@@ -130,6 +211,16 @@ function isActiveSidebar($slug) {
         align-items: center;
         width: 16.66666667%;
     }
+    
+    .btn {
+        font-size: 16px;
+        padding: 7px 25px;
+        height: 45px;
+        border-radius: 10px;
+        text-transform: capitalize;
+        margin-left: 10px;
+    }
+
     .btn-sync {
         font-size: 18px !important;
         background-color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
@@ -141,12 +232,24 @@ function isActiveSidebar($slug) {
         border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
         color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
     }
+    .btnAdd {
+        font-size: 18px;
+        background-color: #FFFFFF !important;
+        border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
+        color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
+    }
+
+    .btnAdd:hover {
+        background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?> !important;
+        color: #FFFFFF !important;
+    }
+
 
     #dados-user {
         margin-left: 15px;
         width: 83.33333333%;
     }
-
+   
     #card-bakcoffice {
         width: 100%;
 

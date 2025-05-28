@@ -14,7 +14,7 @@ class Treino extends MY_AdminActions {
 	public $imageThumbHeight = 60;
 
 	public $searchFields = [
-		'name' => 'Nome',
+		'aluno' => 'Nome do Aluno',
 	];
   public $path = 'alunos/';
   public $documentos = [];

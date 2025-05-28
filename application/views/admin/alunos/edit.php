@@ -70,7 +70,7 @@
                             <th>Nome</th>
                             <th>Data</th>
                             <th>Status</th>
-                            <th>#</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -99,7 +99,8 @@
                                 <?=$value->getDateCreated()->format('d/m/Y')?></a></td>
                                 <td> <a onclick="modalTreino(<?=$value->getId()?>)">
                                 <?=$status?></a></td>
-                                <td><a href="<?= $baseUrl . 'adm/desativar-treino/' . $value->getId() ?>" onclick="return confirm('Deseja realmente remover este treino?');" class="btn btn-danger"><i class="zmdi zmdi-close"></i></a></td>
+                                <td><a href="<?= $baseUrl . 'adm/treino/editar/' . $value->getId() ?>" class="btn btnAdd"><i class="fas fa-edit"></i></a>
+                             <a href="<?= $baseUrl . 'adm/desativar-treino/' . $value->getId() ?>" onclick="return confirm('Deseja realmente remover este treino?');" class="btn btn-sync"><i class="zmdi zmdi-close"></i></a></td>
                               </tr>
 
                     <?php endforeach ?>

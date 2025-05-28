@@ -22,16 +22,28 @@ $alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findBy(['status
                 <button onclick="Clonar()" class="btn btn-sync" style="margin: 20px;">Copiar Treino</button>
             </div>
             <div class="clearfix"></div>
-        <?php if (!empty($this->searchFields)): ?>
+            <?php if (!empty($this->searchFields)): ?>
             <form id="searchForm" method="get" action="<?=$this->module->getUrlSearch()?>" class="row p-20" role="form" <?=(isset($action) && $action != 'search') ? 'style="display:none"' : ''?>>
-                <div class="col-sm-4">
+                <div class="col-12 col-sm-3">
+                    <div class="form-group">
+                        <div class="fg-line">
+                            <p class="f-500 m-b-15" style="margin-left: 14px;margin-bottom: 5px !important;color: #fff;">Buscar por:</p>
+                            <select class="selectpicker" name="field">
+                                <?php foreach ($this->searchFields as $field => $value): ?>
+                                    <option <?=(isset($fieldUsed) && $fieldUsed == $field) ? 'selected="selected"' : ''?> value="<?=$field?>"><?=$value?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-3">
                     <div class="form-group fg-line">
-                        <p class="f-500 m-b-10" style="margin-left: 14px;margin-bottom: 5px !important;color: #fff;">Nome Treino:</p>
+                        <p class="f-500 m-b-10" style="margin-left: 14px;margin-bottom: 5px !important;color: #fff;">Critério:</p>
                         <input type="text" value="<?=isset($criteriaUsed) ? $criteriaUsed : ''?>" name="criteria" class="form-control" id="criteria" placeholder="Digite sua busca...">
                     </div>
                 </div>
                 <div class="col-sm-3">
-                    <button type="submit" class="btn waves-effect btn-pesq"><i class="zmdi zmdi-search"></i></button>
+                    <button type="submit" class="btn btn-primary waves-effect button-style btn-pesq"><i class="zmdi zmdi-search"></i></button>
                 </div>
             </form>
         <?php endif ?>
@@ -334,6 +346,7 @@ function copiarTreinoParaAluno(treinoId) {
   .btn-sync {
     font-size: 18px !important;
     background-color: #FFFFFF  !important;
+    border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
     color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
   }
 
@@ -393,6 +406,9 @@ function copiarTreinoParaAluno(treinoId) {
     }
     .fg-line:not([class*=has-]):after {
         background: none !important;
+    }
+    .filter-option-inner-inner, #criteria {
+        color: #fff;
     }
     .btn-pesq {
         font-size: 22px;
@@ -458,9 +474,6 @@ function copiarTreinoParaAluno(treinoId) {
             justify-content: center !important;
             width: 100%;
         }
-        .col-sm-3 {
-            display: flex;
-            justify-content: center;
-        }
+      
     }
 </style>

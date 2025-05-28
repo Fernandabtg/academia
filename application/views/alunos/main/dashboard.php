@@ -82,99 +82,118 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         </div>
     <?php endif; ?>
     <div class="card-header" style="display: grid;justify-items: center;">
-        <div class="col-md-5">
-            <a id="ver-treinos" class="btn btnAluno">Acessar meu treino</a>
-        </div>
+        <div style="margin-left: -7%;margin-bottom: 20px;">
+            <div class="col-md-5">
+                <a id="ver-treinos" class="btn btnAluno">Acessar meu treino</a>
+            </div>
            <div class="col-md-4 div-treino" style="display: none;">
                 <?php foreach($treinos as $treino) : ?>
                     <a href="<?= $baseUrl . 'aluno/treino/'. $treino->getId() ?>" class="btn btnTreino"><?= $treino->getName() ?></a>                    
                 <?php endforeach ?>
             </div>
        
-        <div class="col-md-5">
-            <a id="ver-medidas" class="btn btnAluno">Visualizar medidas</a>
-        </div>
-        <div class="div-medidas" style="display: none;">
-            <div class="table-responsive m-t-10">
-                <table class="table">
-                    <th>#</th>
-                    <th>Peso</th>
-                    <th>Altura</th>
-                    <th>IMC</th>
-                    <th>Abdômen</th>
-                    <th>Cintura</th>
-                    <th>Quadril</th>
-                    <th>Peito</th>
-                    <th>Coxa</th>
-                    <th>Panturrilha</th>
-                    <th>Bíceps</th>
-                    <th>Antebraço</th>
-         
-                <?php foreach ($medidas as $key => $value): ?>
-                     <tr>
-                        <td><?= $value->getDateCreated()->format('d/m/Y') ?></td>
-                        <td><?= $value->getPeso() ?> kg</td>
-                        <td><?= $value->getAltura() ?> cm</td>
-                        <td><?= $value->getImc() ?></td>
-                        <td><?= $value->getAbdomem() ?> cm</td>
-                        <td><?= $value->getCintura() ?> cm</td>
-                        <td><?= $value->getQuadril() ?> cm</td>
-                        <td><?= $value->getPeito() ?> cm</td>
-                        <td><?= $value->getCoxa() ?> cm</td>
-                        <td><?= $value->getPanturilha() ?> cm</td>
-                        <td><?= $value->getBiceps() ?> cm</td>
-                        <td><?= $value->getAntebraco() ?> cm</td>
-                    </tr>
-                        <?php endforeach ?>
-                       
-                        <?php if (empty($medidas)): ?>
-                            <tr>
-                                <td style="color: #fff;" colspan="6">Não há medidas cadastrados.</td>
-                            </tr>
-                        <?php endif ?>
-                    </tbody>
-                </table> 
-            </div>   
-        </div>
-        <div class="col-md-5">
-            <a id="ver-pagamento" class="btn btnAluno">Registros de Pagamentos</a>
-        </div>
-        <div class="div-pagamento" style="display: none;">
-            <div class="table-responsive m-t-10">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Data</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($pagamento as $key => $value): ?>
-                          <?php
-                              $hoje = new DateTime();
-                              $dataPagamento = $value->getDateCreated();
-                              $diferenca = $hoje->diff($dataPagamento);
-                              if ($diferenca->days <= 30) {
-                                  $status = "Em Dia";
-                              } else {
-                                  $status = "Vencido";
-                              }
-                          ?>
-                            <tr>
-                                <td><?=$value->getDateCreated()->format('d/m/Y')?></td>
-                                <td><?=$status?></td>
-                            </tr>
-                        <?php endforeach ?>
+            <div class="col-md-5">
+                <a id="ver-medidas" class="btn btnAluno">Visualizar medidas</a>
+            </div>
+            <div class="div-medidas" style="display: none;">
+            <?php if (!empty($medidas)): ?>
+                <?php
+                    // Pega as datas para o cabeçalho
+                    $datas = [];
+                    foreach ($medidas as $m) {
+                        $datas[] = $m->getDateCreated()->format('d/m');
+                    }
+                ?>
 
-                        <?php if (empty($treinos)): ?>
+                <div class="table-responsive m-t-10">
+                    <table class="table table-bordered">
+                        <thead>
                             <tr>
-                                <td style="color: #fff;" colspan="6">Não há pagamentos registrados.</td>
+                                <th>Medida</th>
+                                <?php foreach ($datas as $d): ?>
+                                    <th><?= $d ?></th>
+                                <?php endforeach; ?>
                             </tr>
-                        <?php endif ?>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <?php
+                                $campos = [
+                                    'Peso' => 'getPeso',
+                                    'Altura' => 'getAltura',
+                                    'IMC' => 'getImc',
+                                    'Abdômen' => 'getAbdomem',
+                                    'Cintura' => 'getCintura',
+                                    'Quadril' => 'getQuadril',
+                                    'Peito' => 'getPeito',
+                                    'Coxa' => 'getCoxa',
+                                    'Panturrilha' => 'getPanturilha',
+                                    'Bíceps' => 'getBiceps',
+                                    'Antebraço' => 'getAntebraco',
+                                ];
+
+                                foreach ($campos as $label => $metodo):
+                            ?>
+                                <tr>
+                                    <td><?= $label ?></td>
+                                    <?php foreach ($medidas as $m): ?>
+                                        <td <?= in_array($label, ['IMC']) ? 'style="white-space: normal"' : '' ?>>
+                                            <?= call_user_func([$m, $metodo]) ?>
+                                            <?= in_array($label, ['Peso']) ? 'kg' : (in_array($label, ['Altura']) ? 'cm' : (in_array($label, ['IMC']) ? '' : 'cm')) ?>
+                                           
+                                        </td>
+                                    <?php endforeach; ?>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <div style="color: white;margin-left: 50px;">Não há medidas cadastradas.</div>
+            <?php endif ?>
+
+
+            </div>
+            <div class="col-md-5">
+                <a id="ver-pagamento" class="btn btnAluno">Registros de Pagamentos</a>
+            </div>
+            <div class="div-pagamento" style="display: none;">
+                <div class="table-responsive m-t-10">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($pagamento as $key => $value): ?>
+                            <?php
+                                $hoje = new DateTime();
+                                $dataPagamento = $value->getDateCreated();
+                                $diferenca = $hoje->diff($dataPagamento);
+                                if ($diferenca->days <= 30) {
+                                    $status = "Em Dia";
+                                } else {
+                                    $status = "Vencido";
+                                }
+                            ?>
+                                <tr>
+                                    <td><?=$value->getDateCreated()->format('d/m/Y')?></td>
+                                    <td><?=$status?></td>
+                                </tr>
+                            <?php endforeach ?>
+
+                            <?php if (empty($treinos)): ?>
+                                <tr>
+                                    <td style="color: #fff;" colspan="6">Não há pagamentos registrados.</td>
+                                </tr>
+                            <?php endif ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
+        <h3 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-left:1%; color: #fff;text-align: center;"><b>Frequência</b></h3>
         <div id="calendar"></div>
     </div>
 </div>
@@ -439,7 +458,7 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
     #calendar .fc-toolbar{
         height: 0 !important;
         margin-bottom: 0;
-        margin-top: 30px;
+        margin-top: 15px;
     }
     .fc .fc-button-primary:disabled {
         background-color: #44a925;
