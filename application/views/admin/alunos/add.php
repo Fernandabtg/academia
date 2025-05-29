@@ -28,7 +28,7 @@
                     <div class="col-md-6">
                         <div class="form-group fg-line">
                             <label for="bio">Data de Nascimento</label>
-                            <input type="dtNascimento" class="form-control input-sm data_nascimento dataAjustada date-picker somenteNumeros" required id="dtNascimento" <?= getRetryInput('dtNascimento') ?> name="dtNascimento">
+                            <input type="dtNascimento" class="form-control input-sm data_nascimento dataAjustada somenteNumeros" required id="dtNascimento" <?= getRetryInput('dtNascimento') ?> name="dtNascimento">
                         </div>
                     </div>
                     <div class="col-md-12">
@@ -108,23 +108,31 @@
     let day, month, year;
     
     if (parts.length === 3) {
-      if (dateStr.includes('/')) {
-        [day, month, year] = parts.map(Number);
-      } else {
-        [year, month, day] = parts.map(Number);
-      }
-      const date = new Date(year, month - 1, day);
-      const today = new Date();
-      return (
-        date.getFullYear() === year &&
-        date.getMonth() === month - 1 &&
-        date.getDate() === day &&
-        date <= today &&
-        year > 1900
-      );
+        if (dateStr.includes('/')) {
+            [day, month, year] = parts.map(Number);
+        } else {
+            [year, month, day] = parts.map(Number);
+        }
+
+        const date = new Date(year, month - 1, day);
+        const today = new Date();
+
+        // 🔥 Data mínima = hoje - 5 anos
+        const minDate = new Date();
+        minDate.setFullYear(today.getFullYear() - 5);
+
+        return (
+            date.getFullYear() === year &&
+            date.getMonth() === month - 1 &&
+            date.getDate() === day &&
+            date <= today &&
+            date <= minDate && // ✅ Data tem que ser no mínimo há 5 anos
+            year > 1900
+        );
     }
     return false;
-  }
+}
+
 
   // Intercepta o envio do formulário
   document.querySelector('form').addEventListener('submit', function (e) {

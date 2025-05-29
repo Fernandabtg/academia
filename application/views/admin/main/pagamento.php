@@ -77,7 +77,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($alunosSemPagamento as $key => $object): ?> 
+                        <?php foreach ($pagamentosPendentes as $key => $object): ?> 
                            <?php
                               $tempoAtraso = 0;
                               $hoje = new DateTime();
@@ -106,9 +106,9 @@
                             </tr>
                         <?php endforeach ?>
 
-                        <?php if (empty($alunosSemPagamento)): ?>
+                        <?php if (empty($pagamentosPendentes)): ?>
                             <tr>
-                                <td style="color: #fff;" colspan="6">Não há registros cadastrados.</td>
+                                <td style="color: #fff;" colspan="6">Não há pagamentos pendentes.</td>
                             </tr>
                         <?php endif ?>
                     </tbody>
@@ -117,7 +117,79 @@
             <div class="col-md-12">
              <div id="data-table-basic-footer" class="bootgrid-footer container-fluid">
                   <div class="col-sm-6 infoBar" style="float: right;">
-                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($alunosSemPagamento)?> registros</div>
+                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($pagamentosPendentes)?> pagamentos pendentes</div>
+                  </div>
+              </div>
+            </div>
+        </form>
+      </div>
+    </div>
+    <div class="card-body card-padding row" style="margin-bottom: 10px;">
+        <h3 id="toggleSemPag" style="cursor: pointer; color: #fff; margin: 15px;">
+            Pendências de Registro <i class="fa fa-angle-down"></i>
+        </h3>
+        <div id="SemPagContainer" style="display:none;">
+            <div class="card-header">
+                <div class="col-md-3 buscaTxt">
+                    <div class="pesquisar form-group">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="text" value="<?= isset($criteriaUsed) ? $criteriaUsed : '' ?>" name="criteria1" class="form-control" id="criteria1" placeholder="Buscar">
+                    </div>
+                </div>
+            </div>              
+            <div id="exibir10Lead1" style="width: 100%; overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome do Aluno</th>
+                            <th>Data de início</th>
+                            <th>Tempo do início</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($alunosSemPagamento as $key => $object): ?> 
+                            <?php
+                                $tempoAtraso = '';
+                                $hoje = new DateTime();
+                                $dataRegistro = $object->getDateCreated();
+                                $intervalo = $dataRegistro->diff($hoje);
+                                
+                                // 🔸 Monta o texto do atraso com zero à esquerda se for < 10
+                                if ($intervalo->y > 0) {
+                                    $tempoAtraso = str_pad($intervalo->y, 2, "0", STR_PAD_LEFT) . ' ano(s) ';
+                                }
+                                if ($intervalo->m > 0) {
+                                    $tempoAtraso .= str_pad($intervalo->m, 2, "0", STR_PAD_LEFT) . ' mês(es) ';
+                                }
+                                if ($intervalo->d > 0) {
+                                    $tempoAtraso .= str_pad($intervalo->d, 2, "0", STR_PAD_LEFT) . ' dia(s)';
+                                }
+                                
+                                if (empty($tempoAtraso)) {
+                                    $tempoAtraso = 'Hoje';
+                                }
+                              ?>
+                            <tr>
+                              <td><?=$object->getId()?></td>
+                              <td><?=$object->getName()?></td>
+                              <td><?=$object->getDateCreated()->format('d/m/Y H:i')?></td>
+                              <td><?= $tempoAtraso ?></td>
+                            </tr>
+                        <?php endforeach ?>
+
+                        <?php if (empty($alunosSemPagamento)): ?>
+                            <tr>
+                                <td style="color: #fff;" colspan="6">Não há registros pendentes.</td>
+                            </tr>
+                        <?php endif ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12">
+             <div id="data-table-basic-footer" class="bootgrid-footer container-fluid">
+                  <div class="col-sm-6 infoBar" style="float: right;">
+                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($alunosSemPagamento)?> registros pendentes</div>
                   </div>
               </div>
             </div>
@@ -160,7 +232,7 @@
 
                         <?php if (empty($pagamentosVenda)): ?>
                             <tr>
-                                <td style="color: #fff;" colspan="6">Não há registros cadastrados.</td>
+                                <td style="color: #fff;" colspan="6">Não há vendas cadastradas.</td>
                             </tr>
                         <?php endif ?>
                     </tbody>
@@ -169,7 +241,7 @@
             <div class="col-md-12">
              <div id="data-table-basic-footer" class="bootgrid-footer container-fluid">
                   <div class="col-sm-6 infoBar" style="float: right;">
-                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($pagamentosVenda)?> registros</div>
+                      <div class="infos" style="border-radius: 10px;color: #fff;">Total de <?=count($pagamentosVenda)?> vendas</div>
                   </div>
               </div>
             </div>
@@ -354,6 +426,15 @@
     </div>  
 <script> 
 
+$('#toggleSemPag').on('click', function () {
+  $('#SemPagContainer').slideToggle(200);
+
+  // Troca o ícone de seta
+  const icon = $('#toggleIcon');
+  icon.text(icon.text() === '▼' ? '▲' : '▼');
+});
+
+
 $('#togglePagVendas').on('click', function () {
   $('#PagVendasContainer').slideToggle(200);
 
@@ -405,6 +486,34 @@ $('#toggleFaturamento').on('click', function () {
   document.getElementById("criteria").addEventListener("input", function() {
             var busca = this.value.toLowerCase();
             var tabela = document.getElementById("exibir10Lead");
+            var linhas = tabela.getElementsByTagName("tr");
+
+            for (var i = 0; i < linhas.length; i++) {
+                var linha = linhas[i];
+                var colunas = linha.getElementsByTagName("td");
+                var colunasTitu = linha.getElementsByTagName("th");
+                var linhaVisivel = false;
+
+                if (colunasTitu.length > 0) {
+                    linhaVisivel = true;
+                } else {
+
+                    for (var j = 0; j < colunas.length; j++) {
+                        var coluna = colunas[j];
+
+                        if (coluna.innerText.toLowerCase().indexOf(busca) > -1) {
+                            linhaVisivel = true;
+                            break;
+                        }
+                    }
+                }
+                linha.style.display = linhaVisivel ? "" : "none";
+            }
+        });
+
+        document.getElementById("criteria1").addEventListener("input", function() {
+            var busca = this.value.toLowerCase();
+            var tabela = document.getElementById("exibir10Lead1");
             var linhas = tabela.getElementsByTagName("tr");
 
             for (var i = 0; i < linhas.length; i++) {

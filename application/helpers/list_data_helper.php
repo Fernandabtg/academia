@@ -29,4 +29,25 @@ class List_data_helper
         return ($key !== null) ? $values[$key] : $values;
     }
 
+    public static function nivel($key = null)
+    {
+        $values = [
+            'Iniciante',
+            'Intermediário',
+            'Avançado',
+        ];
+
+        return ($key !== null) ? $values[$key] : $values;
+    }
+
+    public static function genero($key = null)
+    {
+        $values = [
+            'Feminino',
+            'Masculino',
+        ];
+
+        return ($key !== null) ? $values[$key] : $values;
+    }
+
 }

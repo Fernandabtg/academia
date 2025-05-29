@@ -96,7 +96,7 @@ for ($i = 0; $i < 7; $i++) {
                                                             </div>
                                                             <div class="col-md-5 div-label">
                                                             
-                                                                <h4><?= $e->getSeries() ?> x <?= $e->getRepeticoes() ?> repetições</h4> 
+                                                                <h4><?= $e->getSeries() ?> x <?= $e->getRepeticoes() ?></h4> 
                                                             </div>
                                                             <div class="col-md-7 div-img" style="padding: 0 !important;">
                                                                 <img class="img-exerc" loading="lazy" src="<?= $baseUrl . 'uploads/exercicios/' . $e->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">
@@ -117,7 +117,7 @@ for ($i = 0; $i < 7; $i++) {
                                                         <label><input type="checkbox" class="select-box"><i class="input-helper"></i></label>
                                                     </div>
                                                     <div class="col-md-5 div-label">
-                                                        <h4><?= $exercicio->getSeries() ?> x <?= $exercicio->getRepeticoes() ?> repetições</h4> 
+                                                        <h4><?= $exercicio->getSeries() ?> x <?= $exercicio->getRepeticoes() ?></h4> 
                                                     </div>
                                                     <div class="col-md-7 div-img" style="padding: 0 !important;">
                                                         <img class="img-exerc" loading="lazy" src="<?= $baseUrl . 'uploads/exercicios/' . $exercicio->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;">

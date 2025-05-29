@@ -101,7 +101,7 @@ foreach ($object->getExercicio() as $exercicio) {
                 foreach ($object->getExercicio() as $exercicio): 
                 ?>
                     <div id="div-exercicio-<?= $contador ?>" data-exercicio-id="<?= $exercicio->getId() ?>"  class="col-md-12 div-exerc">
-                        <h3 class="col-md-1" style="color:#fff;width: 3%;"><?= $contador ?></h3>
+                        <h3 class="div-cont col-md-1" style="color:#fff;width: 3%;"><?= $contador ?></h3>
 
                         <!-- Campo oculto com ID do banco -->
                         <input type="hidden" name="exercicio_id_<?= $contador ?>" value="<?= $exercicio->getId() ?>">
@@ -132,7 +132,7 @@ foreach ($object->getExercicio() as $exercicio) {
                         </div>
 
                         <!-- Campo Séries -->
-                        <div class="col-md-3" id="campo-ser-<?= $contador ?>">
+                        <div class="col-md-2" id="campo-ser-<?= $contador ?>">
                             <div class="form-group fg-line" id="div-exerc-ser-<?= $contador ?>">
                                 <label for="title">Séries</label>
                                 <input type="text" class="form-control input-sm" required name="series_<?= $contador ?>" value="<?= htmlspecialchars($exercicio->getSeries()) ?>">
@@ -147,8 +147,18 @@ foreach ($object->getExercicio() as $exercicio) {
                             </div>
                         </div>
 
-                        <div class="col-md-1">
-                          <button type="button" class="btn btn-sm" style="color: #fff;margin-left: -10px;" onclick="removerExercicio('div-exercicio-<?= $contador ?>')"><i class="fas fa-close"></i></button>
+                        <div class="col-md-1 icon-rem">
+                            <button type="button" class="btn btn-sm" style="color: #fff;margin-top:20px;margin-left: -20px;" onclick="removerExercicio('div-exercicio-<?= $contador ?>')">
+                                <i class="fas fa-close"></i>
+                            </button>
+                            </div>
+                            <div class="col-md-1 div-mov" style="margin-left: 0px;">
+                            <button type="button" class="btn btn-sm" style="color: #fff;" onclick="moverExercicio('div-exercicio-<?= $contador ?>', 'up')">
+                            <i class="fa-solid fa-chevron-up"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm" style="color: #fff;margin-top:-20px;" onclick="moverExercicio('div-exercicio-<?= $contador ?>', 'down')">
+                            <i class="fa-solid fa-chevron-down"></i>
+                            </button>
                         </div>
                     </div>
                 <?php 
@@ -213,6 +223,60 @@ document.addEventListener('change', function (e) {
 
 function fecharModal() {
    document.getElementById("imagemModal").style.display = "none";
+}
+
+function moverExercicio(id, direcao) {
+    const div = document.getElementById(id);
+    if (!div) return;
+
+    const container = div.parentNode;
+    const exercicios = Array.from(container.querySelectorAll('.div-exerc'));
+    const index = exercicios.indexOf(div);
+
+    if (direcao === 'up' && index > 0) {
+        container.insertBefore(div, exercicios[index - 1]);
+    } else if (direcao === 'down' && index < exercicios.length - 1) {
+        container.insertBefore(exercicios[index + 1], div);
+    }
+
+    atualizarIndices();
+}
+
+function atualizarIndices() {
+    const exercicios = document.querySelectorAll('.div-exerc');
+    exercicios.forEach((div, index) => {
+        // Atualiza o número visível
+        const h3 = div.querySelector('h3');
+        if (h3) h3.textContent = index + 1;
+
+        // Atualiza nomes e ids dos inputs para manter a sequência correta (opcional)
+        div.id = 'div-exercicio-' + (index + 1);
+        const hiddenInput = div.querySelector('input[type=hidden]');
+        if (hiddenInput) hiddenInput.name = 'exercicio_id_' + (index + 1);
+
+        const select = div.querySelector('select.exercicios');
+        if (select) {
+            select.id = 'exercicio_' + (index + 1);
+            select.name = 'exercicio_' + (index + 1);
+        }
+
+        const seriesInput = div.querySelector('input[name^="series_"]');
+        if (seriesInput) seriesInput.name = 'series_' + (index + 1);
+
+        const repeticoesInput = div.querySelector('input[name^="repeticoes_"]');
+        if (repeticoesInput) repeticoesInput.name = 'repeticoes_' + (index + 1);
+
+        // Atualiza os atributos onclick dos botões para refletir o novo id
+        const botoes = div.querySelectorAll('button');
+        botoes.forEach(btn => {
+            if (btn.getAttribute('onclick')) {
+                const onclick = btn.getAttribute('onclick');
+                // Atualiza o id dentro do onclick
+                const novoOnclick = onclick.replace(/div-exercicio-\d+/, div.id);
+                btn.setAttribute('onclick', novoOnclick);
+            }
+        });
+    });
 }
 
 const biSetRegistry = [];
@@ -287,7 +351,7 @@ $(document).on('click', '#btnFinalizar', function () {
           return false;
         }
 
-        conteudo += `<li><h4>${exercicio}</h4> ${series} séries x ${reps} repetições`;
+        conteudo += `<li><h4>${exercicio}</h4> ${series} séries x ${reps}`;
 
         // Verifica se é bi-set
         if (biSetRegistry.includes(idDiv)) {
@@ -301,7 +365,7 @@ $(document).on('click', '#btnFinalizar', function () {
             const series2 = $pairElem.find('input[name^="series_"]').val()?.trim();
             const reps2 = $pairElem.find('input[name^="repeticoes_"]').val()?.trim();
 
-            conteudo += `<br><h4 class="colorRed"><strong>Bi-set com:</strong></h4><h4>${ex2}</h4>${series2} séries x ${reps2} repetições`;
+            conteudo += `<br><h4 class="colorRed"><strong>Bi-set com:</strong></h4><h4>${ex2}</h4>${series2} séries x ${reps2}`;
             jaAdicionados.add(pair);
           }
         }
@@ -360,7 +424,7 @@ function addExerc() {
   exercicios++;
     // Adiciona o novo exercício ao DOM
     $('#div-exerc').append('<div id="div-exercicio-' + exercicios + '" class="col-md-12 div-exerc"> </div>');
-    $('#div-exercicio-' + exercicios).append('<h3 class="col-md-1" style="color:#fff;width: 3%;">' + exercicios + '</h3>');
+    $('#div-exercicio-' + exercicios).append('<h3 class="col-md-1 div-cont" style="color:#fff;width: 3%;">' + exercicios + '</h3>');
     $('#div-exercicio-' + exercicios).append('<div class="col-md-4" id="campo-' + exercicios + '"> </div>');
     $('#campo-' + exercicios).append('<div class="form-group fg-line" id="div-ex-' + exercicios + '"> </div>');
     $('#div-ex-' + exercicios).append('<label for="title">Exercício</label>');
@@ -381,7 +445,7 @@ function addExerc() {
             } 
         ?>' +
     '</select>');
-    $('#div-exercicio-' + exercicios).append('<div class="col-md-3" id="campo-ser-' + exercicios + '"> </div>');
+    $('#div-exercicio-' + exercicios).append('<div class="col-md-2" id="campo-ser-' + exercicios + '"> </div>');
     $('#campo-ser-' + exercicios).append('<div class="form-group fg-line" id="div-exerc-ser-' + exercicios + '"> </div>');
     $('#div-exerc-ser-' + exercicios).append('<label for="title">Séries</label>');
     $('#div-exerc-ser-' + exercicios).append('<input type="text" class="form-control input-sm" required name="series_' + exercicios + '">');
@@ -392,9 +456,19 @@ function addExerc() {
     $('#div-exerc-rep-' + exercicios).append('<input type="text" class="form-control input-sm" required name="repeticoes_' + exercicios + '">');
 
     $('#div-exercicio-' + exercicios).append(
-    '<div class="col-md-1">' +
-      ' <button type="button" class="btn btn-sm" style="color: #fff;margin-left: -10px;" onclick="removerExercicio(\'div-exercicio-' + exercicios + '\')"><i class="fas fa-close"></i></button>' +
-    '</div>'
+      '<div class="col-md-1 icon-rem">' +
+            '<button type="button" class="btn btn-sm" style="color: #fff; margin-top:20px; margin-left: -20px;" onclick="removerExercicio(\'div-exercicio-' + exercicios + '\')">' +
+                '<i class="fas fa-close"></i>' +
+            '</button>' +
+        '</div>' +
+        '<div class="col-md-1 div-mov" style="margin-left: 0px;">' +
+            '<button type="button" class="btn btn-sm" style="color: #fff;" onclick="moverExercicio(\'div-exercicio-' + exercicios + '\', \'up\')">' +
+                '<i class="fa-solid fa-chevron-up"></i>' +
+            '</button>' +
+            '<button type="button" class="btn btn-sm" style="color: #fff; margin-top:-20px;" onclick="moverExercicio(\'div-exercicio-' + exercicios + '\', \'down\')">' +
+                '<i class="fa-solid fa-chevron-down"></i>' +
+            '</button>' +
+        '</div>'
     );
     // Filtra as opções do novo select com base nos grupos selecionados
     const selectedGroups = ($('select[name="grupos[]"]').val() || []).map(g => g.trim().toLowerCase());
@@ -549,7 +623,12 @@ function removerExercicio(divId) {
     top: 0px;
     height: 100%;
   }
-
+  .div-exerc {
+    border: 1px solid #fff;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 3px;
+  }
   .add-exerc {
     color: #fff;
     font-size: 20px;
@@ -725,7 +804,7 @@ function removerExercicio(divId) {
     }
 
     form {
-      margin: 0px 40px 0px 10px;
+      margin: 0px;
     }
   }
 
@@ -747,6 +826,49 @@ function removerExercicio(divId) {
 
     .pesquisar {
       width: 70%;
+    }
+  }
+
+  @media(max-width: 780px) {
+    #div-exe {
+      display: grid !important;
+      justify-content: unset !important;
+    }
+    #div-exe h4 {
+      margin-left: 0 !important;
+      text-align: center !important;
+    }
+    #btns-exerc {
+      text-align: center !important;
+      margin: 10px !important;
+    }
+    #div-exerc, .card {
+      border: 0 !important;
+    }
+    .div-exerc {
+      padding: 10px !important;
+    }
+    .div-cont {
+      width: 100% !important;
+      text-align: center;
+    }
+    .icon-rem {
+      text-align: center;
+    }
+    .icon-rem button {
+      font-size: 25px !important;
+      margin-top: 0 !important;
+    }
+    .div-mov {
+      margin-left: 0px !important;
+      display: grid !important;
+    }
+    .div-mov button{
+      margin-left: -10px !important;
+      font-size: 25px !important;
+    }
+    .div-btns {
+      justify-content: center !important;
     }
   }
 </style>

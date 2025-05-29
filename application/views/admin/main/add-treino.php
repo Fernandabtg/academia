@@ -168,7 +168,7 @@ $(document).on('click', '#btnFinalizar', function() {
               delete biSetMap[outroId];
           }
 
-          conteudo += `<li><h4>${exercicioNome}</h4> ${series} séries x ${reps} repetições ${biSetTexto}</li>`;
+          conteudo += `<li><h4>${exercicioNome}</h4> ${series} séries x ${reps} ${biSetTexto}</li>`;
       });
 
       if (exercicioVazio) {
@@ -207,12 +207,12 @@ $(document).on('click', '#confirmarEnvio', function() {
       $('#div-grupo-' + treinos).append('<select class="form-control selectpicker input-sm" title="Selecione" id="grupos_' + treinos + '" name="grupos_' + treinos + '[]" required multiple><option value="">Selecione uma opção</option><?php foreach (List_data_helper::grupo_muscular() as $value) : ?><option value="<?= $value ?>"><?= $value ?></option><?php endforeach ?></select>');
 
 
-      $('#div-tr-' + treinos).append('<div id="div-exerc-' + treinos + '" class="col-md-8" style="border-left: 1px solid #fff;"> </div>');
-      $('#div-exerc-' + treinos).append('<div id="div-exe-' + treinos + '" style="display: flex;justify-content: space-around;margin-bottom: 15px;">');
+      $('#div-tr-' + treinos).append('<div id="div-exerc-' + treinos + '" class="col-md-8 div-bor" style="border-left: 1px solid #fff;"> </div>');
+      $('#div-exerc-' + treinos).append('<div class="div-org" id="div-exe-' + treinos + '" style="display: flex;justify-content: space-around;margin-bottom: 15px;">');
       $('#div-exe-' + treinos).append('<h4 style="margin-left: 50px;color: #fff;">Exercicios</h4>');
       $('#div-exe-' + treinos).append('<div class="col-md-2 div_btns" id="btns-exerc-' + treinos + '">');
       $('#btns-exerc-' + treinos).append('<button type="button" onclick="addExerc('+ treinos +')" class="add-button add-exerc" title="Adicionar outro Exercicio" id="addExercicio"><i class="fas fa-plus"></i></button>');
-      $('#div-exerc-' + treinos).append('<button type="button" onclick="addBiSet('+ treinos +')" class="add-button add-exerc" title="Adicionar Bi-Set" style="margin-bottom:10px;float: right;font-size: 16px;"><i class="fas fa-plus"></i> Bi-Set</button>');
+      $('#div-exe-' + treinos).append('<button type="button" onclick="addBiSet('+ treinos +')" class="add-button add-exerc" title="Adicionar Bi-Set" style="margin-bottom:10px;float: right;font-size: 16px;"><i class="fas fa-plus"></i> Bi-Set</button>');
 
       $('.selectpicker').selectpicker('refresh');
 
@@ -255,7 +255,7 @@ function addExerc(idTreino) {
 
     // Adiciona o novo exercício ao DOM
     $('#div-exerc-' + idTreino).append('<div id="div-exercicio-' + exercicioGlobalId + '" class="col-md-12 div-exerc"> </div>');
-    $('#div-exercicio-' + exercicioGlobalId).append('<h3 class="col-md-1" style="color:#fff;width: 3%;">' + localId + '</h3>');
+    $('#div-exercicio-' + exercicioGlobalId).append('<h3 class="col-md-1 div-cont" style="color:#fff;width: 3%;">' + localId + '</h3>');
     $('#div-exercicio-' + exercicioGlobalId).append('<div class="col-md-4" id="campo-' + exercicioGlobalId + '"> </div>');
     $('#campo-' + exercicioGlobalId).append('<div class="form-group fg-line" id="div-ex-' + exercicioGlobalId + '"> </div>');
     $('#div-ex-' + exercicioGlobalId).append('<label for="title">Exercício</label>');
@@ -277,7 +277,7 @@ function addExerc(idTreino) {
         ?>' +
         '</select>');
 
-    $('#div-exercicio-' + exercicioGlobalId).append('<div class="col-md-3" id="campo-ser-' + exercicioGlobalId + '"> </div>');
+    $('#div-exercicio-' + exercicioGlobalId).append('<div class="col-md-2" id="campo-ser-' + exercicioGlobalId + '"> </div>');
     $('#campo-ser-' + exercicioGlobalId).append('<div class="form-group fg-line" id="div-exerc-ser-' + exercicioGlobalId + '"> </div>');
     $('#div-exerc-ser-' + exercicioGlobalId).append('<label for="title">Séries</label>');
     $('#div-exerc-ser-' + exercicioGlobalId).append('<input type="text" class="form-control input-sm" required name="series_' + idTreino + '_' + exercicioGlobalId + '">');
@@ -288,10 +288,18 @@ function addExerc(idTreino) {
     $('#div-exerc-rep-' + exercicioGlobalId).append('<input type="text" class="form-control input-sm" required name="repeticoes_' + idTreino + '_' + exercicioGlobalId + '">');
 
     $('#div-exercicio-' + exercicioGlobalId).append(
-        '<div class="col-md-1">' +
-        '<button type="button" class="btn btn-sm" style="margin-left: -10px;" onclick="removerExercicio(' + exercicioGlobalId + ', ' + idTreino + ')">' +
-        '<i class="fas fa-times"></i>' +
+      '<div class="col-md-1 icon-rem">' +
+        '<button type="button" class="btn btn-sm" style="color: #fff; margin-top:20px; margin-left: -20px;" onclick="removerExercicio(\'div-exercicio-' + exercicios + '\')">' +
+            '<i class="fas fa-close"></i>' +
         '</button>' +
+        '</div>' +
+        '<div class="col-md-1 div-mov" style="margin-left: 0px;">' +
+            '<button type="button" class="btn btn-sm" style="color: #fff;" onclick="moverExercicio(\'div-exercicio-' + exercicioGlobalId  + '\', \'up\', ' + idTreino + ')">' +
+                '<i class="fa-solid fa-chevron-up"></i>' +
+            '</button>' +
+            '<button type="button" class="btn btn-sm" style="color: #fff; margin-top:-20px;" onclick="moverExercicio(\'div-exercicio-' + exercicioGlobalId  + '\', \'down\', ' + idTreino + ')">' +
+                '<i class="fa-solid fa-chevron-down"></i>' +
+            '</button>' +
         '</div>'
     );
 
@@ -299,6 +307,43 @@ function addExerc(idTreino) {
     filtrarExerciciosPorGrupo(idTreino, selectedGroups);
 }
 
+function moverExercicio(idDivExercicio, direction, idTreino) {
+    const exercicio = $('#' + idDivExercicio);
+    const parent = $('#div-exerc-' + idTreino);
+
+    if (direction === 'up') {
+        const prev = exercicio.prev('.div-exerc');
+        if (prev.length) {
+            exercicio.insertBefore(prev);
+        }
+    } else if (direction === 'down') {
+        const next = exercicio.next('.div-exerc');
+        if (next.length) {
+            exercicio.insertAfter(next);
+        }
+    }
+
+    atualizarIndicesExercicios(idTreino);
+}
+function atualizarIndicesExercicios(idTreino) {
+    const parent = $('#div-exerc-' + idTreino);
+    let index = 1;
+
+    parent.children('.div-exerc').each(function() {
+        const div = $(this);
+        const idDiv = div.attr('id');
+
+        // Atualiza o número exibido no contador (H3)
+        div.find('.div-cont').text(index);
+
+        // Atualiza os atributos name dos inputs e selects
+        div.find('select.exercicios').attr('name', 'exercicio_' + idTreino + '_' + index);
+        div.find('input[name^="series_"]').attr('name', 'series_' + idTreino + '_' + index);
+        div.find('input[name^="repeticoes_"]').attr('name', 'repeticoes_' + idTreino + '_' + index);
+
+        index++;
+    });
+}
 
 $(document).on('change', 'select[name^="grupos_"]', function () {
     const selectedGroups = ($(this).val() || []).map(g => g.trim().toLowerCase());
@@ -441,6 +486,12 @@ function removerExercicio(idExercicio, idTreino) {
   .biset-highlight {
     padding: 10px;
     background-color:rgb(220 220 220 / 18%); /* azul claro transparente */
+  }
+  .div-exerc {
+    border: 1px solid #fff;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 3px;
   }
   .div-prin {
     border: 1px solid #fff;
@@ -639,7 +690,7 @@ function removerExercicio(idExercicio, idTreino) {
     }
 
     form {
-      margin: 0px 40px 0px 10px;
+      margin: 0px;
     }
   }
 
@@ -663,10 +714,51 @@ function removerExercicio(idExercicio, idTreino) {
       width: 70%;
     }
   }
-  @media(max-width: 780px) {
+
+@media(max-width: 780px) {
     .col-md-1 {
       width: 100% !important;
       text-align: center;
     }
-}
+    .div-org {
+      display: grid !important;
+      justify-content: unset !important;
+    }
+    .div-org  h4 {
+      margin-left: 0 !important;
+      text-align: center !important;
+    }
+    .div_btns {
+      text-align: center !important;
+      margin: 10px !important;
+    }
+    .div_btns, .card, .div-bor {
+      border: 0 !important;
+    }
+    .div-exerc {
+      padding: 10px !important;
+    }
+    .div-cont {
+      width: 100% !important;
+      text-align: center;
+    }
+    .icon-rem {
+      text-align: center;
+    }
+    .icon-rem button {
+      font-size: 25px !important;
+      margin-top: 0 !important;
+    }
+    .div-mov {
+      margin-left: 0px !important;
+      display: grid !important;
+    }
+    .div-mov button{
+      margin-left: -10px !important;
+      font-size: 25px !important;
+    }
+    .div-btns {
+      justify-content: center !important;
+    }
+  }
 </style>

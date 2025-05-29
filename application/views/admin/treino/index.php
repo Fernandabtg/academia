@@ -125,7 +125,7 @@ $alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findBy(['status
                             ?>
                             <li>
                                 <h4><?= $ex->getExercicio()->getName() ?></h4>
-                                <h5><?= $ex->getSeries() ?> séries x <?= $ex->getRepeticoes() ?> repetições</h5>
+                                <h5><?= $ex->getSeries() ?> séries x <?= $ex->getRepeticoes() ?></h5>
 
                                 <?php if ($biSet): ?>
                                     <?php
@@ -136,7 +136,7 @@ $alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findBy(['status
                                     ?>
                                         <h4 class="colorRed"><strong>Bi-set com:</strong></h4>
                                         <h4><?= $biSet->getExercicio()->getName() ?></h4>
-                                        <h5><?= $biSet->getSeries() ?> séries x <?= $biSet->getRepeticoes() ?> repetições</h5>
+                                        <h5><?= $biSet->getSeries() ?> séries x <?= $biSet->getRepeticoes() ?></h5>
                                     <?php } ?>
                                 <?php else: ?>
                                     <?php $jaAdicionados[] = $idAtual; ?>

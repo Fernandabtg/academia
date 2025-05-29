@@ -103,7 +103,7 @@
         </div>
 
       <div class="div-btns">
-        <a href="<?= $baseUrl ?>adm/aluno/visualizar/<?= isset($object) ? $object->getId() : '' ?>" class="btn m-t-10 m-l-10 btnAdd">Voltar</a>
+        <a href="<?= $baseUrl ?>adm/alunos" class="btn m-t-10 m-l-10 btnAdd">Voltar</a>
         <button type="submit" class="btn btn-sync m-t-10">Finalizar</button>
       </div>
     </form>

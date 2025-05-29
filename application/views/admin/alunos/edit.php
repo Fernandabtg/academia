@@ -264,7 +264,7 @@
                         <?php foreach ($value->getExercicio() as $ex): ?>
                             <li>
                             <h4><?=$ex->getExercicio()->getName()?> </h4>
-                                <h5><?=$ex->getSeries()?> séries x <?=$ex->getRepeticoes()?> repetições</h5>
+                                <h5><?=$ex->getSeries()?> séries x <?=$ex->getRepeticoes()?></h5>
                             </li>
                         <?php endforeach; ?>
                     </ul>

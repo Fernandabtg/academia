@@ -115,7 +115,7 @@ function isActiveSidebar($slug) {
 </aside>
 
 
-<div class="colab-min row removerBorderBoxMobile" style="height: unset; padding-bottom:20px;">
+<div class="colab-min row removerBorderBoxMobile" style="height: unset;">
         <div id="modalVenda" class="modal fade" role="dialog">
             <div class="modal-dialog">
                 <div class="modal-content" style="border-radius: 15px;">

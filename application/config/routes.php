@@ -100,6 +100,9 @@ $route['adm/desativar-treino/(:any)']                                = 'Admin/Ma
 
 $route['adm/buscar-exercicios']                                      = 'Admin/Main/buscarExercicios';
 
+$route['adm/salvar-treino-biblioteca']                               = 'Admin/Main/salvarTreinoBiblioteca';
+$route['adm/salvar-edit-treino-biblioteca/(:any)']                   = 'Admin/Main/salvarEditTreinoBiblioteca/$1';
+
 $route['adm/pagamento']                                              = 'Admin/Main/pagamento';
 
 $route['adm/aluno/visualizar/(:any)']                                = 'Admin/Alunos/verAluno/$1';

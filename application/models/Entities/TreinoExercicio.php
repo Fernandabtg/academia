@@ -15,6 +15,11 @@ class TreinoExercicio extends Base
    * @ManyToOne(targetEntity="Entities\Treino", inversedBy="treino_exercicio")
    */
     private $treino;
+
+    /**
+     * @ManyToOne(targetEntity="Entities\Biblioteca", inversedBy="treino_exercicio")
+     */
+    private $treino_bibli;
  
     /**
    * @ManyToOne(targetEntity="Entities\Exercicios", inversedBy="treino_exercicio")
@@ -89,6 +94,17 @@ class TreinoExercicio extends Base
     public function getTreino()
     {
         return $this->treino;
+    }
+
+    public function setTreinoBibli($treino_bibli)
+    {
+        $this->treino_bibli = $treino_bibli;
+
+        return $this;
+    }
+    public function getTreinoBibli()
+    {
+        return $this->treino_bibli;
     }
     
     public function setBiSet($bi_set)

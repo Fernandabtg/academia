@@ -67,10 +67,10 @@ class TreinoExercicio extends \Entities\TreinoExercicio implements \Doctrine\ORM
     public function __sleep()
     {
         if ($this->__isInitialized__) {
-            return ['__isInitialized__', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'treino', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'exercicio', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'series', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'repeticoes', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'bi_set', 'id', 'date_created', 'date_updated', 'status', 'owner'];
+            return ['__isInitialized__', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'treino', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'treino_bibli', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'exercicio', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'series', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'repeticoes', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'bi_set', 'id', 'date_created', 'date_updated', 'status', 'owner'];
         }
 
-        return ['__isInitialized__', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'treino', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'exercicio', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'series', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'repeticoes', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'bi_set', 'id', 'date_created', 'date_updated', 'status', 'owner'];
+        return ['__isInitialized__', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'treino', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'treino_bibli', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'exercicio', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'series', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'repeticoes', '' . "\0" . 'Entities\\TreinoExercicio' . "\0" . 'bi_set', 'id', 'date_created', 'date_updated', 'status', 'owner'];
     }
 
     /**
@@ -263,6 +263,28 @@ class TreinoExercicio extends \Entities\TreinoExercicio implements \Doctrine\ORM
         $this->__initializer__ && $this->__initializer__->__invoke($this, 'getTreino', []);
 
         return parent::getTreino();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setTreinoBibli($treino_bibli)
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'setTreinoBibli', [$treino_bibli]);
+
+        return parent::setTreinoBibli($treino_bibli);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getTreinoBibli()
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getTreinoBibli', []);
+
+        return parent::getTreinoBibli();
     }
 
     /**
