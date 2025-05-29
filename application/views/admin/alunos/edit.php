@@ -262,9 +262,17 @@
                     <h4 class="colorRed">Exercícios</h4>
                     <ul>
                         <?php foreach ($value->getExercicio() as $ex): ?>
+                          <?php 
+                              $repeticoes = $ex->getRepeticoes();
+                              if (preg_match('/\d$/', $repeticoes)) {
+                                  $textoRepeticoes = $repeticoes . ' repetições';
+                              } else {
+                                  $textoRepeticoes = $repeticoes;
+                              }
+                          ?>
                             <li>
                             <h4><?=$ex->getExercicio()->getName()?> </h4>
-                                <h5><?=$ex->getSeries()?> séries x <?=$ex->getRepeticoes()?></h5>
+                                <h5><?=$ex->getSeries()?> séries x <?=$textoRepeticoes?> </h5>
                             </li>
                         <?php endforeach; ?>
                     </ul>

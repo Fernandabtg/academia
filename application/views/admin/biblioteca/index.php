@@ -127,8 +127,16 @@ $alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findBy(['status
                                 $biSet = $ex->getBiSet();
                             ?>
                             <li>
+                                <?php 
+                                $repeticoes = $ex->getRepeticoes();
+                                if (preg_match('/\d$/', $repeticoes)) {
+                                    $textoRepeticoes = $repeticoes . ' repetições';
+                                } else {
+                                    $textoRepeticoes = $repeticoes;
+                                }
+                                ?>
                                 <h4><?= $ex->getExercicio()->getName() ?></h4>
-                                <h5><?= $ex->getSeries() ?> séries x <?= $ex->getRepeticoes() ?></h5>
+                                <h5><?= $ex->getSeries() ?> séries x <?= $textoRepeticoes ?></h5>
 
                                 <?php if ($biSet): ?>
                                     <?php
@@ -137,9 +145,17 @@ $alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findBy(['status
                                             $jaAdicionados[] = $idPar;
                                             $jaAdicionados[] = $idAtual;
                                     ?>
+                                        <?php 
+                                        $repeticoes = $biSet->getRepeticoes();
+                                        if (preg_match('/\d$/', $repeticoes)) {
+                                            $textoRepeticoes = $repeticoes . ' repetições';
+                                        } else {
+                                            $textoRepeticoes = $repeticoes;
+                                        }
+                                        ?>
                                         <h4 class="colorRed"><strong>Bi-set com:</strong></h4>
                                         <h4><?= $biSet->getExercicio()->getName() ?></h4>
-                                        <h5><?= $biSet->getSeries() ?> séries x <?= $biSet->getRepeticoes() ?></h5>
+                                        <h5><?= $biSet->getSeries() ?> séries x <?= $textoRepeticoes ?></h5>
                                     <?php } ?>
                                 <?php else: ?>
                                     <?php $jaAdicionados[] = $idAtual; ?>
