@@ -331,25 +331,40 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
 
 
     document.addEventListener('DOMContentLoaded', function () {
-        const calendarEl = document.getElementById('calendar');
+    const calendarEl = document.getElementById('calendar');
 
-        const calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView: 'dayGridMonth',
-            locale: 'pt-br',
-            events: <?= json_encode($eventos) ?>,
-            eventContent: function(arg) {
-                const dot = document.createElement('div');
-                dot.style.width = '10px';
-                dot.style.height = '10px';
-                dot.style.borderRadius = '50%';
-                dot.style.backgroundColor = arg.event.backgroundColor || '#4caf50';
-                dot.style.margin = '0 auto';
-                return { domNodes: [dot] };
-            }
-        });
+    const today = new Date();
+    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1); // EXCLUSIVO, então usamos dia 1 do próximo mês
 
-        calendar.render();
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        locale: 'pt-br',
+        events: <?= json_encode($eventos) ?>,
+        validRange: {
+            start: startOfMonth.toISOString().split('T')[0],
+            end: endOfMonth.toISOString().split('T')[0] // correto para incluir dia 30
+        },
+        showNonCurrentDates: false,
+        fixedWeekCount: false, // <--- ESSA OPÇÃO remove as semanas extras!
+        headerToolbar: {
+            left: '',
+            center: 'title',
+            right: ''
+        },
+        eventContent: function(arg) {
+            const dot = document.createElement('div');
+            dot.style.width = '10px';
+            dot.style.height = '10px';
+            dot.style.borderRadius = '50%';
+            dot.style.backgroundColor = arg.event.backgroundColor || '#4caf50';
+            dot.style.margin = '0 auto';
+            return { domNodes: [dot] };
+        }
     });
+
+    calendar.render();
+});
 </script>
 
 <style>

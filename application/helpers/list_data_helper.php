@@ -15,14 +15,14 @@ class List_data_helper
         $values = [
             'Quadriceps',
             'Posterior',
-            'Glúteos',            
+            'Gluteos',            
             'Panturrilha',
             'Costas',
             'Peito',
             'Biceps',
-            'Tríceps',
+            'Triceps',
             'Ombro',
-            'Abdômen',
+            'Abdomen',
             'Cardio',
         ];
 
