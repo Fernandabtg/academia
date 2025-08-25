@@ -6,6 +6,16 @@
     </div>
 </div>
 
+<?php if (!empty($alunosAniversariantes)): ?>
+    <div class="div-aniver">
+        <h3 style="color: #fff;">Aniversariante de hoje: 🎉</h3>
+        <?php foreach ($alunosAniversariantes as $aluno): ?>
+            <h4 style="color: #fff;"> <?php echo $aluno->getName(); ?></h4>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+
+
 <div class="mini-chart">
     <div class="row">
        
@@ -214,7 +224,13 @@
             margin-bottom: 50px;
         }
 
-
+        .div-aniver {
+            background: #444444;
+            padding: 10px 30px;
+            border: 2px solid red;
+            border-radius: 10px;
+            margin: 10px;
+        }
         .chart-dash {
             border: 2px solid #e0e3e7bf;
             padding: 25px 5px;

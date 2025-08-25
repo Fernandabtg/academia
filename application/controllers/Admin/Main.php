@@ -23,6 +23,28 @@ class Main extends MY_Admin
 			$alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findAll();
 			$this->data['alunos'] = count($alunos);
 
+			$aniversariantesHoje = [];
+			$hoje = new \DateTime();
+
+			foreach ($alunos as $aluno) {
+				$dtNascimento = $aluno->getDtNascimento(); // string tipo '05/05/2001'
+
+				if ($dtNascimento) {
+					$partes = explode('/', $dtNascimento); // separa dia, mês, ano
+
+					if (count($partes) === 3) {
+						$dia = $partes[0];
+						$mes = $partes[1];
+
+						if ($dia == $hoje->format('d') && $mes == $hoje->format('m')) {
+							$aniversariantesHoje[] = $aluno;
+						}
+					}
+				}
+			}
+
+			$this->data['alunosAniversariantes'] = $aniversariantesHoje;
+
 			$treinos = $this->doctrine->em->getRepository('Entities\Treino')->findAll();
 			$this->data['treinos'] = count($treinos);
 			
