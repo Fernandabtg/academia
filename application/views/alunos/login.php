@@ -52,6 +52,7 @@
 
                             <div class="container-login100-form-btn">
                                 <button class="login100-form-btn" style="background-color: <?= GTS_CONFIG_ENV['primary_color'] ?>">
+                                    <i class="fa-thin fa-arrow-right-to-bracket"></i>
                                     Acessar
                                 </button>
                             </div>

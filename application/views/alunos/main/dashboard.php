@@ -3,21 +3,7 @@
 use Doctrine\ORM\Mapping\Entity;
 ?>
 <?php
-$presencasAgrupadas = [];
-if (isset($presencasMes)) {
-    foreach ($presencasMes as $p) {
-        $data = $p->getDateCreated()->format('Y-m-d');
-        $presencasAgrupadas[$data] = true; // apenas uma por dia
-    }
-}
-$eventos = [];
-foreach (array_keys($presencasAgrupadas) as $data) {
-    $eventos[] = [
-        'start' => $data,
-        'title' => '',
-        'color' => '#4caf50'
-    ];
-}
+setlocale(LC_TIME, 'pt_BR.utf8', 'pt_BR', 'portuguese');
 
 
 $dataHoje = new DateTime();
@@ -35,6 +21,8 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
     <link rel="stylesheet" href="<?= base_url() ?>assets/vendor/bower_components/font-awesome/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 
 </head>
@@ -53,13 +41,16 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
 </div>
 
 
-<div class="logo" style="display:flex; justify-content: center; align-items: center; margin-top: 10px;">
+<div class="logo" style="display:flex; justify-content: center; align-items: center; margin: 10px;margin-right: 20px;">
     <a href="<?= base_url() . "aluno" ?>" style="display: flex; justify-content: center;">
         <img class="logoHeader" src="<?= $baseUrl . GTS_CONFIG_ENV["logo_img"] ?>" style="width: 85%; max-width: 80%; margin: 10px; align-self: center;">
     </a>
+    <button type="button" id=logout class="logout100-form-btn" style="width: 30px;" onclick="window.location.href='<?= base_url('aluno/logout') ?>'">
+        <i class="fa-solid fa-right-to-bracket icon-exit"></i> 
+    </button>    
 </div>
-<div class="card dados-colab" style="background: <?= GTS_CONFIG_ENV['secondary_color'] ?>;">
-    <div class="card-header" style="border-bottom: 1px solid;">
+<div class="card dados-colab">
+    <div class="card-header">
         <div style="display: inline-flex;align-items: center;">
             <div class="profile-wrapper" id="profile-display" style="background-image: url('<?= base_url() . $object->getPicture() ?: '' ?>')">
                 <?php if (!$object->getPicture()): ?>
@@ -67,36 +58,34 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                 <?php endif; ?>
             </div>
             <div style="margin-left: 20px;">
-                <h3 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-left:1%; color: #fff;"><b><?= $object->getName() ?></b></h3>
-                <span class="text-left" style="font-family:'<?= GTS_CONFIG_ENV["font-roman"] ?>'; font-size:19px; color:#fff; margin-left:1%">Seja bem vindo(a)!</span>
+                <h3 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin-left:1%; color: #fff;"><b><?= $object->getName() ?></b></h3>
+                <span class="text-left" style="font-family:<?= GTS_CONFIG_ENV["font-roman"] ?>; font-size:19px; color:#787878; margin-left:1%">Seja bem vindo(a)!</span>
             </div>
         </div>
-        <div class="xs-column-reverse">
-            <button type="button" id=logout class="login100-form-btn" style="width: 89.709px;background-color:#ea4335;" onclick="window.location.href='<?= base_url('aluno/logout') ?>'">Sair</button>
-            <button type="button" class="login100-form-btn" title="Recarregar a página" style="width: 144.928px;background-color:#000;color: #fff; border: 2px solid #000;" onclick="recarregarPagina()">Recarregar</button>
-        </div>
     </div>
+
     <?php if ($mensagem): ?>
         <div class="aniversario">
             <?= $mensagem ?>
         </div>
     <?php endif; ?>
-    <div class="card-header" style="display: grid;justify-items: center;">
-        <div style="margin-left: -7%;margin-bottom: 20px;">
+    
+   
+    <div style="width: 100%;padding: 10px;">
             <div class="col-md-5">
-                <a id="ver-treinos" class="btn btnAluno">Acessar meu treino</a>
+                <a id="ver-treinos" class="btn btnAlunoTreino">
+                <i class="fa-solid fa-dumbbell" style="margin-right: 10px;"></i>
+                    Acessar meu treino</a>
             </div>
-           <div class="col-md-4 div-treino" style="display: none;">
-                <?php foreach($treinos as $treino) : ?>
-                    <a href="<?= $baseUrl . 'aluno/treino/'. $treino->getId() ?>" class="btn btnTreino"><?= $treino->getName() ?></a>                    
-                <?php endforeach ?>
-            </div>
+          
        
             <div class="col-md-5">
-                <a id="ver-medidas" class="btn btnAluno">Visualizar medidas</a>
+                <a id="ver-medidas" class="btn btnAluno">
+                <i class="fa-solid fa-chart-simple" style="margin-right: 10px;"></i>
+                    Visualizar medidas</a>
             </div>
-            <div class="div-medidas" style="display: none;">
-            <?php if (!empty($medidas)): ?>
+            <!-- <div class="div-medidas" style="display: none;">
+                <?php if (!empty($medidas)): ?>
                 <?php
                     // Pega as datas para o cabeçalho
                     $datas = [];
@@ -152,219 +141,397 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
             <?php endif ?>
 
 
-            </div>
-            <div class="col-md-5">
-                <a id="ver-pagamento" class="btn btnAluno">Registros de Pagamentos</a>
-            </div>
-            <div class="div-pagamento" style="display: none;">
-                <div class="table-responsive m-t-10">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($pagamento as $key => $value): ?>
-                            <?php
-                                $hoje = new DateTime();
-                                $dataPagamento = $value->getDateCreated();
-                                $diferenca = $hoje->diff($dataPagamento);
-                                if ($diferenca->days <= 30) {
-                                    $status = "Em Dia";
-                                } else {
-                                    $status = "Vencido";
-                                }
-                            ?>
-                                <tr>
-                                    <td><?=$value->getDateCreated()->format('d/m/Y')?></td>
-                                    <td><?=$status?></td>
-                                </tr>
-                            <?php endforeach ?>
+            </div> -->
+            <?php 
+            if (!empty($pagamento)) {
+                // Pega o último pagamento
+                $ultimoPagamento = end($pagamento);
+                $dataPagamento = $ultimoPagamento->getDateCreated();
+                $hoje = new DateTime();
 
-                            <?php if (empty($treinos)): ?>
-                                <tr>
-                                    <td style="color: #fff;" colspan="6">Não há pagamentos registrados.</td>
-                                </tr>
-                            <?php endif ?>
-                        </tbody>
-                    </table>
+                // Considerando pagamento válido por 30 dias
+                $diasValidos = 30;
+                $proxVencimento = (clone $dataPagamento)->modify("+{$diasValidos} days");
+
+                // Diferença de dias entre hoje e próximo vencimento
+                $dias = (int) $hoje->diff($proxVencimento)->format('%r%a');
+
+                if ($dias >= 0) {
+                    $status = "Em dia";
+                    $diasTexto = "$dias dias restantes";
+                } else {
+                    $status = "Vencido";
+                    $diasTexto = abs($dias) . " dias vencidos";
+                }
+            } else {
+                $status = null;
+            }
+            ?>
+
+            <div class="card-header" style="margin: 2% 5% 7%;width: 90%;">
+                <div class="card-status">
+                    <?php if ($status): ?>
+                        <h4 style="color: #fff;">Status Pagamento</h4>
+                        <h3 style="color:#ef4343;margin: 0 !important;"> <?= $status ?> </h3>
+                        <h5 style="color: #909090;">Próximo vencimento: <?= strftime('%d de %B', $proxVencimento->getTimestamp()); ?></h5>
+                        <h5 style="color: #909090;"><?= $diasTexto ?></h5>
+                    <?php else: ?>
+                        <div>Não há pagamentos registrados.</div>
+                    <?php endif; ?>
+                </div>
+                <i class="fa-solid fa-money-check-dollar"
+                    style="position: absolute; top: 20px; right: 20px; color: #9d9d9d; font-size: 20px;"></i>
+            </div>
+            
+            <?php
+                $presencasAgrupadas = [];
+                if (isset($presencasMes)) {
+                    foreach ($presencasMes as $p) {
+                        $data = $p->getDateCreated()->format('Y-m-d');
+                        $presencasAgrupadas[$data] = true;
+                    }
+                }
+
+                // total de dias do mês atual
+                $hoje = new DateTime();
+                $mesAtual = $hoje->format('m');
+                $anoAtual = $hoje->format('Y');
+                $diasNoMes = cal_days_in_month(CAL_GREGORIAN, $mesAtual, $anoAtual);
+
+                $diasUteisMes = 0;
+                for ($dia = 1; $dia <= $diasNoMes; $dia++) {
+                    $data = new DateTime("$anoAtual-$mesAtual-$dia");
+                    $diaSemana = $data->format('N'); // 1 (segunda) até 7 (domingo)
+                    if ($diaSemana >= 1 && $diaSemana <= 5) {
+                        $diasUteisMes++;
+                    }
+                }
+
+                // total de presenças no mês
+                $presencasMesCount = count($presencasAgrupadas);
+
+                // meta do mês (exemplo: 16 dias por mês)
+                $metaMes = $diasUteisMes;
+                $percentualMes = min(100, round(($presencasMesCount / $metaMes) * 100));
+
+                // ---------------- SEMANA ----------------
+                $inicioSemana = (clone $hoje)->modify('monday this week')->format('Y-m-d');
+                $fimSemana    = (clone $hoje)->modify('sunday this week')->format('Y-m-d');
+
+                $presencasSemana = array_filter(array_keys($presencasAgrupadas), function ($data) use ($inicioSemana, $fimSemana) {
+                    return $data >= $inicioSemana && $data <= $fimSemana;
+                });
+                $presencasSemanaCount = count($presencasSemana);
+
+                // meta da semana (exemplo: 4 dias)
+                $metaSemana = 5;
+                $percentualSemana = min(100, round(($presencasSemanaCount / $metaSemana) * 100));
+                ?>
+
+               
+                <div class="card-header" style="margin: 2% 5%;width: 90%;">
+                    <h4 style="color: #fff;">Frequência</h4>
+                    <!-- Dados Semana -->
+                    <div>
+                        <p style="margin:0; font-size:14px; color:#bbb;">Esta semana</p>
+                        <h3 style="margin:0;color: #ef4343;"><?= $presencasSemanaCount ?> <?= $presencasSemanaCount == 1 ? 'dia' : 'dias' ?></h3>
+                        <p style="margin:0; font-size:13px; color:#999;">Semana <?= $hoje->format('W'); ?></p>
+                        <div class="progress" style="height:8px; margin-top:8px; background:#444;">
+                            <div class="progress-bar" role="progressbar" style="width: <?= $percentualSemana ?>%; background:#ef4343;" 
+                                aria-valuenow="<?= $percentualSemana ?>" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <small style="color:#bbb;"><?= $percentualSemana ?>% da meta semanal alcançada</small>
+                    </div>
+                    <hr style="border-color:#444;">
+                    <!-- Dados Mês -->
+                    <div style="margin-bottom: 20px;">
+                        <p style="margin:0; font-size:14px; color:#bbb;">Este mês</p>
+                        <h3 style="margin:0;color: #ef4343;"><?= $presencasMesCount ?> <?= $presencasMesCount == 1 ? 'dia' : 'dias' ?></h3>
+                        <p style="margin:0; font-size:13px; color:#999;"><?= strftime('%B de %Y', $hoje->getTimestamp()); ?></p>
+                        <div class="progress" style="height:8px; margin-top:8px; background:#444;">
+                            <div class="progress-bar" role="progressbar" style="width: <?= $percentualMes ?>%; background:#ef4343;" 
+                                aria-valuenow="<?= $percentualMes ?>" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <small style="color:#bbb;"><?= $percentualMes ?>% da meta mensal alcançada</small>
+                    </div>
+                    <i class="fa-solid fa-chart-line"
+                    style="position: absolute; top: 20px; right: 20px; color: #9d9d9d; font-size: 20px;"></i>
                 </div>
             </div>
-        </div>
-        <h3 style="font-family:'<?= GTS_CONFIG_ENV["font-bold"] ?>'; margin-left:1%; color: #fff;text-align: center;"><b>Frequência</b></h3>
-        <div id="calendar"></div>
     </div>
 </div>
 
 <div id="profile-modal">
-  <div id="profile-modal-content">
-    <span id="modal-close" style="float: right;cursor: pointer;font-size: 38px;">&times;</span>
-    
-    <h3>Foto de Perfil</h3>
-
-    <!-- Área da imagem ou ícone -->
-    <div id="modal-photo-display" style="font-size: 180px; color: #ccc;">
-      <?php if ($object->getPicture()): ?>
-        <img id="preview" src="<?= base_url() . $object->getPicture() ?>" style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover;">
-      <?php else: ?>
-        <i class="fas fa-user-circle"></i>
-      <?php endif; ?>
+    <div id="profile-modal-content">
+        <div style="display: flex;justify-content: space-between;">
+            <h3 style="color: #fff;" >Foto de Perfil</h3>
+            <span id="modal-close" style="color: #f3f3f3; font-size: 25px;">&times;</span>
+        </div>
+        <div id="modal-photo-display">
+            <?php if ($object->getPicture()): ?>
+                <img id="preview" src="<?= base_url() . $object->getPicture() ?>">
+            <?php else: ?>
+                <i class="fas fa-user-circle" style="font-size: 120px; color: #ccc;"></i>
+            <?php endif; ?>
+        </div>
+        <button type="button" class="btnFoto" id="btn-alterar-foto">Alterar Foto</button>
+        <form id="upload-form" enctype="multipart/form-data">
+            <input type="file" name="foto" id="foto-input" accept="image/*" style="display: none;">
+            <button type="submit" class="btnFoto" id="btn-salvar" style="display: none;">Salvar Foto</button>
+        </form>
     </div>
-
-    <br>
-    <button type="button" class="login100-form-btn btnFoto" id="btn-alterar-foto">Alterar Foto</button>
-
-    <form id="upload-form" enctype="multipart/form-data" style="margin-top: 15px;">
-        <input type="file" name="foto" id="foto-input" accept="image/*" style="display: none;">
-        <button type="submit" class="login100-form-btn btnFoto" id="btn-salvar" style="display: none;">Salvar Foto</button>
-    </form>
-  </div>
 </div>
 
-<?php $this->load->view('alunos/footer'); ?>
+<!-- Modal de Treinos -->
+<div id="treino-modal">
+    <div id="treino-modal-content">
+        <div style="display: flex;justify-content: space-between;">
+            <h3 style="color: #f3f3f3;">Meus Treinos</h3>
+            <span id="modal-close-treino" style="color: #f3f3f3; font-size: 25px;">&times;</span>
+        </div>
+        <?php foreach ($treinos as $treino): ?>
+            <a href="<?= $baseUrl . 'aluno/treino/' . $treino->getId() ?>" class="btnTreino treino-name">
+            <i class="fa-solid fa-dumbbell"></i>
+                <?= $treino->getName() ?>
+               <h5 style="margin: 0 !important;color: #fff;"> <?= $treino->getGruposMusculares() ?></h5>
+            </a>
+
+        <?php endforeach ?>
+    </div>
+</div>
+<!-- Modal de medidas -->
+<div id="medidas-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background-color: rgba(0, 0, 0, 0.8); z-index: 9999; display: none; overflow-y: auto;">
+    
+    <div id="medidas-modal-content" style="margin-top: 150px !important; margin: 40px auto; background-color: #1e1e1e; 
+        padding: 30px; border-radius: 10px; color: #f3f3f3;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="color: #fff;">Medidas Corporais</h3>
+            <span id="modal-close-medidas" style="cursor: pointer; font-size: 25px;">&times;</span>
+        </div>
+
+        <div class="div-medidas">
+        <?php if (!empty($medidas)): ?>
+            <?php
+            function mostrarDiferenca($atual, $anterior) {
+                if ($anterior === null) return ''; // sem comparação
+
+                $diferenca = round($atual - $anterior, 1);
+                if ($diferenca > 0) {
+                    return "<div style='color:green;'>▲ +{$diferenca} cm</div>";
+                } elseif ($diferenca < 0) {
+                    return "<div style='color:red;'>▼ {$diferenca} cm</div>";
+                } else {
+                    return "<div style='color:gray;'>– sem variação</div>";
+                }
+            }
+            function compararLados($atual, $anterior) {
+                if (!$anterior) return ['', ''];
+            
+                [$atualE, $atualD] = explode('/', $atual);
+                [$anteriorE, $anteriorD] = explode('/', $anterior);
+            
+                $difE = round(floatval($atualE) - floatval($anteriorE), 1);
+                $difD = round(floatval($atualD) - floatval($anteriorD), 1);
+            
+                $setaE = $difE > 0 ? "▲ +{$difE}" : ($difE < 0 ? "▼ {$difE}" : "–");
+                $setaD = $difD > 0 ? "▲ +{$difD}" : ($difD < 0 ? "▼ {$difD}" : "–");
+            
+                return [$setaE, $setaD];
+            }
+            ?>
+            <div class="row" style="margin-top: 20px;">
+                <div class="col-md-6" style="margin-left: -20px;">
+                    <div class="body-visual">
+                        <img src="<?= $baseUrl . 'assets/img/corpo.svg'?>" alt="Corpo Humano" class="img-fluid" 
+                             style="width: 120%; margin-left: -20px;">
+                        <div class="label peito">Peito: <?= $ultimaMedida->getPeito() ?> cm
+                        <?= mostrarDiferenca($ultimaMedida->getPeito(), $penultimaMedida->getPeito()) ?></div>
+                        <div class="label cintura">Cintura: <?= $ultimaMedida->getCintura() ?> cm
+                        <?= mostrarDiferenca($ultimaMedida->getCintura(), $penultimaMedida->getCintura()) ?></div>
+                        <div class="label quadril">Quadril: <?= $ultimaMedida->getQuadril() ?> cm
+                        <?= mostrarDiferenca($ultimaMedida->getQuadril(), $penultimaMedida->getQuadril()) ?></div>
+                        <div class="label coxa">Coxa: <?= $ultimaMedida->getCoxa()?> cm <br/>
+                            <?php
+                            $coxaAtual = $ultimaMedida->getCoxa(); 
+                            $coxaAnterior = $penultimaMedida->getCoxa(); 
+                            [$varE, $varD] = compararLados($coxaAtual, $coxaAnterior);
+                            ?>
+                            <span style="color:<?= strpos($varE, '▲') !== false ? 'green' : (strpos($varE, '▼') !== false ? 'red' : 'gray') ?>"><?= $varE ?></span>
+                            <span style="color:<?= strpos($varD, '▲') !== false ? 'green' : (strpos($varD, '▼') !== false ? 'red' : 'gray') ?>">/<?= $varD ?></span>
+                        </div>
+                        <div class="label panturrilha">Panturrilha:  <br/> <?= $ultimaMedida->getPanturilha() ?> cm <br/>
+                            <?php
+                            $coxaAtual = $ultimaMedida->getPanturilha();
+                            $coxaAnterior = $penultimaMedida->getPanturilha(); 
+                            [$varE, $varD] = compararLados($coxaAtual, $coxaAnterior);
+                            ?>
+                            <span style="color:<?= strpos($varE, '▲') !== false ? 'green' : (strpos($varE, '▼') !== false ? 'red' : 'gray') ?>"><?= $varE ?></span>
+                            <span style="color:<?= strpos($varD, '▲') !== false ? 'green' : (strpos($varD, '▼') !== false ? 'red' : 'gray') ?>">/<?= $varD ?></span>
+                        </div>
+                        <div class="label biceps">Bíceps: <?= $ultimaMedida->getBiceps() ?> cm<br/>
+                            <?php
+                            $coxaAtual = $ultimaMedida->getBiceps();
+                            $coxaAnterior = $penultimaMedida->getBiceps(); 
+                            [$varE, $varD] = compararLados($coxaAtual, $coxaAnterior);
+                            ?>
+                            <span style="color:<?= strpos($varE, '▲') !== false ? 'green' : (strpos($varE, '▼') !== false ? 'red' : 'gray') ?>"><?= $varE ?></span>
+                            <span style="color:<?= strpos($varD, '▲') !== false ? 'green' : (strpos($varD, '▼') !== false ? 'red' : 'gray') ?>">/<?= $varD ?></span>
+                        </div>
+                        <div class="label abdomem">Abdômen: <?= $ultimaMedida->getAbdomem() ?> cm
+                        <?= mostrarDiferenca($ultimaMedida->getAbdomem(), $penultimaMedida->getAbdomem()) ?></div>
+                        <div class="label antebraco">Antebraço: <br/><?= $ultimaMedida->getAntebraco() ?> cm <br/>
+                            <?php
+                            $coxaAtual = $ultimaMedida->getAntebraco(); 
+                            $coxaAnterior = $penultimaMedida->getAntebraco();
+                            [$varE, $varD] = compararLados($coxaAtual, $coxaAnterior);
+                            ?>
+                            <span style="color:<?= strpos($varE, '▲') !== false ? 'green' : (strpos($varE, '▼') !== false ? 'red' : 'gray') ?>"><?= $varE ?></span>
+                            <span style="color:<?= strpos($varD, '▲') !== false ? 'green' : (strpos($varD, '▼') !== false ? 'red' : 'gray') ?>">/<?= $varD ?></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex;">
+                    <div class="col-md-4 div-dados">
+                        <div class="label-dados">Peso: <?= $ultimaMedida->getPeso() ?> kg</div>
+                    </div>
+                    <div class="col-md-4 div-dados">
+                        <div class="label-dados">Altura: <?= $ultimaMedida->getAltura() ?> cm</div>
+                    </div>
+                </div>
+                <div class="col-md-12 div-dados" style="margin-top: 20px;width: 95%;">
+                    <div class="label-dados">IMC: <?= $ultimaMedida->getIMC() ?> </div>
+                </div>
+                <?php
+                    $altura = floatval(str_replace(',', '.', $ultimaMedida->getAltura())) / 100; // altura em metros
+                    $pesoMinimo = number_format(18.5 * ($altura * $altura), 2, ',', '.');
+                    $pesoMaximo = number_format(24.9 * ($altura * $altura), 2, ',', '.');
+                ?>
+                <div class="col-md-12 div-dados" style="margin-top: 20px;width: 95%;">
+                    <div class="label-dados">
+                        Faixa de Peso Ideal: <?= $pesoMinimo ?> kg a <?= $pesoMaximo ?> kg
+                    </div>
+                </div>
+            </div>
+        <?php else: ?>
+            <div class="col-md-12 div-dados" style="margin-top: 20px;width: 95%;">
+                <div class="label-dados">Nenhuma medida cadastrada</div>
+            </div>
+        <?php endif; ?>
+        </div>
+    </div>
+</div>
+
 
 <script>
-   function recarregarPagina() {
-        $("#loadCompleto").show();
-        location.reload();
-    }
 
     const profileWrapper = document.getElementById("profile-display");
-const modal = document.getElementById("profile-modal");
-const btnAlterar = document.getElementById("btn-alterar-foto");
-const fotoInput = document.getElementById("foto-input");
-const btnSalvar = document.getElementById("btn-salvar");
-const modalPhotoDisplay = document.getElementById("modal-photo-display");
-const modalClose = document.getElementById("modal-close");
+    const modal = document.getElementById("profile-modal");
+    const btnAlterar = document.getElementById("btn-alterar-foto");
+    const fotoInput = document.getElementById("foto-input");
+    const btnSalvar = document.getElementById("btn-salvar");
+    const modalPhotoDisplay = document.getElementById("modal-photo-display");
+    const modalClose = document.getElementById("modal-close");
+    const modalCloseTreino = document.getElementById("modal-close-treino");
+    const treinoModal = document.getElementById("treino-modal");
+    const modalCloseMedidas = document.getElementById("modal-close-medidas");
+    const medidasModal = document.getElementById("medidas-modal");
+    const MedidasWrapper = document.getElementById("ver-medidas");
+  
 
-// Abrir o modal
-profileWrapper.addEventListener("click", () => {
-  modal.style.display = "flex";
-  btnAlterar.style.display = "inline-block";
-  btnSalvar.style.display = "none";
-});
+    // Abrir o modal
+    profileWrapper.addEventListener("click", () => {
+    modal.style.display = "flex";
+    btnAlterar.style.display = "inline-block";
+    btnSalvar.style.display = "none";
+    });
 
-// Fechar o modal
-modalClose.addEventListener("click", () => {
-  modal.style.display = "none";
-});
+    // Fechar o modal
+    modalClose.addEventListener("click", () => {
+    modal.style.display = "none";
+    });
 
-// Abrir explorador ao clicar em "Alterar Foto"
-btnAlterar.addEventListener("click", () => {
-  fotoInput.click();
-});
+    // Abrir explorador ao clicar em "Alterar Foto"
+    btnAlterar.addEventListener("click", () => {
+    fotoInput.click();
+    });
 
-// Atualiza imagem e mostra botão salvar
-fotoInput.addEventListener("change", function () {
-  const file = this.files[0];
-  if (file) {
-    const img = document.createElement('img');
-    img.src = URL.createObjectURL(file);
-    img.style.width = "200px";
-    img.style.height = "200px";
-    img.style.borderRadius = "50%";
-    img.style.objectFit = "cover";
+    modalCloseTreino.addEventListener("click", () => {
+        treinoModal.style.display = "none";
+    });
+    
+      // Abrir o modal
+      MedidasWrapper.addEventListener("click", () => {
+    medidasModal.style.display = "flex";
+    });
 
-    modalPhotoDisplay.innerHTML = '';
-    modalPhotoDisplay.appendChild(img);
-    btnSalvar.style.display = "inline-block";
-    btnAlterar.style.display = "none";
-  }
-});
+    // Fechar o modal
+    modalCloseMedidas.addEventListener("click", () => {
+        medidasModal.style.display = "none";
+    });
 
-// Envio da imagem via AJAX
-document.getElementById("upload-form").addEventListener("submit", function (e) {
-  e.preventDefault();
 
-  const formData = new FormData(this);
+    // Atualiza imagem e mostra botão salvar
+    fotoInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (file) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.style.width = "200px";
+        img.style.height = "200px";
+        img.style.borderRadius = "50%";
+        img.style.objectFit = "cover";
 
-  $.ajax({
-    url: baseUrl + 'Aluno/Main/salvarFotoPerfil/' + <?= $object->getId() ?>,
-    type: 'POST',
-    data: formData,
-    processData: false,
-    contentType: false,
-    success: function (response) {
-      if (response.status) {
-        notify('Foto do perfil alterada com sucesso!', 'success');
-        location.reload();
-        if (response.foto) {
-          document.getElementById("profile-display").style.backgroundImage = `url('${response.foto}')`;
-          document.getElementById("profile-display").innerHTML = "";
-        }
-        modal.style.display = "none";
-      } else {
-        notify('Erro ao alterar foto do perfil!', 'error');
-      }
-    },
-    error: function () {
-      notify('Erro na requisição AJAX!', 'error');
+        modalPhotoDisplay.innerHTML = '';
+        modalPhotoDisplay.appendChild(img);
+        btnSalvar.style.display = "inline-block";
+        btnAlterar.style.display = "none";
     }
-  });
-});
-
-    $(document).on("click", "#ver-treinos", function() {
-        if ($('.div-treino').is(":visible")) {
-            $('.div-treino').hide();
-        } else {
-            $('.div-treino').show();
-        }
     });
 
-    $(document).on("click", "#ver-medidas", function() {
-        if ($('.div-medidas').is(":visible")) {
-            $('.div-medidas').hide();
+    // Envio da imagem via AJAX
+    document.getElementById("upload-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    $.ajax({
+        url: baseUrl + 'Aluno/Main/salvarFotoPerfil/' + <?= $object->getId() ?>,
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (response) {
+        if (response.status) {
+            notify('Foto do perfil alterada com sucesso!', 'success');
+            location.reload();
+            if (response.foto) {
+            document.getElementById("profile-display").style.backgroundImage = `url('${response.foto}')`;
+            document.getElementById("profile-display").innerHTML = "";
+            }
+            modal.style.display = "none";
         } else {
-            $('.div-medidas').show();
+            notify('Erro ao alterar foto do perfil!', 'error');
         }
-    });
-
-    $(document).on("click", "#ver-pagamento", function() {
-        if ($('.div-pagamento').is(":visible")) {
-            $('.div-pagamento').hide();
-        } else {
-            $('.div-pagamento').show();
-        }
-    });
-
-
-    document.addEventListener('DOMContentLoaded', function () {
-    const calendarEl = document.getElementById('calendar');
-
-    const today = new Date();
-    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1); // EXCLUSIVO, então usamos dia 1 do próximo mês
-
-    const calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth',
-        locale: 'pt-br',
-        events: <?= json_encode($eventos) ?>,
-        validRange: {
-            start: startOfMonth.toISOString().split('T')[0],
-            end: endOfMonth.toISOString().split('T')[0] // correto para incluir dia 30
         },
-        showNonCurrentDates: false,
-        fixedWeekCount: false, // <--- ESSA OPÇÃO remove as semanas extras!
-        headerToolbar: {
-            left: '',
-            center: 'title',
-            right: ''
-        },
-        eventContent: function(arg) {
-            const dot = document.createElement('div');
-            dot.style.width = '10px';
-            dot.style.height = '10px';
-            dot.style.borderRadius = '50%';
-            dot.style.backgroundColor = arg.event.backgroundColor || '#4caf50';
-            dot.style.margin = '0 auto';
-            return { domNodes: [dot] };
+        error: function () {
+        notify('Erro na requisição AJAX!', 'error');
         }
     });
+    });
 
-    calendar.render();
-});
+ 
+    const idWrapper = document.getElementById("ver-treinos");
+    const modalTreino = document.getElementById("treino-modal");
+
+    idWrapper.addEventListener("click" , () => {
+        modalTreino.style.display = "flex";
+     
+    });
+
+  
 </script>
 
 <style>
@@ -372,10 +539,17 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
         float: right;
         margin-top: -45px;
         margin-right: 1%;
-        font-family: '<?= GTS_CONFIG_ENV["font-roman"] ?>' !important;
+        font-family: <?= GTS_CONFIG_ENV["font-roman"] ?> !important;
         font-size: 16px !important;
         border-radius: 6px !important;
     }
+
+    .icon-exit {
+        font-size: 28px;
+        margin-right: 3%;
+        color: #dddddd;
+    }
+
     #content:not(.content-alt) {
         padding: 15px !important;
     }
@@ -390,14 +564,41 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
         border-radius: 10px;
         padding: 20px;
     }
-
+    .dados-colab {
+        background: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
+    }
     .modal-content {
         border-radius: 10px !important;
-        font-family: '<?= GTS_CONFIG_ENV["font-roman"] ?>' !important;
+        font-family: <?= GTS_CONFIG_ENV["font-roman"] ?> !important;
     }
+    .chart-wrap { max-width: 560px; margin: 24px auto; }
+    #centerTotal { 
+      position: absolute; 
+      left: 50%; top: 50%; transform: translate(-50%, -10%); 
+      font: 600 1rem/1.1 system-ui, sans-serif; text-align: center;
+    }
+    .chart-box {
+        position: relative;
+        width: 100%;
+        max-width: 400px; /* largura máxima */
+        height: 200px;    /* altura suficiente p/ meia pizza */
+        margin: auto;
+        }
+        .chart-box canvas {
+        width: 100% !important;
+        height: 100% !important;
+        }
+    .card-header {
+        background: linear-gradient(278deg, #1f2229, #1f2229); 
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-bottom: 10px;
+        border-radius: 20px;
+        border: 1px solid #4d4d4d;
+    }
+ 
 
     body {
-        font-family: '<?= GTS_CONFIG_ENV["font-roman"] ?>' !important;
+        font-family: <?= GTS_CONFIG_ENV["font-roman"] ?> !important;
         display: flex;
         flex-direction: column;
         min-height: 100vh;
@@ -408,40 +609,61 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
         padding: 10px;
     }
     td {
-    color: #fff;
-    text-align: center;
-    padding: 10px;
-  }
+        color: #fff;
+        text-align: center;
+        padding: 10px;
+    }
     .div-btns {
         display: flex;
         justify-content: center;
         margin-top: 30px;
     }
-    .btnAluno {
-        background-color: #000;
+    .btnAlunoTreino {
+        background: linear-gradient(80deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b) !important;
         color: #fff;
         padding: 15px 30px;
         border-radius: 10px;
-        font-size: 18px;
-        margin: 10px;
+        font-size: 16px;
         width: 100%;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-align: left;
+    }
+    .btnAluno {
+        background: linear-gradient(278deg, #434751, #1f2229);
+        color: #fff;
+        padding: 15px 30px;
+        border-radius: 10px;
+        font-size: 16px;
+        width: 100%;
+        margin-bottom: 10px;
+        border: 1px solid #545454;
+        font-weight: 700;
+        text-align: left;
     }
     .btnFoto {
         background-color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
         margin-top: 10px;
     }
     .btnTreino {
-        background-color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+        background: linear-gradient(272deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b) !important;
         color: #fff;
         padding: 15px 30px;
         border-radius: 10px;
         font-size: 18px;
         margin: 10px;
         width: 100%;
+        font-weight: 700;
+        text-align: left;
     }
     .btnAluno:hover {
         background-color:rgb(32, 30, 30) !important;
         color: #f3f3f3!important;
+    }
+    .btnAluno:hover, .btnAluno:active {
+        background-color: rgb(32, 30, 30) !important;
+        color: #f3f3f3!important;
+        background-image: 
     }
     .fc-toolbar-title {
         max-width: 100px;
@@ -459,7 +681,7 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
     }
     .btn-style {
         margin-right: 1%;
-        font-family: '<?= GTS_CONFIG_ENV["font-roman"] ?>' !important;
+        font-family: <?= GTS_CONFIG_ENV["font-roman"] ?> !important;
         font-size: 16px !important;
         border-radius: 6px !important;
         height: 50px !important;
@@ -467,14 +689,54 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
     .fc-daygrid-day-number {
         color: #fff !important;
     }
-    /* .dados-colab {
-            margin-top: 10% !important;
-        } */
-    #calendar .fc-toolbar{
-        height: 0 !important;
-        margin-bottom: 0;
-        margin-top: 15px;
-    }
+
+#preview {
+    border-radius: 50%;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+}
+
+.btnFoto, .btnTreino {
+    display: inline-block;
+    background-color: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 28px;
+    font-size: 16px;
+    margin: 12px 0 0 0;
+    transition: background 0.15s;
+    font-weight: 500;
+
+}
+
+.btnFoto:hover, .btnTreino:hover {
+    background-color: #dc2626;
+    color: #fff;
+}
+
+.treino-item {
+    background: #232329;
+    border-radius: 11px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.treino-name {
+    margin-bottom: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f1f1f;
+}
+
+.treino-desc {
+    color: #d1d5db;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
     .fc .fc-button-primary:disabled {
         background-color: #44a925;
     }
@@ -582,11 +844,11 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
     }
 
     .aniversario {
-        background-color: #6b6b6b;
-        border: 2px solid #000000;
+        background-color: #2f3139;
+        border: 1px solid #898989;
         padding: 20px;
         margin: 20px auto;
-        width: 80%;
+        width: 95%;
         color: #fff;
         text-align: center;
         font-size: 1.3em;
@@ -632,7 +894,7 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
             width: 100%;
         }
         .logoHeader {
-            width: 60% !important;
+            width: 80% !important;
         }
         .card-header {
             display: block !important;
@@ -663,9 +925,7 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
             padding-left: 15%;
             padding-right: 15%;
         }
-        .card {
-            margin-bottom: 70px !important;
-        }
+       
         #logoFooter {
             width: 30% !important;
             margin-top: 0px;
@@ -676,6 +936,33 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
             width: 100% !important;
         }
     }
+    .body-visual {
+        position: relative;
+        max-width: 100%;
+    }
+
+    .body-visual img {
+        width: 100%;
+    }
+
+    .body-visual .label {
+        position: absolute;
+        background-color: rgba(0,0,0,0.7);
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    /* Exemplo de posicionamento */
+    .label.peito { top: 15%; left: 5%; }
+    .label.cintura { top: 40%; left: 75%; }
+    .label.quadril { top: 55%; left: 5%; }
+    .label.coxa { top: 60%; left: 70%; }
+    .label.panturrilha { top: 75%; left: 65%; }
+    .label.biceps { top: 25%; left: 70%; }
+    .label.abdomem { top: 45%; left: 3%; }
+    .label.antebraco { top: 27%; left: 5%; }
 
     @media (min-width:790px) {
         .passos {
@@ -688,7 +975,7 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
         border-radius: 10px;
         text-align: left ;        
         padding-bottom: 10px;
-        font-family: '<?= GTS_CONFIG_ENV["font-roman"] ?>' !important;
+        font-family: <?= GTS_CONFIG_ENV["font-roman"] ?> !important;
         margin-left: 2%;
         background-color: var(--data-color);
         /*  transform: translate(-100%, 27px); */
@@ -730,24 +1017,6 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
         font-size: 14px;
     }
 
-    #modalAprovarOutorga {
-        width: 50%;
-        align-items:center;
-        justify-content:center;
-        margin:auto;
-        position:fixed;
-        top: 0;        
-    }
-
-    @media(max-width: 1054px) {
-        #modalAprovarOutorga {
-            width: 100% !important;
-            margin: 0 !important;      
-    }
-
-        #modalAprova {
-        }
-    }
 
     @media(max-width: 770px) {
         .buttonDesistir {
@@ -822,7 +1091,7 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
         }
 
         .logoHeader {
-            width: 60% !important;
+            width: 80% !important;
         }
 
         .body {
@@ -969,7 +1238,7 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
         overflow: hidden;
     }
 
-  #profile-modal {
+  #profile-modal, #treino-modal, #medidas-modal {
     display: none;
     position: fixed;
     top: 0; left: 0;
@@ -979,12 +1248,26 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
     align-items: center;
   }
 
-  #profile-modal-content {
-    background: white;
+  #profile-modal-content, #treino-modal-content, #medidas-modal-content {
+    background: <?= GTS_CONFIG_ENV['primary_color'] ?>;
     padding: 20px;
     border-radius: 8px;
     text-align: center;
     width: 80%;
+    border: 1px solid;
+  }
+  .label-dados {
+    font-size: 18px;
+    color: #fff;
+  }
+  .div-dados {
+    background:  #434751;
+    padding: 10px;
+    margin: 5px;
+    width: 50%;
+  }
+  #medidas-modal-content {
+    width: 95% !important;
   }
 
     .dados-colab {
@@ -993,7 +1276,6 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
         position: relative;
         padding-bottom: 20px;
         background: #FFF;
-        padding-bottom: 50px;
         /* margin-top: 3%; */
         margin-left: 10%;
         margin-right: 10%;
@@ -1009,7 +1291,6 @@ document.getElementById("upload-form").addEventListener("submit", function (e) {
             /* margin-top: 40% !important; */
             margin-left: 0% !important;
             margin-right: 0% !important;
-            padding-bottom: 80px;
         }
 
         .card-header {

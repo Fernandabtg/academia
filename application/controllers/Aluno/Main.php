@@ -73,9 +73,19 @@ class Main extends MY_Aluno
 
           //  $agendamento = $this->doctrine->em->getRepository('Entities\Agendamento')->findOneBy(['paciente' => $this->user]);
         $treinos = $this->doctrine->em->getRepository('Entities\Treino')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
-        $medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
         $pagamentos = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
    
+        $medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(
+            ['aluno' => $this->user, 'status' => \Entities\Base::ACTIVED],
+            ['date_created' => 'DESC'],
+            2);
+        
+        $ultimaMedida = $medidas[0] ?? null;
+        $penultimaMedida = $medidas[1] ?? null;
+        
+        $this->data['ultimaMedida'] = $ultimaMedida;
+        $this->data['penultimaMedida'] = $penultimaMedida;
+
         $this->data['pagamento'] = $pagamentos;
         $this->data['medidas'] = $medidas;
         $this->data['treinos'] = $treinos;

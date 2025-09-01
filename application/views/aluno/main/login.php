@@ -29,11 +29,11 @@
        
     </head>
 
-    <body style="display: flex; align-items: center; justify-content: center; background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;">
+    <body style="display: flex; align-items: center; justify-content: center; background: <?= GTS_CONFIG_ENV["primary_color"] ?>;">
 
     <section>
 
-        <div class="login-content" style="margin-top: 0%; background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;min-height: 75%; margin-bottom:30px">
+        <div class="login-content" style="margin-top: 0%; background-color: <?= GTS_CONFIG_ENV["primary_color"] ?>;min-height: 75%; margin-bottom:30px">
 
             <div class="div-banner">
                 <a href="<?= base_url() ?>">
@@ -63,7 +63,8 @@
 
 
                     <div class="login100-form validate-form" style="padding: 15px 40px;">
-                        <h1 style="color:#fff; font-weight:900;"> Acessar meu treino </h1>
+                        <h3 style="color: #edece9;font-weight: 600;text-align: center;font-family: sans-serif;"> Acessar meu treino </h3>
+                        <h4 style="color: #9b9b9b; text-align: center;margin-bottom: 23px;"> Entre com os seus dados para continuar</h4>
 
                        
                         <div class="wrap-input100 validate-input m-b-16">
@@ -77,7 +78,8 @@
 
 
                         <div class="container-login100-form-btn">
-                            <button class="login100-form-btn" style="background-color: #131313">
+                            <button class="login100-form-btn" style="background: linear-gradient(80deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b);transition: transform 0.2s, box-shadow 0.2s;font-size: 20px;font-weight: bold;">
+                            <i class="fa-solid fa-share"></i>
                                 Acessar
                             </button>
                         </div>                        
@@ -251,7 +253,7 @@ footer {
 .login100-form-btn:hover {
     background-color: #FFFFFF !important;
     border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
-    color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+    color: #1a1c21;
 }
 .login-content {
     padding: 0 30%;
@@ -259,18 +261,19 @@ footer {
 .wrap-login100 {
     width: 100%;
     height: 325px;
-    border-radius: 10px !important;
-    background: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+    border-radius: 20px !important;
+    background: linear-gradient(278deg, #1f2229, #1f2229);
     overflow: hidden;
     transition: initial;
+    border: 1px solid #5a5a5a;
 }
 
 .input100:hover {
-    background-color: #fff;
-    border: 1px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
+    border: 2px solid <?= GTS_CONFIG_ENV['primary_color'] ?>;
 }
 
 .input100 {
-    color: <?= GTS_CONFIG_ENV['primary_color'] ?>;
+    color: white
+    background:#1a1c21;
 }
 </style>

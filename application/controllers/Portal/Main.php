@@ -17,14 +17,25 @@ class Main extends MY_Aluno
             $this->render();
         } else {
 
-                  $treinos = $this->doctrine->em->getRepository('Entities\Treino')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
-			$medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
+            $treinos = $this->doctrine->em->getRepository('Entities\Treino')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
 			$pagamentos = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
+			
+			$medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(
+				['aluno' => $this->user, 'status' => \Entities\Base::ACTIVED],
+				['date_created' => 'DESC'],
+				2);
+			
+			$ultimaMedida = $medidas[0] ?? null;
+			$penultimaMedida = $medidas[1] ?? null;
+			
+			$this->data['ultimaMedida'] = $ultimaMedida;
+			$this->data['penultimaMedida'] = $penultimaMedida;
 	
 			$this->data['pagamento'] = $pagamentos;
 			$this->data['medidas'] = $medidas;
 			$this->data['treinos'] = $treinos;
 			$this->data['object'] = $this->user;
+	
 
 			$aluno = $this->doctrine->em->find('Entities\Alunos', $this->user->getId());
 			$inicioMes = (new DateTime('first day of this month'))->setTime(0, 0);
