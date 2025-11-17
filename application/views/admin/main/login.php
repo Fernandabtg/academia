@@ -30,7 +30,7 @@
     </head>
 
     <body>
-        <div class="login-content bgm-black" style="background: <?= GTS_CONFIG_ENV['secondary_color'] ?>!important;">
+        <div class="login-content bgm-black" style="background: <?= GTS_CONFIG_ENV['primary_color'] ?>!important;">
             <form class="lc-block toggled" action="<?=$adminBaseUrl?>login" method="POST" id="l-login">
 
             <div class="logo-login topo">
@@ -61,7 +61,7 @@
                     </div>
 
                     <div class="container-login100-form-btn">
-                        <button class="login100-form-btn m-t-20" style="background-color: #131313">
+                        <button class="login100-form-btn m-t-20" style="background: linear-gradient(80deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b);">
                             Acessar
                         </button>
                     </div>
@@ -247,7 +247,7 @@
         font-weight: 100;
     }
     body {
-        font-family: '<?= GTS_CONFIG_ENV['font-roman'] ?>';
+        font-family: <?= GTS_CONFIG_ENV['font-roman'] ?>;
     }
     .topo {
         margin-top: 20px;

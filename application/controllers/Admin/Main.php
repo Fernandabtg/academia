@@ -22,15 +22,42 @@ class Main extends MY_Admin
 	
 			$alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findAll();
 			$this->data['alunos'] = count($alunos);
+			$hoje = new \DateTime();
+			$cincoMesesAtras = (new \DateTime())->modify('-5 months');
+
+			$alunos = $this->doctrine->em->getRepository('Entities\Alunos')
+				->createQueryBuilder('a')
+				->where('a.date_created BETWEEN :inicio AND :fim')
+				->setParameter('inicio', $cincoMesesAtras)
+				->setParameter('fim', $hoje)
+				->getQuery()
+				->getResult();
+
+				$dadosMes = [];
+
+				for ($i = 5; $i >= 0; $i--) {
+					$mes = (new \DateTime())->modify("-$i months")->format('m/y');
+					$dadosMes[$mes] = 0;
+				}
+				
+				foreach ($alunos as $a) {
+					$mes = $a->getDateCreated()->format('m/y');
+					if (isset($dadosMes[$mes])) {
+						$dadosMes[$mes]++;
+					}
+				}
+				
+				$this->data['labelsMes'] = array_keys($dadosMes);
+				$this->data['valoresMes'] = array_values($dadosMes);
 
 			$aniversariantesHoje = [];
 			$hoje = new \DateTime();
 
 			foreach ($alunos as $aluno) {
-				$dtNascimento = $aluno->getDtNascimento(); // string tipo '05/05/2001'
+				$dtNascimento = $aluno->getDtNascimento(); 
 
 				if ($dtNascimento) {
-					$partes = explode('/', $dtNascimento); // separa dia, mês, ano
+					$partes = explode('/', $dtNascimento); 
 
 					if (count($partes) === 3) {
 						$dia = $partes[0];
@@ -50,6 +77,61 @@ class Main extends MY_Admin
 			
 			$exercicios = $this->doctrine->em->getRepository('Entities\Exercicios')->findAll();
 			$this->data['exercicios'] = $exercicios;
+
+						// 1) inicializa meses (últimos 5 meses + mês atual)
+			$months = [];   // chave interna Y-m -> total em reais
+			$labels = [];   // mesma chave -> label para exibir (ex: Abr/25)
+			$startOfThisMonth = (new \DateTimeImmutable('first day of this month'));
+
+			for ($i = 5; $i >= 0; $i--) {
+				$d = $startOfThisMonth->modify("-{$i} months");
+				$key = $d->format('Y-m');      // ex: 2025-09
+				$months[$key] = 0;
+				$labels[$key] = $d->format('m/y'); // ex: Sep/25 -> se quiser pt-BR veja nota abaixo
+			}
+
+			// 2) mapa de preços (normalize strings)
+			$priceMap = [
+				'integral' => 50,
+				'promoção casal' => 45,
+				'promocao casal' => 45,
+				'promocão casal' => 45, // só por precaução
+			];
+
+			// 3) percorrer todos os alunos e todos os pagamentos
+			foreach ($alunos as $aluno) {
+				$pagamentos = iterator_to_array($aluno->getPagamento()); // collection -> array
+				foreach ($pagamentos as $p) {
+					$date = $p->getDateCreated(); // DateTime
+					if (! $date instanceof \DateTimeInterface) continue;
+
+					$key = $date->format('Y-m');
+					if (! array_key_exists($key, $months)) continue; // fora da janela
+
+					// preferir campo de valor se existir
+					$valor = 0.0;
+					if (method_exists($p, 'getValor') && $p->getValor() !== null) {
+						$valor = (float) $p->getValor();
+					} else {
+						$tipo = trim(mb_strtolower((string)$p->getTipoPagamento()));
+						$valor = $priceMap[$tipo] ?? 0;
+					}
+
+					$months[$key] += $valor;
+				}
+			}
+
+			// 4) preparar arrays para Chart.js (mantendo a ordem)
+			$labelsForJs = [];
+			$valuesForJs = [];
+			foreach ($months as $k => $v) {
+				$labelsForJs[] = $labels[$k];
+				$valuesForJs[] = $v;
+			}
+
+			$this->data['labelsPagamentos'] = $labelsForJs;
+			$this->data['valoresPagamentos'] = $valuesForJs;
+
 
 			$pendentesPagamento = 0;
 			$treinosAtualizar = 0;
@@ -103,7 +185,53 @@ class Main extends MY_Admin
 					}
 				}
 			}
+
 		
+			// array associativo: chave = id do aluno (ou hash do objeto) => nome
+			$alunosPendentes = [];
+			$now = new DateTime();
+
+			foreach ($alunos as $aluno) {
+				$pagamentos = iterator_to_array($aluno->getPagamento());
+
+				if (!empty($pagamentos)) {
+					usort($pagamentos, function ($a, $b) {
+						return $b->getDateCreated()->getTimestamp() - $a->getDateCreated()->getTimestamp();
+					});
+					$ultimoPagamento = $pagamentos[0];
+					$lastDate = $ultimoPagamento->getDateCreated();
+					if (!($lastDate instanceof \DateTimeInterface)) {
+						$lastDate = new \DateTime($lastDate);
+					}
+
+					if ($lastDate <= $now) {
+						$diff = $now->diff($lastDate);
+						$days = (int) $diff->days;
+
+						if ($days > 30) {
+							$key = method_exists($aluno, 'getId') ? $aluno->getId() : spl_object_hash($aluno);
+							$alunosPendentes[$key] = [
+								'nome' => $aluno->getName(),
+								'dias' => $days
+							];
+						}
+					}
+				} else {
+					// nunca pagou → dias pode ser "?" ou total desde o início do cadastro
+					$key = method_exists($aluno, 'getId') ? $aluno->getId() : spl_object_hash($aluno);
+					$alunosPendentes[$key] = [
+						'nome' => $aluno->getName(),
+						'dias' => null
+					];
+				}
+			}
+
+			$pendentesPagamento = count($alunosPendentes);
+
+			// agora a contagem é a quantidade de alunos únicos no array
+			$pendentesPagamento = count($alunosPendentes);
+
+			$this->data['alunosPendentes'] = $alunosPendentes;
 			$this->data['pendentesPagamento'] = $pendentesPagamento;
 			$this->data['medidasPendentes'] = $medidasPendentes;
 			$this->data['treinosAtualizar'] = $treinosAtualizar;

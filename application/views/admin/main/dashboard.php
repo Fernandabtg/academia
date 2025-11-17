@@ -2,7 +2,7 @@
 
 <div class="card" style="padding:1em">
     <div class="block-header">
-        <h1 class="titulo-dash" style="color: #fff;font-size: 34px;"> Bem vindo(a) de volta <?= $user_admin->getName() ?></>
+        <h1 class="titulo-dash" style="color: #fff;font-size: 25px;font-weight: 600;text-align: center;"> Bem vindo de volta <?= $user_admin->getName() ?>!</h1>
     </div>
 </div>
 
@@ -17,86 +17,114 @@
 
 
 <div class="mini-chart">
-    <div class="row">
-       
-        <div class="col-sm-6 col-md-6">
-            <div style="margin-bottom: 15px;" class="chart-dash">
-                <div class="col-md-5">
-                    <p>Total de Alunos</p>
-                    <h1 style="color: #fff;"><?= $alunos ?></h1>  
-                </div>
-                  
-            </div> 
-        </div>
-
-        <div class="col-sm-6 col-md-6">
-            <div style="margin-bottom: 15px;" class="chart-dash">
-                <div class="col-md-6">
-                    <p>Treinos cadastrados</p>
-                    <h1 style="color: #fff;"><?= $treinos ?></h1>
-                </div> 
-                <div class="clearfix"></div>
-
-            </div>
-        </div>
-       
-        <div class="col-sm-6 col-md-3">
-            <div class="medium-charts">
-                <small>Pagamentos pendentes</small>
-                <h2 class="text-color"><?= $pendentesPagamento ?></h2>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-md-3">
-            <div class="medium-charts">
-                <small>Treinos a atualizar</small>
-                <h2 class="text-color"><?= $treinosAtualizar ?></h2>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-md-3">
-            <div class="medium-charts">
-                <small>Medidas pendentes</small>
-                <h2 class="text-color"><?= $medidasPendentes ?></h2>
-            </div>
-        </div>
-        <div class="col-sm-6 col-md-3">
-            <div class="medium-charts">
-                <small>Total Exercicios Cadastrados</small>
-                <h2 class="text-color"><?= count($exercicios) ?></h2>
-            </div>
-        </div>
-        <a href="<?= $baseUrl . 'adm/alunos/add'?>">
+<a href="<?= $baseUrl . 'adm/alunos/add'?>">
             <div class="col-sm-6 col-md-3">
                 <div class="mini-charts">
-                    <small>Adicionar aluno</small>
+                    <small><i class="fa-solid fa-user" style="margin-right: 10px;"></i>Adicionar aluno</small>
                 </div>
             </div>
         </a>
         <a href="<?= $baseUrl . 'adm/adicionar-medidas'?>">
             <div class="col-sm-6 col-md-3">
                 <div class="mini-charts">
-                    <small>Adicionar medidas</small>
+                    <small><i class="fa-solid fa-chart-column" style="margin-right: 10px;"></i>Adicionar medidas</small>
                 </div>
             </div>
         </a>
         <a href="<?= $baseUrl . 'adm/adicionar-treino'?>">
             <div class="col-sm-6 col-md-3">
                 <div class="mini-charts">
-                    <small>Adicionar treino</small>
+                    <small><i class="fa-solid fa-dumbbell" style="margin-right: 10px;"></i>Adicionar treino</small>
                 </div>
             </div>
         </a>
         <a href="<?= $baseUrl . 'adm/pagamento'?>">
             <div class="col-sm-6 col-md-3">
                 <div class="mini-charts">
-                    <small>Registrar Pagamento</small>
+                    <small><i class="fa-solid fa-credit-card" style="margin-right: 10px;"></i>Registrar Pagamento</small>
                 </div>
             </div>
         </a>
-        <div>
+    <div class="row">
+       
+        <div class="col-sm-6 col-md-6">
+            <div style="margin-bottom: 15px;display: grid;" class="chart-dash">
+                <div class="col-md-2">
+                    <p>Total de Alunos: <b style="color: #fff;"><?= $alunos ?></b></p>
+                </div>
+                <div class="col-md-12">
+                    <canvas id="graficoAlunos"></canvas> 
+                </div>
+            </div> 
         </div>
+
+        <!-- <div class="col-sm-6 col-md-6">
+            <div style="margin-bottom: 15px;display: grid;" class="chart-dash">
+                <div class="col-md-2">
+                    <p>Pagamentos Registrados:</p>   
+                </div>
+                <div class="col-md-12">
+                    <canvas id="graficoPagamentos"></canvas> 
+                </div>
+            </div> 
+        </div> -->
+
+        <div class="col-sm-6 col-md-6">
+            <div style="margin-bottom: 15px;" class="chart-dash">
+                <div class="col-md-6">
+                    <p>Pagamentos Pendentes: <b style="color: #fff;"><?= $pendentesPagamento ?></b></p>
+                </div> 
+                <div class="clearfix"></div>
+                <div style="max-height:150px; overflow-y:auto; padding:10px; border-radius:5px; color:#fff;">
+                    <?php if (!empty($alunosPendentes)): ?>
+                        <ul style="list-style: none; padding: 0; margin: 0;">
+                            <?php foreach ($alunosPendentes as $dados): ?>
+                                <li>
+                                    • <?= htmlspecialchars($dados['nome'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?php if ($dados['dias'] !== null): ?>
+                                        <span style="color:#aaa;">(<?= $dados['dias'] ?> dias vencido)</span>
+                                    <?php else: ?>
+                                        <span style="color:#aaa;">(sem pagamento registrado)</span>
+                                    <?php endif; ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php else: ?>
+                        <p style="color:#aaa;">Nenhum aluno com pagamento pendente.</p>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="medium-charts" style="margin: 20px;">
+                    <small>Treinos Cadastrados</small>
+                    <h2 class="text-color"><?= $treinos ?></h2>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <div class="medium-charts" style="margin: 20px;">
+                    <small>Treinos a atualizar</small>
+                    <h2 class="text-color"><?= $treinosAtualizar ?></h2>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <div class="medium-charts" style="margin: 20px;">
+                    <small>Medidas pendentes</small>
+                    <h2 class="text-color"><?= $medidasPendentes ?></h2>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="medium-charts" style="margin: 20px;">
+                    <small>Total Exercicios Cadastrados</small>
+                    <h2 class="text-color"><?= count($exercicios) ?></h2>
+                </div>
+            </div>
+      
+        <div>
     </div>
+</div>
    
     <div id="loadCompleto" style="display:none;background: #ffffff8a; position: absolute; width: 100%; height: 100%; top: 0px; left: 0px; z-index: 9999; text-align: center;">
         <!-- DIVS PARA FUNCIONAR O GIF -->
@@ -118,8 +146,8 @@
     <script src="https://unpkg.com/scrollreveal"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js" integrity="sha512-d9xgZrVZpmmQlfonhQUvTR7lMPtO7NkZMkA0ABN3PHCbKA5nqylQ/yWlFAyY6hYgdF1Qh6nYiuADWwKB4C2WSw==" crossorigin="anonymous"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js" type="text/javascript"></script>
-
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
     <script>
 
@@ -142,33 +170,105 @@
             reset: false
         });
 
-        document.getElementById("criteria").addEventListener("input", function() {
-            var busca = this.value.toLowerCase();
-            var tabela = document.getElementById("exibir10Lead");
-            var linhas = tabela.getElementsByTagName("tr");
+     
+        var ctx = document.getElementById("graficoAlunos").getContext("2d");
+        var grafico = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: <?= json_encode($labelsMes) ?>,
+            datasets: [{
+                label: "Novos Alunos",
+                data: <?= json_encode($valoresMes) ?>,
+                backgroundColor: "rgba(235, 75, 54, 0.6)",
+                borderColor: "rgb(235, 81, 54)",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#fff"
+                    }
+                },
+                datalabels: {
+                    color: "#fff",
+                    anchor: "end",
+                    align: "top",
+                    font: {
+                        weight: "bold",
+                        size: 14
+                    },
+                    formatter: function(value) {
+                        return value;
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#fff"
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: "#fff",
+                        stepSize: 1
+                    }
+                }
+            }
+        },
+        plugins: [ChartDataLabels] // <- ativa o plugin
+    });
 
-            for (var i = 0; i < linhas.length; i++) {
-                var linha = linhas[i];
-                var colunas = linha.getElementsByTagName("td");
-                var colunasTitu = linha.getElementsByTagName("th");
-                var linhaVisivel = false;
-
-                if (colunasTitu.length > 0) {
-                    linhaVisivel = true;
-                } else {
-
-                    for (var j = 0; j < colunas.length; j++) {
-                        var coluna = colunas[j];
-
-                        if (coluna.innerText.toLowerCase().indexOf(busca) > -1) {
-                            linhaVisivel = true;
-                            break;
+    var ctx2 = document.getElementById("graficoPagamentos").getContext("2d");
+    var graficoPagamentos = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: <?= json_encode($labelsPagamentos) ?>,
+            datasets: [{
+                label: "(R$)",
+                data: <?= json_encode($valoresPagamentos) ?>,
+                backgroundColor: "rgba(226, 52, 29, 0.6)",
+                borderColor: "rgb(216, 26, 26)",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: { color: "#fff" }
+                },
+                datalabels: {
+                    color: "#fff",
+                    anchor: "end",
+                    align: "top",
+                    font: { weight: "bold", size: 12 },
+                    formatter: function(value) {
+                        return "R$ " + value;
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#fff" }
+                },
+                y: {
+                    ticks: {
+                        color: "#fff",
+                        stepSize: 50, // intervalo dos valores
+                        callback: function(value) {
+                            return "R$ " + value;
                         }
                     }
                 }
-                linha.style.display = linhaVisivel ? "" : "none";
             }
-        });
+        },
+        plugins: [ChartDataLabels]
+    });
+
     </script>
 
     <style>
@@ -181,7 +281,7 @@
         }
 
         body {
-            font-family: '<?= GTS_CONFIG_ENV['font-roman'] ?>';
+            font-family: <?= GTS_CONFIG_ENV['font-roman'] ?>;
         }
 
         #header,
@@ -190,7 +290,7 @@
         }
 
         section, .card {
-            background-color:<?= GTS_CONFIG_ENV['secondary_color'] ?>;
+            background: linear-gradient(278deg, #1f2229, #1f2229);
         }
        
 
@@ -225,22 +325,21 @@
         }
 
         .div-aniver {
-            background: #444444;
+            background: #1a1c21;
             padding: 10px 30px;
-            border: 2px solid red;
+            border: 1px solid #9b9b9b;
             border-radius: 10px;
             margin: 10px;
         }
         .chart-dash {
-            border: 2px solid #e0e3e7bf;
+            border: 1px solid #e0e3e7bf;
             padding: 25px 5px;
-            border-radius: 5px;
+            border-radius: 15px;
             color: #fff !important;
             font-size: 17px !important;
-            font-family: '<?= GTS_CONFIG_ENV['font-bold'] ?>' !important;
-            height: 170px;
-            max-height: 170px;
-            background-color: #6b6b6b;
+            font-family: <?= GTS_CONFIG_ENV['font-bold'] ?>;
+            height: 400px;
+            background-color: #1f2229;
         }
 
         .chart-dash h1 {
@@ -258,18 +357,20 @@
             display: flex;
             flex-direction: column;
             justify-content: space-around;
-            border: 2px solid #e0e3e7bf;
-            background: <?= GTS_CONFIG_ENV['primary_color'] ?>;
-            text-align: center;
+            background: linear-gradient(80deg, #e52322,rgb(238, 83, 69));
+            text-align: left;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
             padding: 15px 20px;
-            border-radius: 5px;
+            border-radius: 10px;
+            text-transform: uppercase;
             margin-top: 60px;
             transition: all .25s ease;
             color: white;
             font-size: 17px;
-            height: 70px;
-            font-family: '<?= GTS_CONFIG_ENV['font-bold'] ?>' !important;
-            transform: scale(1);
+            height: 50px;
+            font-family: <?= GTS_CONFIG_ENV['font-bold'] ?>;
         }
 
         .mini-charts:hover {
@@ -280,15 +381,16 @@
             display: flex;
             flex-direction: column;
             justify-content: space-around;
-            border: 2px solid #e0e3e7bf;
-            background: #921818;
+            border: 1px solid #e0e3e7bf;
+            background: #1a1c21;
             padding: 15px 20px;
+            margin: 0 0 10px 10px;
             border-radius: 5px;
             transition: all .25s ease;
             color: white;
             font-size: 17px;
             height: 120px;
-            font-family: '<?= GTS_CONFIG_ENV['font-bold'] ?>' !important;
+            font-family: <?= GTS_CONFIG_ENV['font-bold'] ?>;
             transform: scale(1);
         }
 
@@ -423,8 +525,8 @@
     }
         @media(max-width: 1594px) {
             .chart-dash {
-                height: 200px !important;
-                max-height: 200px !important;
+                height: 250px !important;
+                max-height: 250px !important;
             }
 
             .titulo-dados {

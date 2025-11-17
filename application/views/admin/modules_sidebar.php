@@ -51,7 +51,7 @@ function isActiveSidebar($slug) {
             <?php if ($module->getSequence() < 8 && $module->getStatus() == 1) : ?>
                 <li class="li-sidebar <?= ($this->module && $this->module->isModule($module)) ? 'active ' : '' ?>">
                     <a href="<?= $module->getUrl() ?>">
-                        <div>
+                        <div style="font-weight: 700;">
                             <i class="<?= $module->getFontAwesomeClass() ?>" style="margin-right:10px"></i> <?= $module->getName() ?>
                             <?php if (isset($this->modules_alerts[$module->getController()])) : ?>
                                 <span class="badge bgm-blue pull-right"><?= $this->modules_alerts[$module->getController()] ?></span>
@@ -63,14 +63,14 @@ function isActiveSidebar($slug) {
         <?php endforeach ?>
                 <li class="li-sidebar <?= isActiveSidebar('adicionar-medidas'); ?>">
                 <a href="<?= $baseUrl . 'adm/adicionar-medidas' ?>">
-                        <div> 
+                        <div style="font-weight: 700;">
                             <i class="fas fa-ruler-vertical" style="margin-right:10px"></i> Adicionar Medidas
                         </div>
                     </a>
                 </li>
                 <li class="li-sidebar <?= isActiveSidebar('registrar-venda'); ?>">
                     <a onclick="modalVenda()" style="cursor: pointer;">
-                        <div> 
+                        <div style="font-weight: 700;">
                             <i class="fas fa-ruler-vertical" style="margin-right:10px"></i> Registrar Venda
                         </div>
                     </a>
@@ -78,7 +78,7 @@ function isActiveSidebar($slug) {
                 <?php if ($this->user->hasAccessSistemas()) : ?>
                     <li class="li-sidebar <?= isActiveSidebar('pagamento'); ?>">
                         <a href="<?= $baseUrl . 'adm/pagamento' ?>">
-                            <div> 
+                            <div style="font-weight: 700;">
                             <i class="fa-solid fa-sack-dollar" style="margin-right:10px"></i> Pagamentos
                             </div>
                         </a>
@@ -98,7 +98,7 @@ function isActiveSidebar($slug) {
             <?php endif; ?>
             </div>
             <div id="dados-user" class="" style="text-align: left;">
-                <p style="margin: 0px;color:#fff"><?= $this->user->getName() ?></p>
+                <p style="margin: 0px;color:#fff;font-weight: 700;"><?= $this->user->getName() ?></p>
                 <p style="margin: 0px; color:#fff"><?= $this->user->getEmail() ?></p>
                 <a href="<?= $adminBaseUrl . "edit-user/" . $this->user->getId() ?>" style="color: #fff !important;margin-right:10px;"><i class="fas fa-edit">&nbsp;</i>Editar</a>
                 <a href="<?= $adminBaseUrl . "logout" ?>" style="color: #fff !important;"><i class="zmdi zmdi-time-restore"></i> Sair</a>
@@ -203,6 +203,9 @@ function isActiveSidebar($slug) {
         display: flex;
         flex-direction: row;
 
+    }
+    hr {
+        border-top: 1px solid #e72020 !important;
     }
 
     #img-user {
@@ -343,7 +346,7 @@ function isActiveSidebar($slug) {
     .li-sidebar a {
         border-radius: 10px;
         color: #e8e8e8 !important;
-        background-color:rgb(48, 48, 48) !important;
+        background-color:#121418 !important;
     }
 
     .li-sidebar a:hover {

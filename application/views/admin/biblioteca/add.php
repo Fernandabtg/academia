@@ -464,7 +464,7 @@ function removerExercicio(divId) {
   }
 
   section, .card {
-    background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;
+    background: linear-gradient(278deg, #1f2229, #1f2229);
   }
   .section {
     padding-bottom: 10px;

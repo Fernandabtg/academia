@@ -10,26 +10,6 @@ use Entities\Alunos;
 
 $this->load->helper('form');
 
-$presencasAgrupadas = [];
-if (isset($presencasMes)) {
-    foreach ($presencasMes as $p) {
-        $data = $p->getDateCreated()->format('Y-m-d');
-        $presencasAgrupadas[$data] = true; // Marca que teve presença nesse dia
-    }
-}
-
-// Gera a semana atual (domingo a sábado)
-$hoje = new DateTime();
-$inicioSemana = (clone $hoje)->modify('last sunday');
-
-$diasSemana = [];
-for ($i = 0; $i < 7; $i++) {
-    $data = (clone $inicioSemana)->modify("+$i days")->format('Y-m-d');
-    $diasSemana[] = [
-        'data' => $data,
-        'presente' => isset($presencasAgrupadas[$data])
-    ];
-}
 ?>
 
 <head>
@@ -47,7 +27,7 @@ for ($i = 0; $i < 7; $i++) {
             </a>
             <a type="button" id=logout class="logout100-form-btn" style="width: 30px;" href="<?= $baseUrl . 'aluno'?>">
                 <i class="fa fa-arrow-right icon-exit"></i> 
-            </button>    
+            </a>    
         </div>
             <div class="card" style="background:<?= GTS_CONFIG_ENV['primary_color'] ?>;border-radius: 20px;">
                 <div class="card-header">
@@ -150,9 +130,9 @@ for ($i = 0; $i < 7; $i++) {
                                                             ?>
                                                                 <h4><?= $e->getSeries() ?> x <?= $textoRepeticoes ?></h4> 
                                                             </div>
-                                                            <div class="col-md-2 div-img" style="padding: 0 !important;" onclick="abrirModal('<?= $baseUrl . 'uploads/exercicios/' . $exercicio->getExercicio()->getPicture() ?>')" >
+                                                            <div class="col-md-2 div-img" style="padding: 0 !important;" onclick="abrirModal('<?= $baseUrl . 'uploads/exercicios/' . $e->getExercicio()->getPicture() ?>')">
                                                                 <i class="fa fa-camera" aria-hidden="true"></i>
-                                                                <!-- <img class="img-exerc" loading="lazy" src="<?= $baseUrl . 'uploads/exercicios/' . $exercicio->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;"> -->
+                                                                <!-- <img class="img-exerc" loading="lazy" src="<?= $baseUrl . 'uploads/exercicios/' . $e->getExercicio()->getPicture() ?>" onclick="abrirModal(this.src)" style="cursor: pointer;border-radius: 10px;"> -->
                                                             </div>
                                                         </div>
                                                     </div>

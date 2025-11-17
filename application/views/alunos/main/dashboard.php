@@ -72,18 +72,24 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
     
    
     <div style="width: 100%;padding: 10px;">
+            <?php if (!empty($avisos)): ?>
+                <div class="col-md-5">
+                    <a id="ver-avisos" class="btn btnAlunoAvisos">
+                    <i class="fa-solid fa-triangle-exclamation" style="margin-right: 10px;"></i>
+                        Avisos da Academia</a>
+                </div>
+            <?php endif; ?>
             <div class="col-md-5">
                 <a id="ver-treinos" class="btn btnAlunoTreino">
                 <i class="fa-solid fa-dumbbell" style="margin-right: 10px;"></i>
                     Acessar meu treino</a>
             </div>
-          
-       
             <div class="col-md-5">
-                <a id="ver-medidas" class="btn btnAluno">
+                <a  href="<?= $baseUrl . 'aluno/medidas/' . $object->getId() ?>" id="ver-medidas" class="btn btnAluno">
                 <i class="fa-solid fa-chart-simple" style="margin-right: 10px;"></i>
                     Visualizar medidas</a>
             </div>
+          
             <!-- <div class="div-medidas" style="display: none;">
                 <?php if (!empty($medidas)): ?>
                 <?php
@@ -207,25 +213,15 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                     }
                 }
 
-                // total de presenças no mês
                 $presencasMesCount = count($presencasAgrupadas);
 
-                // meta do mês (exemplo: 16 dias por mês)
                 $metaMes = $diasUteisMes;
                 $percentualMes = min(100, round(($presencasMesCount / $metaMes) * 100));
 
-                // ---------------- SEMANA ----------------
-                $inicioSemana = (clone $hoje)->modify('monday this week')->format('Y-m-d');
-                $fimSemana    = (clone $hoje)->modify('sunday this week')->format('Y-m-d');
+    
 
-                $presencasSemana = array_filter(array_keys($presencasAgrupadas), function ($data) use ($inicioSemana, $fimSemana) {
-                    return $data >= $inicioSemana && $data <= $fimSemana;
-                });
-                $presencasSemanaCount = count($presencasSemana);
-
-                // meta da semana (exemplo: 4 dias)
                 $metaSemana = 5;
-                $percentualSemana = min(100, round(($presencasSemanaCount / $metaSemana) * 100));
+                $percentualSemana = min(100, round(($presencasSemana / $metaSemana) * 100));
                 ?>
 
                
@@ -234,7 +230,7 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                     <!-- Dados Semana -->
                     <div>
                         <p style="margin:0; font-size:14px; color:#bbb;">Esta semana</p>
-                        <h3 style="margin:0;color: #ef4343;"><?= $presencasSemanaCount ?> <?= $presencasSemanaCount == 1 ? 'dia' : 'dias' ?></h3>
+                        <h3 style="margin:0;color: #ef4343;"><?= $presencasSemana ?> <?= $presencasSemana == 1 ? 'dia' : 'dias' ?></h3>
                         <p style="margin:0; font-size:13px; color:#999;">Semana <?= $hoje->format('W'); ?></p>
                         <div class="progress" style="height:8px; margin-top:8px; background:#444;">
                             <div class="progress-bar" role="progressbar" style="width: <?= $percentualSemana ?>%; background:#ef4343;" 
@@ -299,133 +295,47 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         <?php endforeach ?>
     </div>
 </div>
-<!-- Modal de medidas -->
-<div id="medidas-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-    background-color: rgba(0, 0, 0, 0.8); z-index: 9999; display: none; overflow-y: auto;">
-    
-    <div id="medidas-modal-content" style="margin-top: 150px !important; margin: 40px auto; background-color: #1e1e1e; 
-        padding: 30px; border-radius: 10px; color: #f3f3f3;">
-        
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="color: #fff;">Medidas Corporais</h3>
-            <span id="modal-close-medidas" style="cursor: pointer; font-size: 25px;">&times;</span>
+
+<!-- Modal de Avisos -->
+<?php if (!empty($avisos)): ?>
+<div id="aviso-modal">
+    <div id="aviso-modal-content">
+        <div style="display: flex;justify-content: flex-end;">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #b8b8b8; font-size: 50px;margin-right: 30%;"></i>
+            <span id="modal-close-aviso" style="color: #f3f3f3; font-size: 25px;">&times;</span>
         </div>
-
-        <div class="div-medidas">
-        <?php if (!empty($medidas)): ?>
-            <?php
-            function mostrarDiferenca($atual, $anterior) {
-                if ($anterior === null) return ''; // sem comparação
-
-                $diferenca = round($atual - $anterior, 1);
-                if ($diferenca > 0) {
-                    return "<div style='color:green;'>▲ +{$diferenca} cm</div>";
-                } elseif ($diferenca < 0) {
-                    return "<div style='color:red;'>▼ {$diferenca} cm</div>";
-                } else {
-                    return "<div style='color:gray;'>– sem variação</div>";
-                }
-            }
-            function compararLados($atual, $anterior) {
-                if (!$anterior) return ['', ''];
-            
-                [$atualE, $atualD] = explode('/', $atual);
-                [$anteriorE, $anteriorD] = explode('/', $anterior);
-            
-                $difE = round(floatval($atualE) - floatval($anteriorE), 1);
-                $difD = round(floatval($atualD) - floatval($anteriorD), 1);
-            
-                $setaE = $difE > 0 ? "▲ +{$difE}" : ($difE < 0 ? "▼ {$difE}" : "–");
-                $setaD = $difD > 0 ? "▲ +{$difD}" : ($difD < 0 ? "▼ {$difD}" : "–");
-            
-                return [$setaE, $setaD];
-            }
-            ?>
-            <div class="row" style="margin-top: 20px;">
-                <div class="col-md-6" style="margin-left: -20px;">
-                    <div class="body-visual">
-                        <img src="<?= $baseUrl . 'assets/img/corpo.svg'?>" alt="Corpo Humano" class="img-fluid" 
-                             style="width: 120%; margin-left: -20px;">
-                        <div class="label peito">Peito: <?= $ultimaMedida->getPeito() ?> cm
-                        <?= mostrarDiferenca($ultimaMedida->getPeito(), $penultimaMedida->getPeito()) ?></div>
-                        <div class="label cintura">Cintura: <?= $ultimaMedida->getCintura() ?> cm
-                        <?= mostrarDiferenca($ultimaMedida->getCintura(), $penultimaMedida->getCintura()) ?></div>
-                        <div class="label quadril">Quadril: <?= $ultimaMedida->getQuadril() ?> cm
-                        <?= mostrarDiferenca($ultimaMedida->getQuadril(), $penultimaMedida->getQuadril()) ?></div>
-                        <div class="label coxa">Coxa: <?= $ultimaMedida->getCoxa()?> cm <br/>
-                            <?php
-                            $coxaAtual = $ultimaMedida->getCoxa(); 
-                            $coxaAnterior = $penultimaMedida->getCoxa(); 
-                            [$varE, $varD] = compararLados($coxaAtual, $coxaAnterior);
-                            ?>
-                            <span style="color:<?= strpos($varE, '▲') !== false ? 'green' : (strpos($varE, '▼') !== false ? 'red' : 'gray') ?>"><?= $varE ?></span>
-                            <span style="color:<?= strpos($varD, '▲') !== false ? 'green' : (strpos($varD, '▼') !== false ? 'red' : 'gray') ?>">/<?= $varD ?></span>
-                        </div>
-                        <div class="label panturrilha">Panturrilha:  <br/> <?= $ultimaMedida->getPanturilha() ?> cm <br/>
-                            <?php
-                            $coxaAtual = $ultimaMedida->getPanturilha();
-                            $coxaAnterior = $penultimaMedida->getPanturilha(); 
-                            [$varE, $varD] = compararLados($coxaAtual, $coxaAnterior);
-                            ?>
-                            <span style="color:<?= strpos($varE, '▲') !== false ? 'green' : (strpos($varE, '▼') !== false ? 'red' : 'gray') ?>"><?= $varE ?></span>
-                            <span style="color:<?= strpos($varD, '▲') !== false ? 'green' : (strpos($varD, '▼') !== false ? 'red' : 'gray') ?>">/<?= $varD ?></span>
-                        </div>
-                        <div class="label biceps">Bíceps: <?= $ultimaMedida->getBiceps() ?> cm<br/>
-                            <?php
-                            $coxaAtual = $ultimaMedida->getBiceps();
-                            $coxaAnterior = $penultimaMedida->getBiceps(); 
-                            [$varE, $varD] = compararLados($coxaAtual, $coxaAnterior);
-                            ?>
-                            <span style="color:<?= strpos($varE, '▲') !== false ? 'green' : (strpos($varE, '▼') !== false ? 'red' : 'gray') ?>"><?= $varE ?></span>
-                            <span style="color:<?= strpos($varD, '▲') !== false ? 'green' : (strpos($varD, '▼') !== false ? 'red' : 'gray') ?>">/<?= $varD ?></span>
-                        </div>
-                        <div class="label abdomem">Abdômen: <?= $ultimaMedida->getAbdomem() ?> cm
-                        <?= mostrarDiferenca($ultimaMedida->getAbdomem(), $penultimaMedida->getAbdomem()) ?></div>
-                        <div class="label antebraco">Antebraço: <br/><?= $ultimaMedida->getAntebraco() ?> cm <br/>
-                            <?php
-                            $coxaAtual = $ultimaMedida->getAntebraco(); 
-                            $coxaAnterior = $penultimaMedida->getAntebraco();
-                            [$varE, $varD] = compararLados($coxaAtual, $coxaAnterior);
-                            ?>
-                            <span style="color:<?= strpos($varE, '▲') !== false ? 'green' : (strpos($varE, '▼') !== false ? 'red' : 'gray') ?>"><?= $varE ?></span>
-                            <span style="color:<?= strpos($varD, '▲') !== false ? 'green' : (strpos($varD, '▼') !== false ? 'red' : 'gray') ?>">/<?= $varD ?></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="display: flex;">
-                    <div class="col-md-4 div-dados">
-                        <div class="label-dados">Peso: <?= $ultimaMedida->getPeso() ?> kg</div>
-                    </div>
-                    <div class="col-md-4 div-dados">
-                        <div class="label-dados">Altura: <?= $ultimaMedida->getAltura() ?> cm</div>
-                    </div>
-                </div>
-                <div class="col-md-12 div-dados" style="margin-top: 20px;width: 95%;">
-                    <div class="label-dados">IMC: <?= $ultimaMedida->getIMC() ?> </div>
-                </div>
-                <?php
-                    $altura = floatval(str_replace(',', '.', $ultimaMedida->getAltura())) / 100; // altura em metros
-                    $pesoMinimo = number_format(18.5 * ($altura * $altura), 2, ',', '.');
-                    $pesoMaximo = number_format(24.9 * ($altura * $altura), 2, ',', '.');
-                ?>
-                <div class="col-md-12 div-dados" style="margin-top: 20px;width: 95%;">
-                    <div class="label-dados">
-                        Faixa de Peso Ideal: <?= $pesoMinimo ?> kg a <?= $pesoMaximo ?> kg
-                    </div>
-                </div>
-            </div>
-        <?php else: ?>
-            <div class="col-md-12 div-dados" style="margin-top: 20px;width: 95%;">
-                <div class="label-dados">Nenhuma medida cadastrada</div>
-            </div>
-        <?php endif; ?>
-        </div>
+        <h3 style="color: #f21919;">AVISOS IMPORTANTES</h3>
+            <h4 style="color: #fff;margin-top: 20px;">
+                <?php foreach ($avisos as $index => $aviso): ?>
+                    <?= $aviso->getMensagem() ?>
+                    <?php if ($index < count($avisos) - 1): ?>
+                        <hr style="border: 0; border-top: 1px solid #555; margin: 10px 0;">
+                    <?php endif; ?>
+                <?php endforeach ?>
+            </h4>
     </div>
 </div>
-
-
+<?php endif; ?>
 <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const modal = document.getElementById("aviso-modal");
+        const closeBtn = document.getElementById("modal-close-aviso");
+
+        // Exibir assim que a página carregar
+        modal.style.display = "flex";
+
+        // Fechar no clique do X
+        closeBtn.onclick = function() {
+            modal.style.display = "none";
+        };
+
+        // Fechar clicando fora do conteúdo
+        window.onclick = function(e) {
+            if (e.target === modal) {
+                modal.style.display = "none";
+            }
+        };
+    });
 
     const profileWrapper = document.getElementById("profile-display");
     const modal = document.getElementById("profile-modal");
@@ -462,15 +372,6 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         treinoModal.style.display = "none";
     });
     
-      // Abrir o modal
-      MedidasWrapper.addEventListener("click", () => {
-    medidasModal.style.display = "flex";
-    });
-
-    // Fechar o modal
-    modalCloseMedidas.addEventListener("click", () => {
-        medidasModal.style.display = "none";
-    });
 
 
     // Atualiza imagem e mostra botão salvar
@@ -531,6 +432,13 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
      
     });
 
+    const idWrapperAviso = document.getElementById("ver-avisos");
+    const modalAviso = document.getElementById("aviso-modal");
+
+    idWrapperAviso.addEventListener("click" , () => {
+        modalAviso.style.display = "flex";
+     
+    });
   
 </script>
 
@@ -620,6 +528,17 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
     }
     .btnAlunoTreino {
         background: linear-gradient(80deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b) !important;
+        color: #fff;
+        padding: 15px 30px;
+        border-radius: 10px;
+        font-size: 16px;
+        width: 100%;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-align: left;
+    }
+    .btnAlunoAvisos {
+        background: linear-gradient(278deg, #434751, #1f2229);
         color: #fff;
         padding: 15px 30px;
         border-radius: 10px;
@@ -1238,7 +1157,8 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         overflow: hidden;
     }
 
-  #profile-modal, #treino-modal, #medidas-modal {
+  #profile-modal, #treino-modal, 
+  #medidas-modal, #aviso-modal {
     display: none;
     position: fixed;
     top: 0; left: 0;
@@ -1248,7 +1168,8 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
     align-items: center;
   }
 
-  #profile-modal-content, #treino-modal-content, #medidas-modal-content {
+  #profile-modal-content, #treino-modal-content, 
+  #medidas-modal-content, #aviso-modal-content {
     background: <?= GTS_CONFIG_ENV['primary_color'] ?>;
     padding: 20px;
     border-radius: 8px;

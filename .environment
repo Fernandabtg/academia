@@ -10,20 +10,21 @@ char_set = utf8
 
 protocol = http
 
-primary_color = "#cc2d2d"
-secondary_color = "#3f3f3f"
+primary_color = "#1a1c21"
+secondary_color = "#ec2e2d"
+tertiary_color = "#1a1c21"
 
 project_name = "Vibe"
 
-logo_img = "assets/img/logo.png"
-logo_email = "assets/img/logo.png"
+logo_img = "assets/img/eclipse1.png"
+logo_email = "assets/img/eclipse1.png"
 favicon = "assets/img/fav.png"
-logo_colorida = "assets/img/logo.png"
-logo_cinza = "assets/img/logo.png"
+logo_colorida = "assets/img/eclipse1.png"
+logo_cinza = "assets/img/eclipse1.png"
 
 
-font-roman = "roboto"
-font-bold = "roboto"
+font-roman = "sans-serif"
+font-bold = "sans-serif"
 
 iframe_user = 123
 iframe_token = 123

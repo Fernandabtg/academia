@@ -66,6 +66,7 @@ $route['aluno/logout']                                          = 'Aluno/Main/do
 
 
 $route['aluno/treino/(:any)']                                   = 'Aluno/Main/verTreino/$1';
+$route['aluno/medidas/(:any)']                                  = 'Aluno/Main/verMedidas/$1';
 $route['aluno/registrar-presenca/(:any)']                       = 'Aluno/Main/registrarPresenca/$1';
 
 $route['portal']                                                = 'Portal/Main/index';

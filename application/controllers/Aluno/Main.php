@@ -77,24 +77,20 @@ class Main extends MY_Aluno
    
         $medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(
             ['aluno' => $this->user, 'status' => \Entities\Base::ACTIVED],
-            ['date_created' => 'DESC'],
-            2);
+            ['date_created' => 'DESC']
+        );
         
-        $ultimaMedida = $medidas[0] ?? null;
-        $penultimaMedida = $medidas[1] ?? null;
-        
-        $this->data['ultimaMedida'] = $ultimaMedida;
-        $this->data['penultimaMedida'] = $penultimaMedida;
-
-        $this->data['pagamento'] = $pagamentos;
         $this->data['medidas'] = $medidas;
+        $this->data['pagamento'] = $pagamentos;
         $this->data['treinos'] = $treinos;
         $this->data['object'] = $this->user;
 
         $aluno = $this->doctrine->em->find('Entities\Alunos', $this->user->getId());
         $inicioMes = (new DateTime('first day of this month'))->setTime(0, 0);
         $fimMes = (new DateTime('last day of this month'))->setTime(23, 59);
+        $hoje = new \DateTime(); 
 
+           // ---------------- MES ----------------
         $presencas = $this->doctrine->em->getRepository('Entities\Presenca')->createQueryBuilder('p')
             ->where('p.aluno = :aluno')
             ->andWhere('p.date_created BETWEEN :inicio AND :fim')
@@ -105,6 +101,42 @@ class Main extends MY_Aluno
             ->getResult();
 
         $this->data['presencasMes'] = $presencas;
+
+        // ---------------- SEMANA ----------------
+        $inicioSemanaObj = (clone $hoje)->modify('monday this week');
+        $fimSemanaObj    = (clone $hoje)->modify('sunday this week');
+
+        $inicioSemana = $inicioSemanaObj->format('Y-m-d 00:00:00');
+        $fimSemana    = $fimSemanaObj->format('Y-m-d 23:59:59');
+
+        // Buscar presenças da semana diretamente no banco
+        $presencasSemana = $this->doctrine->em->getRepository('Entities\Presenca')
+            ->createQueryBuilder('p')
+            ->where('p.aluno = :aluno')
+            ->andWhere('p.date_created BETWEEN :inicio AND :fim')
+            ->setParameter('aluno', $aluno)
+            ->setParameter('inicio', $inicioSemana)
+            ->setParameter('fim', $fimSemana)
+            ->getQuery()
+            ->getResult();
+
+        // Agrupar por data
+        $presencasSemanaAgrupadas = [];
+        foreach ($presencasSemana as $p) {
+            $data = $p->getDateCreated()->format('Y-m-d');
+            $presencasSemanaAgrupadas[$data] = true;
+        }
+
+        $presencasSemanaCount = count($presencasSemanaAgrupadas);
+
+        $this->data['presencasSemana'] = $presencasSemanaCount;
+
+        // Meta da semana (ex: 5 dias)
+        $metaSemana = 5;
+        $percentualSemana = min(100, round(($presencasSemanaCount / $metaSemana) * 100));
+
+        $avisos = $this->doctrine->em->getRepository('Entities\Avisos')->findBy(["status" => \Entities\Base::ACTIVED]);
+        $this->data['avisos'] = $avisos;
 
         $this->render('dashboard');
         }
@@ -187,6 +219,7 @@ class Main extends MY_Aluno
         $aluno = $this->doctrine->em->find('Entities\Alunos', $this->user->getId());
         $inicioMes = (new DateTime('first day of this month'))->setTime(0, 0);
         $fimMes = (new DateTime('last day of this month'))->setTime(23, 59);
+        $hoje = new \DateTime(); 
 
         $presencas = $this->doctrine->em->getRepository('Entities\Presenca')->createQueryBuilder('p')
         ->where('p.aluno = :aluno')
@@ -199,8 +232,58 @@ class Main extends MY_Aluno
 
         $this->data['presencasMes'] = $presencas;
 
+           // ---------------- SEMANA ----------------
+           $hoje = new DateTime();
+           $inicioSemana = (clone $hoje)->modify('last sunday')->setTime(0, 0, 0);
+           $fimSemana    = (clone $inicioSemana)->modify('+6 days')->setTime(23, 59, 59);
+           
+           // Busca presenças do intervalo semanal diretamente
+           $presencasSemana = $this->doctrine->em->getRepository('Entities\Presenca')
+               ->createQueryBuilder('p')
+               ->where('p.aluno = :aluno')
+               ->andWhere('p.date_created BETWEEN :inicio AND :fim')
+               ->setParameter('aluno', $aluno)
+               ->setParameter('inicio', $inicioSemana)
+               ->setParameter('fim', $fimSemana)
+               ->getQuery()
+               ->getResult();
+           
+           // 3️⃣ Mescla presenças da semana no array principal
+           foreach ($presencasSemana as $p) {
+               $data = $p->getDateCreated()->format('Y-m-d');
+               $presencasAgrupadas[$data] = true;
+           }
+           
+           // 4️⃣ Gera os dias da semana
+           $diasSemana = [];
+           for ($i = 0; $i < 7; $i++) {
+               $data = (clone $inicioSemana)->modify("+$i days")->format('Y-m-d');
+               $diasSemana[] = [
+                   'data' => $data,
+                   'presente' => isset($presencasAgrupadas[$data])
+               ];
+           }
+   
+           $this->data['diasSemana'] = $diasSemana;
+
         $this->render('ver-treino');
     }
+
+    public function verMedidas($id)
+    {
+        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
+       
+        $medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(
+            ['aluno' => $aluno, 'status' => \Entities\Base::ACTIVED],
+            ['date_created' => 'ASC']
+        );
+        
+        $this->data['medidas'] = $medidas;	
+        $this->data['aluno'] = $aluno;
+
+        $this->render('ver-medida');
+    }
+
 
     public function registrarPresenca($id)
     {

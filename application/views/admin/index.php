@@ -161,7 +161,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
         <script src="<?=$baseUrl?>assets/js/admin/select2/select2.min.js"></script>
         <script src="<?=$baseUrl?>assets/vendor/summernote/dist/summernote-updated.min.js"></script>
         <script src="<?=$baseUrl?>assets/js/admin/tinymce/js/tinymce/tinymce.min.js"></script>
-
+        
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
         <script src="<?=$baseUrl?>assets/js/admin/app.min.js?<?php echo filemtime('assets/js/admin/app.min.js'); ?>"></script>
     </body>
