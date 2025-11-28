@@ -98,8 +98,13 @@
                                 <td><a href="<?=$baseUrl . 'adm/aluno/visualizar/' . $object->getId()?>">
                                 <?php
                                     if ($object->getPagamento()) {
-                                        $pagamentos = iterator_to_array($object->getPagamento());
+                                        $pagamento = iterator_to_array($object->getPagamento());
                                         
+                                        
+                                        $pagamentos = array_filter($pagamento, function ($pg) {
+                                            return empty($pg->getProduto());
+                                        });
+
                                          if (!empty($pagamentos)) {
                                             usort($pagamentos, function($a, $b) {
                                                 return $b->getDateCreated()->getTimestamp() - $a->getDateCreated()->getTimestamp(); 

@@ -184,6 +184,19 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                     <?php else: ?>
                         <div>Não há pagamentos registrados.</div>
                     <?php endif; ?>
+                    <hr>
+                    <?php 
+                    $exibiuTitulo = false; ?>
+                    <?php foreach ($object->getPagamento() as $p) : ?>
+                        <?php if ($p->getProduto() != '' && $p->getPago() == false): ?>
+                          <?php if (!$exibiuTitulo): ?>
+                                            <h5 style="color: #909090;">Produtos pendentes de pagamento:</h5>
+                                <?php $exibiuTitulo = true;
+                                    endif;
+                                ?>
+                            <h5 style="color: #909090;"><?= $p->getProduto() ?> - <?= $p->getFormaPagamento() ?></h5>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                 </div>
                 <i class="fa-solid fa-money-check-dollar"
                     style="position: absolute; top: 20px; right: 20px; color: #9d9d9d; font-size: 20px;"></i>

@@ -18,7 +18,7 @@ class Main extends MY_Aluno
         } else {
 
             $treinos = $this->doctrine->em->getRepository('Entities\Treino')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
-			$pagamentos = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
+			$pagamentos = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['produto' => '', 'aluno' => $this->user, "status" => \Entities\Base::ACTIVED]);
 			
 			$medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(
 				['aluno' => $this->user, 'status' => \Entities\Base::ACTIVED],

@@ -25,7 +25,7 @@ class Main extends MY_Admin
 			$hoje = new \DateTime();
 			$cincoMesesAtras = (new \DateTime())->modify('-5 months');
 
-			$alunos = $this->doctrine->em->getRepository('Entities\Alunos')
+			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')
 				->createQueryBuilder('a')
 				->where('a.date_created BETWEEN :inicio AND :fim')
 				->setParameter('inicio', $cincoMesesAtras)
@@ -40,7 +40,7 @@ class Main extends MY_Admin
 					$dadosMes[$mes] = 0;
 				}
 				
-				foreach ($alunos as $a) {
+				foreach ($aluno as $a) {
 					$mes = $a->getDateCreated()->format('m/y');
 					if (isset($dadosMes[$mes])) {
 						$dadosMes[$mes]++;
@@ -102,22 +102,24 @@ class Main extends MY_Admin
 			foreach ($alunos as $aluno) {
 				$pagamentos = iterator_to_array($aluno->getPagamento()); // collection -> array
 				foreach ($pagamentos as $p) {
-					$date = $p->getDateCreated(); // DateTime
-					if (! $date instanceof \DateTimeInterface) continue;
+					if ($p->getProduto() == '') {
+						$date = $p->getDateCreated(); // DateTime
+						if (! $date instanceof \DateTimeInterface) continue;
 
-					$key = $date->format('Y-m');
-					if (! array_key_exists($key, $months)) continue; // fora da janela
+						$key = $date->format('Y-m');
+						if (! array_key_exists($key, $months)) continue; // fora da janela
 
-					// preferir campo de valor se existir
-					$valor = 0.0;
-					if (method_exists($p, 'getValor') && $p->getValor() !== null) {
-						$valor = (float) $p->getValor();
-					} else {
-						$tipo = trim(mb_strtolower((string)$p->getTipoPagamento()));
-						$valor = $priceMap[$tipo] ?? 0;
+						// preferir campo de valor se existir
+						$valor = 0.0;
+						if (method_exists($p, 'getValor') && $p->getValor() !== null) {
+							$valor = (float) $p->getValor();
+						} else {
+							$tipo = trim(mb_strtolower((string)$p->getTipoPagamento()));
+							$valor = $priceMap[$tipo] ?? 0;
+						}
+
+						$months[$key] += $valor;
 					}
-
-					$months[$key] += $valor;
 				}
 			}
 
@@ -139,20 +141,24 @@ class Main extends MY_Admin
 		
 			foreach ($alunos as $aluno) {
 				// Pagamento pendente
-				$pagamentos = iterator_to_array($aluno->getPagamento());
-				if (!empty($pagamentos)) {
-					usort($pagamentos, function ($a, $b) {
-						return $b->getDateCreated()->getTimestamp() - $a->getDateCreated()->getTimestamp();
-					});
-					$ultimoPagamento = $pagamentos[0];
-					$diff = (new DateTime())->diff($ultimoPagamento->getDateCreated());
-					if ($diff->m >= 1 || $diff->y > 0) {
+				$pagamento = iterator_to_array($aluno->getPagamento());
+				
+				$pagamentos = array_filter($pagamento, function ($pg) {
+					return empty($pg->getProduto());
+				});
+					if (!empty($pagamentos)) {
+						usort($pagamentos, function ($a, $b) {
+							return $b->getDateCreated()->getTimestamp() - $a->getDateCreated()->getTimestamp();
+						});
+						$ultimoPagamento = $pagamentos[0];
+						$diff = (new DateTime())->diff($ultimoPagamento->getDateCreated());
+						if ($diff->m >= 1 || $diff->y > 0) {
+							$pendentesPagamento++;
+						}
+					} else {
 						$pendentesPagamento++;
 					}
-				} else {
-					$pendentesPagamento++;
-				}
-		
+				
 				// Medidas pendentes
 				$medidas = iterator_to_array($aluno->getMedidas());
 				if (!empty($medidas)) {
@@ -192,8 +198,11 @@ class Main extends MY_Admin
 			$now = new DateTime();
 
 			foreach ($alunos as $aluno) {
-				$pagamentos = iterator_to_array($aluno->getPagamento());
+				$pagamento = iterator_to_array($aluno->getPagamento());
 
+				$pagamentos = array_filter($pagamento, function ($pg) {
+					return empty($pg->getProduto());
+				});
 				if (!empty($pagamentos)) {
 					usort($pagamentos, function ($a, $b) {
 						return $b->getDateCreated()->getTimestamp() - $a->getDateCreated()->getTimestamp();
@@ -1288,12 +1297,16 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 
 		$qbAtual = $this->doctrine->em->getRepository('Entities\Pagamento')
 			->createQueryBuilder('p');
+			
 
 		$qbAtual->where('p.date_created BETWEEN :inicioMesAtual AND :fimMesAtual')
 			->andWhere('p.aluno IS NOT NULL') 
+			->andWhere('(p.produto IS NULL OR p.produto = :vazio)')
 			->setParameter('inicioMesAtual', $inicioMesAtual)
 			->setParameter('fimMesAtual', $fimMesAtual)
+			->setParameter('vazio', '')
 			->orderBy('p.date_created', 'DESC');
+	
 
 		$pagamentosMesAtual = $qbAtual->getQuery()->getResult();
 
@@ -1302,8 +1315,10 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 
 		$qbAnterior->where('p.date_created BETWEEN :inicioMesAnterior AND :fimMesAnterior')
 			->andWhere('p.aluno IS NOT NULL') 
+			->andWhere('(p.produto IS NULL OR p.produto = :vazio)')
 			->setParameter('inicioMesAnterior', $inicioMesAnterior)
 			->setParameter('fimMesAnterior', $fimMesAnterior)
+			->setParameter('vazio', '')
 			->orderBy('p.date_created', 'DESC');
 
 		$pagamentosMesAnterior = $qbAnterior->getQuery()->getResult();
@@ -1321,10 +1336,12 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 			->where('p.date_created = (
 				SELECT MAX(p2.date_created) 
 				FROM Entities\Pagamento p2 
-				WHERE p2.aluno = a.id
+				WHERE p2.aluno = a
 			)')
 			->andWhere('p.date_created < :limite')
+			->andWhere('(p.produto IS NULL OR p.produto = :vazio)')
 			->setParameter('limite', $limite)
+			->setParameter('vazio', '')
 			->orderBy('p.date_created', 'ASC');
 
 		$pagamentosPendentes = $qb->getQuery()->getResult();
