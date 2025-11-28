@@ -18,8 +18,15 @@
           <h4 style="margin-left: 50px;color: #fff;">Definições</h4>
           <p style="margin-left: 50px;color: #fff;">Preencha o treino, medidas e informações de pagamento do aluno.</p>
         </div>
-        <div class="col-md-7" style="margin-left: 7%;">
-          <div class="col-md-12">
+        <div class="col-md-7">
+          <div>  
+            <div class="col-md-12 div-profile">
+              <div class="profile-wrapper" id="profile-display" style="background-image: url('<?= base_url() . $object->getPicture() ?: '' ?>')">
+                  <?php if (!$object->getPicture()): ?>
+                      <i class="fas fa-user" style="font-size: 78px;"></i>
+                  <?php endif; ?>
+              </div>
+            </div>
             <div class="col-md-12">
               <div class="form-group fg-line">
                 <label for="name">Nome</label>
@@ -29,7 +36,7 @@
             <div class="col-md-6">
               <div class="form-group fg-line">
                 <label for="email">CPF </label>
-                <input type="cpf" class="form-control input-sm" required id="cpf" <?= getRetryInput('cpf') ?> name="cpf" value="<?= $object->getCpf() ?>">
+                <input type="cpf" class="form-control input-sm" id="cpf" <?= getRetryInput('cpf') ?> name="cpf" value="<?= $object->getCpf() ?>">
               </div>
             </div>
             <div class="col-md-6">
@@ -38,8 +45,13 @@
                   <input type="dtNascimento" class="form-control input-sm data_nascimento dataAjustada date-picker somenteNumeros" required id="dtNascimento" <?= getRetryInput('dtNascimento') ?> name="dtNascimento" value="<?= $object->getDtNascimento() ?>">
                 </div>
             </div>
-        
-            <div class="col-md-12">
+            <div class="col-md-6">
+                <div class="form-group fg-line">
+                  <label for="bio">Whatsapp</label>
+                  <input type="telefone" class="form-control input-sm somenteNumeros telefone" id="telefone" <?= getRetryInput('telefone') ?> name="telefone" value="<?= $object->getNumero() ?>">
+                </div>
+            </div>
+            <div class="col-md-6">
               <div class="form-group">
                 <div class="toggle-switch">
                   <label for="status" class="ts-label">Status</label>
@@ -50,8 +62,8 @@
             </div>
               
             <div class="col-md-12 div-btns" style="padding-top: 0 !important;justify-content: space-around !important;">
-                <button type="button" onclick="remover(<?=$object->getId()?>)" class="btn btnAdd m-t-10">Remover Aluno</button>
-                <button type="submit" class="btn btn-sync m-t-10">Editar Aluno</button>
+                <button type="button" onclick="remover(<?=$object->getId()?>)" class="btn btnRem m-t-10">Remover Aluno</button>
+                <button type="submit" class="btn btnAdd m-t-10">Editar Aluno</button>
             </div>
             </div>
         </div>
@@ -495,17 +507,43 @@ function isValidCPF(cpf) {
     return false;
   }
 
-  // Intercepta o envio do formulário
+  function isValidPhone(phoneStr) {
+    const regex = /^\(\d{2}\)\d{5}-\d{4}$/;
+    return regex.test(phoneStr);
+  }
+
+  function isCpfOrPhoneFilled(cpf, telefone) {
+    return (cpf.trim() !== '' || telefone.trim() !== '');
+  }
+
+
   document.querySelector('form').addEventListener('submit', function (e) {
     const cpfInput = document.getElementById('cpf');
     const dtNascimentoInput = document.getElementById('dtNascimento');
+    const telefoneInput = document.getElementById('telefone');
 
     const cpfValido = isValidCPF(cpfInput.value);
     const dataValida = isValidDate(dtNascimentoInput.value);
+    const telefoneValida = isValidPhone(telefoneInput.value);
+    const cpfOuTelefone = isCpfOrPhoneFilled(cpfInput.value, telefoneInput.value);
 
-    if (!cpfValido) {
+    if (!cpfOuTelefone) {
+        notify("Preencha o CPF ou o Whatsapp.");
+        cpfInput.focus();
+        e.preventDefault();
+        return false;
+    }
+
+    if (cpfInput.value.trim() !== '' && !cpfValido) {
       notify('CPF inválido!');
       cpfInput.focus();
+      e.preventDefault();
+      return false;
+    }
+
+    if (telefoneInput.value.trim() !== '' && !telefoneValida) {
+      notify('Telefone inválido!');
+      telefoneInput.focus();
       e.preventDefault();
       return false;
     }
@@ -609,6 +647,27 @@ a {
   form {
     margin: 0px 150px 0px 30px;
   }
+  .div-profile {
+    justify-content: center;
+    display: flex;
+    padding: 10px;
+  }
+  .profile-wrapper {
+        border: 1px solid #fff;
+        width: 170px;
+        height: 170px;
+        border-radius: 50%;
+        background-color: #eee;
+        background-size: cover;
+        background-position: center;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: #999;
+        overflow: hidden;
+    }
 
   .bootstrap-select {
     height: 20px;
@@ -666,6 +725,16 @@ a {
     color: #FFFFFF !important;
   }
 
+  .btnRem {
+    font-size: 18px;
+    background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?> !important;
+    color: #fff !important;
+  }
+
+  .btnRem:hover {
+    background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?> !important;
+    color: #FFFFFF !important;
+  }
   #header-mobile {
     display: none;
   }

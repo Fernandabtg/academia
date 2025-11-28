@@ -33,6 +33,11 @@ class Pagamento extends Base
      */
     private $produto = "";
 
+        /**
+     * @Column(type="boolean", nullable=true)
+     */
+    private $pago = false;
+
     public function __construct()
     {
         parent::__construct();
@@ -75,6 +80,17 @@ class Pagamento extends Base
     }
 
     
+    public function setPago($pago)
+    {
+        $this->pago = $pago;
+
+        return $this;
+    }
+    public function getPago()
+    {
+        return $this->pago;
+    }
+
     public function setProduto($produto)
     {
         $this->produto = $produto;

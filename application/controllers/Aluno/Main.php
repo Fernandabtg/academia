@@ -145,42 +145,65 @@ class Main extends MY_Aluno
 
     public function do_login()
     {
-       // die(var_dump('test'));
-        // if ($this->user)
-        //     $this->redirect();
-
-        if (!$this->isPostRequest())
+        if (!$this->isPostRequest()) {
             $this->redirect();
-
-        $cpf = $this->input->post('cpf');
+        }
+    
+        $cpf = $this->input->post('cpf');               // opcional
+        $telefone = $this->input->post('telefone');     // opcional
         $dtNascimento = $this->input->post('dtNascimento');
-
-        if (empty($cpf) || empty($dtNascimento)) {
-            $this->setMessage("Informe cpf e data de nascimento.", "error", false);
+    
+        // Verifica se preencheu data de nascimento
+        if (empty($dtNascimento)) {
+            $this->setMessage("Informe a data de nascimento.", "error", false);
             $this->redirect();
         }
-
-        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['status' => Entities\Base::ACTIVED, 'cpf' => $cpf]);
-
-        if (!$aluno || $aluno == null) {
-            $this->data['mensagem'] =  "Login incorreto. Por favor verifique seu login e tente novamente";
+    
+        // Verifica se veio CPF ou WhatsApp
+        if (empty($cpf) && empty($telefone)) {
+            $this->setMessage("Informe CPF ou WhatsApp para entrar.", "error", false);
+            $this->redirect();
+        }
+     
+        
+        if (!empty($cpf)) {
+            $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy([
+                'status' => Entities\Base::ACTIVED,
+                'cpf'    => $cpf
+            ]);
+        } else {
+            $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy([
+                'status'   => Entities\Base::ACTIVED,
+                'numero' => $telefone
+            ]);
+        }
+        
+        // Aluno não encontrado
+        if (!$aluno) {
+            $this->data['mensagem'] = "Login incorreto. Por favor verifique seu login e tente novamente.";
             return $this->render();
         }
-
+    
+        // Valida data de nascimento
         if ($aluno->getDtNascimento() != $dtNascimento) {
-            $this->data['mensagem'] =  "Data de Nascimento incorreta, por favor verifique e tente novamente.";
+            $this->data['mensagem'] = "Data de nascimento incorreta. Por favor verifique e tente novamente.";
             return $this->render();
         }
-
+    
+        // Verifica se ativo
         if (!$aluno->isActive()) {
-            $this->data['mensagem'] =  "Usuário inativo, entre em contato com a administração do sistema.";
+            $this->data['mensagem'] = "Usuário inativo. Entre em contato com a administração do sistema.";
             return $this->render();
         }
-
-        $this->login($cpf, $dtNascimento);
-
+    
+        // Login baseado na chave usada
+        $loginKey = !empty($cpf) ? $cpf : $telefone;
+    
+        $this->login($loginKey, $dtNascimento);
+    
         $this->redirect();
     }
+    
 
     public function do_logout()
     {

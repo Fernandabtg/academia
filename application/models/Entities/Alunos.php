@@ -33,6 +33,11 @@ class Alunos extends Base
      */
     private $dtNascimento = "";
 
+    /**
+     * @Column(type="text" , nullable=false)
+     */
+    private $numero = "";
+
      /**
      * @OneToMany(targetEntity="Entities\Treino", mappedBy="aluno")
      */
@@ -156,10 +161,24 @@ class Alunos extends Base
 
         return $this;
     }
+
     public function getTreino()
     {
         return $this->treino;
     }
+    
+    public function getNumero()
+    {
+        return $this->numero;
+    }
+
+    public function setNumero($numero)
+    {
+        $this->numero = $numero;
+
+        return $this;
+    }
+ 
 
     public function setMedidas($medidas)
     {

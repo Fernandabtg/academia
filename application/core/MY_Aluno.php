@@ -58,35 +58,48 @@ class MY_Aluno extends CI_Controller {
 		return;
 	}
 
-	protected function login($cpf = null, $dtNascimento = null){
-
-		
-		$this->user = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['cpf' => $cpf, 'status' => \Entities\Base::ACTIVED]);
-		
-		if(empty($this->user))
-		{
-			$this->setMessage("Cpf incorreto. Por favor verifique seu cpf e tente novamente.", "danger", false);
-			return;
-		}
-
-		if($this->user->getDtNascimento() != $dtNascimento)
-		{
-			$this->setMessage("Senha incorreta, por favor verifique sua senha e tente novamente.", "danger", false);
-			return;
-		}
-
-		if(!$this->user->isActive())
-		{
-			$this->setMessage("Usuário inativo, entre em contato com a administração do site.", "danger", false);
-			return;
-		}
-
+	protected function login($loginKey = null, $dtNascimento = null)
+	{
+		// Normaliza telefone (caso seja telefone)
 	
+		// Primeiro tenta achar pelo CPF
+		$this->user = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy([
+			'cpf' => $loginKey,
+			'status' => \Entities\Base::ACTIVED
+		]);
+	
+		// Se não encontrou, tenta achar pelo telefone sem máscara
+		if (empty($this->user)) {
+			$this->user = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy([
+				'numero' => $loginKey,
+				'status'   => \Entities\Base::ACTIVED
+			]);
+		}
+	
+	
+		// Se mesmo assim não encontrou
+		if (empty($this->user)) {
+			$this->setMessage("Login incorreto. Verifique seus dados e tente novamente.", "danger", false);
+			return;
+		}
+	
+		// Valida data de nascimento
+		if ($this->user->getDtNascimento() != $dtNascimento) {
+			$this->setMessage("Data de nascimento incorreta. Tente novamente.", "danger", false);
+			return;
+		}
+	
+		// Verifica se ativo
+		if (!$this->user->isActive()) {
+			$this->setMessage("Usuário inativo, entre em contato com a administração.", "danger", false);
+			return;
+		}
+	
+		// Login OK
 		$this->session->set_userdata('aluno_user_id', $this->user->getId());
-
 		$this->setMessage("Login efetuado com sucesso.");
 	}
-
+	
 	protected function render($view = false, $clearPath = false){
 
 		if($clearPath){

@@ -14,7 +14,7 @@
         <link href="<?=$baseUrl?>assets/css/admin/app_1.min.css" rel="stylesheet">
         <link href="<?=$baseUrl?>assets/css/admin/app_2.min.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/jquery-growl/1.3.6/jquery.growl.min.css" rel="stylesheet" />
-
+       
         <link rel="apple-touch-icon" sizes="48x48" href="<?=$baseUrl.GTS_CONFIG_ENV['favicon']?>">
         <link rel="apple-touch-icon" sizes="70x70" href="<?=$baseUrl.GTS_CONFIG_ENV['favicon']?>">
         <link rel="apple-touch-icon" sizes="72x72" href="<?=$baseUrl.GTS_CONFIG_ENV['favicon']?>">
@@ -66,9 +66,24 @@
                         <h3 style="color: #edece9;font-weight: 600;text-align: center;font-family: sans-serif;"> Acessar meu treino </h3>
                         <h4 style="color: #9b9b9b; text-align: center;margin-bottom: 23px;"> Entre com os seus dados para continuar</h4>
 
-                       
-                        <div class="wrap-input100 validate-input m-b-16">
-                            <input class="input100 cpf" id="cpf" type="cpf" name="cpf" required placeholder="CPF">
+                        <div style="margin-bottom: 15px;">
+                            <label style="color: #fff;">
+                                <input type="radio" name="tipo_contato" value="cpf" checked>
+                                CPF
+                            </label>
+
+                            <label style="margin-left: 20px;color: #fff;">
+                                <input type="radio" name="tipo_contato" value="whatsapp">
+                                WhatsApp
+                            </label>
+                        </div>
+
+                        <div id="campo-cpf" class="wrap-input100 validate-input m-b-16">
+                            <input class="input100 cpf" id="cpf" type="cpf" name="cpf" placeholder="CPF">
+                            <span class="focus-input100"></span>
+                        </div>
+                        <div id="campo-telefone" class="wrap-input100 validate-input m-b-16" style="display: none;">
+                            <input class="input100 telefone somenteNumeros" id="telefone" type="telefone" name="telefone" placeholder="Whatsapp">
                             <span class="focus-input100"></span>
                         </div>
                         <div class="wrap-input100 validate-input m-b-16">
@@ -78,7 +93,7 @@
 
 
                         <div class="container-login100-form-btn">
-                            <button class="login100-form-btn" style="background: linear-gradient(80deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b);transition: transform 0.2s, box-shadow 0.2s;font-size: 20px;font-weight: bold;">
+                            <button class="login100-form-btn" id="submitForm" style="background: linear-gradient(80deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b);transition: transform 0.2s, box-shadow 0.2s;font-size: 20px;font-weight: bold;">
                             <i class="fa-solid fa-share"></i>
                                 Acessar
                             </button>
@@ -97,6 +112,8 @@
 <script src="<?= $baseUrl ?>assets/vendor/bower_components/Waves/dist/waves.min.js"></script>
 <script src="<?= $baseUrl ?>assets/vendor/bower_components/jquery-validation/dist/jquery.validate.min.js"></script>
 
+<script src="<?= $baseUrl ?>assets/js/admin/app.min.js"></script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-bootgrid/1.3.1/jquery.bootgrid.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-notify/0.2.0/js/bootstrap-notify.min.js"></script>
@@ -105,12 +122,64 @@
     <script src="<?= $baseUrl ?>assets/vendor/bower_components/jquery-placeholder/jquery.placeholder.min.js"></script>
 <![endif]-->
 
-<script src="<?= $baseUrl ?>assets/js/admin/app.min.js"></script>
 
 
     </body>
 </html>
+<script>
+     $(".telefone").mask("(99)99999-9999");
 
+    $('input[name="tipo_contato"]').on('change', function () {
+        let tipo = $(this).val();
+
+        if (tipo === 'cpf') {
+            $('#campo-cpf').show();
+            $('#campo-telefone').hide();
+            $('#telefone').val(''); // limpa telefone
+        } else {
+            $('#campo-cpf').hide();
+            $('#campo-telefone').show();
+            $('#cpf').val(''); // limpa cpf
+        }
+    });
+
+    $('#submitForm').on('click', function (e) {
+        let tipo = $('input[name="tipo_contato"]:checked').val();
+        let cpf = $('#cpf').val();
+        let telefone = $('#telefone').val();
+        let dataNascimento = $('#dtNascimento').val();
+
+        // validar CPF
+        if (tipo === 'cpf') {
+            if (cpf === '') {
+                notify("Por favor, preencha o CPF.");
+                e.preventDefault();
+                return;
+            }
+
+            if (dataNascimento === '') {
+                notify("Por favor, preencha a data de nascimento.");
+                e.preventDefault();
+                return;
+            }
+        }
+
+        if (tipo === 'whatsapp') {
+            if (telefone === '') {
+                notify("Por favor, preencha o WhatsApp.");
+                e.preventDefault();
+                return;
+            }
+
+            if (dataNascimento === '') {
+                notify("Por favor, preencha a data de nascimento.");
+                e.preventDefault();
+                return;
+            }
+        }
+    });
+
+</script>
 <style>
 h1 {
     letter-spacing: -1px;
@@ -260,7 +329,7 @@ footer {
 }
 .wrap-login100 {
     width: 100%;
-    height: 325px;
+    height: 385px;
     border-radius: 20px !important;
     background: linear-gradient(278deg, #1f2229, #1f2229);
     overflow: hidden;

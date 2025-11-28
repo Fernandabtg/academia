@@ -73,18 +73,18 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
    
     <div style="width: 100%;padding: 10px;">
             <?php if (!empty($avisos)): ?>
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <a id="ver-avisos" class="btn btnAlunoAvisos">
                     <i class="fa-solid fa-triangle-exclamation" style="margin-right: 10px;"></i>
                         Avisos da Academia</a>
                 </div>
             <?php endif; ?>
-            <div class="col-md-5">
+            <div class="col-md-4">
                 <a id="ver-treinos" class="btn btnAlunoTreino">
                 <i class="fa-solid fa-dumbbell" style="margin-right: 10px;"></i>
                     Acessar meu treino</a>
             </div>
-            <div class="col-md-5">
+            <div class="col-md-4">
                 <a  href="<?= $baseUrl . 'aluno/medidas/' . $object->getId() ?>" id="ver-medidas" class="btn btnAluno">
                 <i class="fa-solid fa-chart-simple" style="margin-right: 10px;"></i>
                     Visualizar medidas</a>
@@ -174,7 +174,7 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
             }
             ?>
 
-            <div class="card-header" style="margin: 2% 5% 7%;width: 90%;">
+            <div class="card-header" style="margin: 10% 5% 7%;width: 90%;">
                 <div class="card-status">
                     <?php if ($status): ?>
                         <h4 style="color: #fff;">Status Pagamento</h4>

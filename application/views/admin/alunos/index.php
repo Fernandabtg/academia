@@ -8,7 +8,7 @@
             </h2>
         </div>
         <div class="col-md-3 link-header" style="display: inline-flex">
-            <a style="display:flex; align-items: center; justify-content: center; margin-left:0 !important;" href="<?=$this->module->getUrlAdd()?>" class="btn btnAdd"><i class="zmdi zmdi-plus" style="margin-right: 5px;"></i> Adicionar</a>
+            <a style="display:flex; align-items: center; justify-content: center; margin-left:0 !important;" href="<?=$this->module->getUrlAdd()?>" class="btn btnAdd"><i class="zmdi zmdi-plus" style="margin-right: 5px;"></i> Adicionar Aluno</a>
         </div>
     </div>
 
@@ -264,8 +264,8 @@
     }
     .btnAdd {
         font-size: 18px;
-        background-color: <?= GTS_CONFIG_ENV['primary_color'] ?> !important;
-        color: #fff !important;
+        background-color: #fff !important;
+        color: #000 !important;
     }
     .btnAdd:hover {
         background-color: #000 !important;

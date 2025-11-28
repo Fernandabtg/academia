@@ -22,13 +22,19 @@
                     <div class="col-md-6">
                         <div class="form-group fg-line">
                             <label for="email">CPF </label>
-                            <input type="cpf" class="form-control input-sm" required id="cpf" <?= getRetryInput('cpf') ?> name="cpf">
+                            <input type="cpf" class="form-control input-sm" id="cpf" <?= getRetryInput('cpf') ?> name="cpf">
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group fg-line">
                             <label for="bio">Data de Nascimento</label>
                             <input type="dtNascimento" class="form-control input-sm data_nascimento dataAjustada somenteNumeros" required id="dtNascimento" <?= getRetryInput('dtNascimento') ?> name="dtNascimento">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group fg-line">
+                        <label for="bio">Whatsapp</label>
+                        <input type="telefone" class="form-control input-sm somenteNumeros telefone" id="telefone" <?= getRetryInput('telefone') ?> name="telefone">
                         </div>
                     </div>
                     <div class="col-md-12">
@@ -133,21 +139,49 @@
     return false;
 }
 
+function isValidPhone(phoneStr) {
+    const regex = /^\(\d{2}\)\d{5}-\d{4}$/;
+    return regex.test(phoneStr);
+  }
+
+  function isCpfOrPhoneFilled(cpf, telefone) {
+    return (cpf.trim() !== '' || telefone.trim() !== '');
+  }
+
+
 
   // Intercepta o envio do formulário
   document.querySelector('form').addEventListener('submit', function (e) {
     const cpfInput = document.getElementById('cpf');
     const dtNascimentoInput = document.getElementById('dtNascimento');
+    const telefoneInput = document.getElementById('telefone');
 
     const cpfValido = isValidCPF(cpfInput.value);
     const dataValida = isValidDate(dtNascimentoInput.value);
+    const telefoneValida = isValidPhone(telefoneInput.value);
+    const cpfOuTelefone = isCpfOrPhoneFilled(cpfInput.value, telefoneInput.value);
 
-    if (!cpfValido) {
+    if (!cpfOuTelefone) {
+        notify("Preencha o CPF ou o Whatsapp.");
+        cpfInput.focus();
+        e.preventDefault();
+        return false;
+    }
+
+    if (cpfInput.value.trim() !== '' && !cpfValido) {
       notify('CPF inválido!');
       cpfInput.focus();
       e.preventDefault();
       return false;
     }
+
+    if (telefoneInput.value.trim() !== '' && !telefoneValida) {
+      notify('Telefone inválido!');
+      telefoneInput.focus();
+      e.preventDefault();
+      return false;
+    }
+
 
     if (!dataValida) {
       notify('Data de nascimento inválida!');
@@ -163,7 +197,7 @@
         font-family: '<?= GTS_CONFIG_ENV['font-roman'] ?>';
     }
     section, .card {
-        background-color: <?= GTS_CONFIG_ENV['secondary_color'] ?>;
+         background: linear-gradient(278deg, #1f2229, #1f2229);
     }
     #header,
     footer {

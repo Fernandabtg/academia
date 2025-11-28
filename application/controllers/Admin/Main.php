@@ -1044,24 +1044,51 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 
 	public function registrarVenda()
 	{
-		
-		$valor = $this->input->post('valor');
-		$produto = $this->input->post('produto');
-		
-		$pagamento = new \Entities\Pagamento();
-		$valor = preg_replace('/[,.].*/', '', $valor);
-		
-		$pagamento->setTipoPagamento('Venda');
-		$pagamento->setFormaPagamento($valor);
-		$pagamento->setProduto($produto);
+		$valor          = $this->input->post('valor');
+		$produto        = $this->input->post('produto');
+		$alunos         = $this->input->post('alunos');            // array ou único ID
+		$pagamentoFeito = $this->input->post('pagamento');         // 1 ou 0
 
+		if (!$valor || !$produto) {
+			echo json_encode(["status" => "error", "msg" => "Dados incompletos."]);
+			return;
+		}
+
+		
+		// Cria pagamento
+		$pagamento = new \Entities\Pagamento();
+		$pagamento->setTipoPagamento('Venda');
+		$pagamento->setProduto($produto);
+		$pagamento->setFormaPagamento(floatval($valor));   // ajuste correto aqui
+
+		// Define se foi pago
+		$pagamento->setPago($pagamentoFeito == 1 ? true : false);
+
+		// Se veio lista de alunos
+		if (!empty($alunos)) {
+			// Caso seja um único aluno, transforma em array
+			if (!is_array($alunos)) {
+				$alunos = [$alunos];
+			}
+
+			foreach ($alunos as $alunoId) {
+				$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->find($alunoId);
+				if ($aluno) {
+					$pagamento->setAluno($aluno); // precisa existir o método addAluno()
+				}
+			}
+		}
+
+		// Salva no banco
 		$this->doctrine->em->persist($pagamento);
 		$this->doctrine->em->flush();
 
-	
-		echo json_encode(array("status" => "success", "msg" => "Venda registrada com sucesso!"));
-
+		echo json_encode([
+			"status" => "success",
+			"msg" => "Venda registrada com sucesso!"
+		]);
 	}
+
 
 	public function registrarPagamento($id = null)
 	{

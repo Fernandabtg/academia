@@ -2,8 +2,9 @@
 function isActiveSidebar($slug) {
     return strpos($_SERVER['REQUEST_URI'], $slug) !== false ? 'active' : '';
 }
-?>
 
+$alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findAll();
+?>
 <head>
     <script src="<?= base_url() ?>assets/vendor/bower_components/jquery/dist/jquery.min.js"></script>
 </head>
@@ -122,7 +123,15 @@ function isActiveSidebar($slug) {
                     <div class="modal-header" style="border-bottom: 1px solid #E4E7EC;">
                         <h3 class="modal-title">Registrar Venda</h3>
                     </div>
-
+                    <div class="col-md-12" style="padding: 10px 60px;">
+                        <div class="form-group fg-line">
+                            <select class="form-control input-sm selectpicker descRequired doclimpa" id="alunos" title="Selecione" data-live-search="true" name="alunos[]">
+                                <?php foreach ($alunos as $value) : ?>
+                                    <option value="<?= $value->getId() ?>"><?= $value->getName() ?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+                    </div>   
                     <div class="col-md-12" style="padding: 10px 60px;">
                         <div class="form-group fg-line">
                           <label for="name">Produto:</label>
@@ -135,7 +144,22 @@ function isActiveSidebar($slug) {
                            <input type="number" class="form-control" name="valor" id="valor">
                         </div>
                       </div>
-        
+                        <div class="col-md-12" style="padding: 10px 60px;">
+                            <div class="form-group fg-line">
+                                <label>Pagamento feito?</label>
+
+                                <div style="margin-top: 8px;">
+                                    <label class="radio-inline" style="margin-right: 20px;">
+                                        <input type="radio" name="pagamento_feito" value="1"> Sim
+                                    </label>
+
+                                    <label class="radio-inline">
+                                        <input type="radio" name="pagamento_feito" value="0" checked> Não
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
                     <div class="modal-footer">
                       <a class="btn m-t-10 m-l-10 btnAdd" data-dismiss="modal">Voltar</a>
                       <button type="button" id="btnSalvaVenda" class="btn btn-sync m-t-10">Registrar</button>
@@ -150,41 +174,53 @@ function isActiveSidebar($slug) {
      function modalVenda() {
         $('#modalVenda').modal('show');
     }
-
     $('#btnSalvaVenda').on('click', function () {
-     const valor = $('#valor').val();
-     const produto = $('#produto').val();
+        const valor = $('#valor').val();
+        const produto = $('#produto').val();
+        const alunos = $('#alunos').val(); // múltiplos alunos?
+        const pagamento = $('input[name="pagamento_feito"]:checked').val(); // 1 ou 0
 
-     if (!produto) {
-        notify("Você precisa preencher o produto.");
-        return;
-      }
-
-      if (!valor) {
-        notify("Você precisa preencher um valor.");
-        return;
-      }
-
-      $("#loadCompleto").show();
-
-      $.ajax({
-        url: baseUrl + "Admin/Main/registrarVenda",
-        type: "POST",
-        dataType: "json",
-        data: {
-            valor: valor,
-            produto: produto,
+        // validações
+        if (!produto) {
+            notify("Você precisa preencher o produto.");
+            return;
         }
-      }).done(function(result) {
-        $("#loadCompleto").hide();
-        $('#myModalAlt').modal('hide');
-        swal("Sucesso!", "Venda Registrada com Sucesso!", "success");
-        location.reload();
-      }).fail(function() {
-        $("#loadCompleto").hide();
-        swal("Erro!", "Erro ao registrar venda. Tente novamente!", "error");
-      });
-  });
+
+        if (!valor) {
+            notify("Você precisa preencher um valor.");
+            return;
+        }
+
+        if (!alunos || alunos.length === 0) {
+            notify("Você precisa selecionar pelo menos um aluno.");
+            return;
+        }
+
+        $("#loadCompleto").show();
+
+        $.ajax({
+            url: baseUrl + "Admin/Main/registrarVenda",
+            type: "POST",
+            dataType: "json",
+            data: {
+                valor: valor,
+                produto: produto,
+                alunos: alunos,         // envia lista de alunos
+                pagamento: pagamento,   // envia sim/não
+            }
+        })
+        .done(function(result) {
+            $("#loadCompleto").hide();
+            $('#myModalAlt').modal('hide');
+            swal("Sucesso!", "Venda Registrada com Sucesso!", "success");
+            location.reload();
+        })
+        .fail(function() {
+            $("#loadCompleto").hide();
+            swal("Erro!", "Erro ao registrar venda. Tente novamente!", "error");
+        });
+
+        });
 
 
 </script>
@@ -359,7 +395,9 @@ function isActiveSidebar($slug) {
         display: block;
         /* pointer-events: none !important; */
     }
-
+    .form-group {
+        margin-bottom: 5px !important;
+    }
     .active a:hover {
         background-color:rgb(168, 11, 11) !important;
         color: #fff !important;

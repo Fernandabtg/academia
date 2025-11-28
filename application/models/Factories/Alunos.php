@@ -12,9 +12,10 @@ class Alunos extends Base
 		parent::__construct($id);
 	
 		$name 	            = $this->CI->input->post('name')             or $this->throwAException('Nome Inválido', 101);
-		$cpf 	            = $this->CI->input->post('cpf')            or $this->throwAException('CPF Inválido', 102);
+		$cpf 	            = $this->CI->input->post('cpf');
 		$dtNascimento 	        = $this->CI->input->post('dtNascimento');
-		
+		$telefone 	        = $this->CI->input->post('telefone');
+	
 		$status 	        	= $this->CI->input->post('status');
 		$pagamento            = $this->CI->input->post('pagamento');
 		$tipo_pagamento            = $this->CI->input->post('tipo_pagamento');
@@ -22,14 +23,32 @@ class Alunos extends Base
 	
 		if (!$id) {
 
-			$cpfDuplicado = $this->em->getRepository(\Entities\Alunos::class)->findOneBy(['cpf' => $cpf]);
-
-			if ($cpfDuplicado) {
-				$this->throwAException('Já existe um cadastro com esse CPF.', 103);
+			if (!empty($cpf)) {
+				$cpfDuplicado = $this->em
+					->getRepository(\Entities\Alunos::class)
+					->findOneBy(['cpf' => $cpf]);
+			
+				if ($cpfDuplicado) {
+					$this->throwAException('Já existe um cadastro com esse CPF.', 103);
+				}
 			}
 
+			if (!empty($telefone)) {
+				$telefoneDuplicado = $this->em
+					->getRepository(\Entities\Alunos::class)
+					->findOneBy(['numero' => $telefone]);
+			
+				if ($telefoneDuplicado) {
+					$this->throwAException('Já existe um cadastro com esse WhatsApp.', 104);
+				}
+			}
+
+			if (empty($cpf) && empty($telefone)) {
+				$this->throwAException('Preencha o CPF ou o WhatsApp.', 105);
+			}
 			$this->object->setName($name)
 						->setCpf($cpf)
+						->setNumero($telefone)
 						->setDtNascimento($dtNascimento)
 						->setStatus(\Entities\Base::ACTIVED);
 
@@ -53,6 +72,7 @@ class Alunos extends Base
 
 			$aluno->setName($name)
 					->setCpf($cpf)
+					->setNumero($telefone)
 					->setDtNascimento($dtNascimento)
 					->setStatus(\Entities\Base::ACTIVED);
 

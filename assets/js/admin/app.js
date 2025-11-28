@@ -710,7 +710,7 @@ $(document).ready(function () {
     $('.cep').mask('99999-999');
     $('.cep_comercial').mask('99999-999');
     $('.cepSegundo').mask('99999-999');
-    // $('.telefone').mask('(99)9 9999-9999');
+    $('.telefone').mask('(99)99999-9999');
     $('.data_nascimento').mask('99/99/9999');
     $('.date').mask('99/99/9999');
     $('.cpf').mask('999.999.999-99');
