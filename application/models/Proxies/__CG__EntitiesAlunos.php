@@ -67,10 +67,10 @@ class Alunos extends \Entities\Alunos implements \Doctrine\ORM\Proxy\Proxy
     public function __sleep()
     {
         if ($this->__isInitialized__) {
-            return ['__isInitialized__', '' . "\0" . 'Entities\\Alunos' . "\0" . 'cpf', '' . "\0" . 'Entities\\Alunos' . "\0" . 'name', '' . "\0" . 'Entities\\Alunos' . "\0" . 'picture', '' . "\0" . 'Entities\\Alunos' . "\0" . 'dtNascimento', '' . "\0" . 'Entities\\Alunos' . "\0" . 'numero', '' . "\0" . 'Entities\\Alunos' . "\0" . 'treino', '' . "\0" . 'Entities\\Alunos' . "\0" . 'medidas', '' . "\0" . 'Entities\\Alunos' . "\0" . 'pagamento', 'id', 'date_created', 'date_updated', 'status', 'owner'];
+            return ['__isInitialized__', '' . "\0" . 'Entities\\Alunos' . "\0" . 'cpf', '' . "\0" . 'Entities\\Alunos' . "\0" . 'name', '' . "\0" . 'Entities\\Alunos' . "\0" . 'picture', '' . "\0" . 'Entities\\Alunos' . "\0" . 'dtNascimento', '' . "\0" . 'Entities\\Alunos' . "\0" . 'numero', '' . "\0" . 'Entities\\Alunos' . "\0" . 'pontos', '' . "\0" . 'Entities\\Alunos' . "\0" . 'treino', '' . "\0" . 'Entities\\Alunos' . "\0" . 'medidas', '' . "\0" . 'Entities\\Alunos' . "\0" . 'pagamento', 'id', 'date_created', 'date_updated', 'status', 'owner'];
         }
 
-        return ['__isInitialized__', '' . "\0" . 'Entities\\Alunos' . "\0" . 'cpf', '' . "\0" . 'Entities\\Alunos' . "\0" . 'name', '' . "\0" . 'Entities\\Alunos' . "\0" . 'picture', '' . "\0" . 'Entities\\Alunos' . "\0" . 'dtNascimento', '' . "\0" . 'Entities\\Alunos' . "\0" . 'numero', '' . "\0" . 'Entities\\Alunos' . "\0" . 'treino', '' . "\0" . 'Entities\\Alunos' . "\0" . 'medidas', '' . "\0" . 'Entities\\Alunos' . "\0" . 'pagamento', 'id', 'date_created', 'date_updated', 'status', 'owner'];
+        return ['__isInitialized__', '' . "\0" . 'Entities\\Alunos' . "\0" . 'cpf', '' . "\0" . 'Entities\\Alunos' . "\0" . 'name', '' . "\0" . 'Entities\\Alunos' . "\0" . 'picture', '' . "\0" . 'Entities\\Alunos' . "\0" . 'dtNascimento', '' . "\0" . 'Entities\\Alunos' . "\0" . 'numero', '' . "\0" . 'Entities\\Alunos' . "\0" . 'pontos', '' . "\0" . 'Entities\\Alunos' . "\0" . 'treino', '' . "\0" . 'Entities\\Alunos' . "\0" . 'medidas', '' . "\0" . 'Entities\\Alunos' . "\0" . 'pagamento', 'id', 'date_created', 'date_updated', 'status', 'owner'];
     }
 
     /**
@@ -241,6 +241,28 @@ class Alunos extends \Entities\Alunos implements \Doctrine\ORM\Proxy\Proxy
         $this->__initializer__ && $this->__initializer__->__invoke($this, 'getDtNascimento', []);
 
         return parent::getDtNascimento();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setPontos($pontos)
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'setPontos', [$pontos]);
+
+        return parent::setPontos($pontos);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getPontos()
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getPontos', []);
+
+        return parent::getPontos();
     }
 
     /**

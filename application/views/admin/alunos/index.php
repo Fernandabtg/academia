@@ -52,6 +52,7 @@
                             <th>Treinos Cadastrados</th>
                             <th>Medidas</th>
                             <th>Pagamento</th>
+                            <th>Pontos</th>
                             <th>Status</th>
                             <th class="select-cell" style="width: 120px;" width="5px"><div class="checkbox"><label><input type="checkbox" class="select-box" value="all" id="selectAll"><i class="input-helper"></i></label></div></th>
                            
@@ -131,6 +132,8 @@
 
                                 </a></td>
                                 
+                                <td><a href="<?=$baseUrl . 'adm/aluno/visualizar/' . $object->getId()?>"><?=$object->getPontos()?> Coins</a></td>
+                              
                                 <td class="toggle-switch" data-ts-color="green" style="    border: 0 !important;">
                                     <input id="status<?=$object->getId()?>" class="status_color" data-id='<?=$object->getId()?>' type="checkbox" <?=$object->isActive() ? "checked" : ""?> hidden="hidden">
                                     <label for="status<?=$object->getId()?>" class="ts-helper"></label>

@@ -387,11 +387,11 @@
                     <div class="col-md-12">
                         <div class="form-group fg-line">
                           <label for="name">Aluno:</label>
-                          <select class="form-control input-sm selectpicker descRequired doclimpa" id="alunos" title="Selecione" data-live-search="true" name="alunos">
-                            <?php foreach ($alunos as $value) : ?>
-                                <option value="<?= $value->getId() ?>"><?= $value->getName() ?></option>
+                          <select class="form-control input-sm selectpicker descRequired doclimpa" id="alunoSelect" title="Selecione" data-live-search="true" name="alunoSelect[]">
+                            <?php foreach ($alunos as $aluno) : ?>
+                                <option value="<?= $aluno->getId() ?>"><?= $aluno->getName() ?></option>
                             <?php endforeach ?>
-                          </select>
+                        </select>
                         </div>
                       </div>
                       <div class="col-md-12">
@@ -631,14 +631,18 @@ $('#toggleFaturamento').on('click', function () {
   }
 
   $('#btnSalvaPagamento').on('click', function () {
-      const aluno = $('#alunos').val();
-      const tipo = $('#tipo_pagamento').val();
+       const tipo = $('#tipo_pagamento').val();
       const forma = $('#forma_pagamento').val();
-
-      if (!aluno) {
-        notify("Você precisa selecionar um Aluno.");
+      const select = document.getElementById('alunoSelect');
+    
+    const alunoIds = Array.from(select.selectedOptions).map(option => option.value);
+    console.log(alunoIds);
+    
+    if (alunoIds.length == 0) {
+        swal("Atenção", "Você precisa selecionar um aluno.", "warning");
         return;
-      }
+    }
+   
       if (!tipo) {
         notify("Você precisa selecionar um tipo de pagamento.");
         return;
@@ -655,7 +659,7 @@ $('#toggleFaturamento').on('click', function () {
         type: "POST",
         dataType: "json",
         data: {
-          aluno: aluno,
+          aluno: alunoIds,
           tipo_pagamento: tipo,
           forma_pagamento: forma
         }

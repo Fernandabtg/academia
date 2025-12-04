@@ -62,6 +62,11 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                 <span class="text-left" style="font-family:<?= GTS_CONFIG_ENV["font-roman"] ?>; font-size:19px; color:#787878; margin-left:1%">Seja bem vindo(a)!</span>
             </div>
         </div>
+        <div class="col-md-4" style="margin-top: 10px;">
+                <a  href="<?= $baseUrl . 'aluno/alphacoins/' . $object->getId() ?>" id="ver-alphacoins" class="btn btnCoins">
+                    <i class="fa-solid fa-coins" style="margin-right: 10px;"></i>
+                      <?= $object->getPontos() ?> AlphaCoins</a>
+                </div>
     </div>
 
     <?php if ($mensagem): ?>
@@ -85,11 +90,17 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                     Acessar meu treino</a>
             </div>
             <div class="col-md-4">
-                <a  href="<?= $baseUrl . 'aluno/medidas/' . $object->getId() ?>" id="ver-medidas" class="btn btnAluno">
+                <a  href="<?= $baseUrl . 'aluno/medidas/' . $object->getId() ?>" id="ver-medidas" class="btn btnAlunoTreino">
                 <i class="fa-solid fa-chart-simple" style="margin-right: 10px;"></i>
                     Visualizar medidas</a>
             </div>
           
+            <div class="col-md-4">
+                <a  href="<?= $baseUrl . 'aluno/produtos/' . $object->getId() ?>" id="ver-produtos" class="btn btnAluno">
+                <i class="fa-solid fa-jar" style="margin-right: 10px;"></i>
+                    Produtos</a>
+            </div>
+
             <!-- <div class="div-medidas" style="display: none;">
                 <?php if (!empty($medidas)): ?>
                 <?php
@@ -560,6 +571,18 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         font-weight: 700;
         margin-bottom: 10px;
         text-align: left;
+    }
+    .btnCoins {
+        background: linear-gradient(278deg, #1f2229, #1f2229);
+        color: #fff;
+        padding: 15px 30px;
+        border-radius: 10px;
+        font-size: 16px;
+        width: 100%;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-align: left;
+        border: 1px solid #6b6b6b;
     }
     .btnAluno {
         background: linear-gradient(278deg, #434751, #1f2229);

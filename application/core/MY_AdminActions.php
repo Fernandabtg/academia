@@ -160,7 +160,11 @@ public $operadora = GTS_CONFIG_ENV['project_name'];
 			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => Entities\Base::ACTIVED]);
 			
 			$this->redirect('aluno/visualizar/' . $aluno->getId());
-		} else {
+		} else if ($this->entityRepository == '\Entities\Produtos') {
+			$object = $this->doctrine->em->getRepository('Entities\Produtos')->findOneBy(['id' => $id, 'status' => Entities\Base::ACTIVED]);
+			
+			$this->redirect('produtos/editar/' . $object->getId());
+		}else {
 			$this->render('edit');
 		}		
 	}

@@ -310,20 +310,46 @@ class Main extends MY_Aluno
 
     public function registrarPresenca($id)
     {
+        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')
+                ->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
+    
+        $inicio = new \DateTime('today 00:00:00');
+        $fim    = new \DateTime('today 23:59:59'); 
+
+        $query = $this->doctrine->em->createQuery("
+            SELECT p FROM Entities\Presenca p
+            WHERE p.aluno = :aluno
+            AND p.date_created BETWEEN :inicio AND :fim
+        ");
+
+        $query->setParameters([
+            'aluno'  => $aluno,
+            'inicio' => $inicio,
+            'fim'    => $fim,
+        ]);
+
+        $presencaHoje = $query->getResult();
        
-        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
-        
-        $presenca = new \Entities\Presenca();
+        if (empty($presencaHoje)) {
+            
+            $presenca = new \Entities\Presenca();
+            $presenca->setAluno($aluno);
 
-        $presenca->setAluno($aluno);
+            $pontos = $aluno->getPontos();
+            $aluno->setPontos($pontos + 2);
 
-		$this->doctrine->em->persist($presenca);
-		$this->doctrine->em->flush();
+            $this->doctrine->em->persist($aluno);
+            $this->doctrine->em->persist($presenca);
+            $this->doctrine->em->flush();
 
-		$this->successJson("Treino finalizado com sucesso.", "success");
-		return $this->redirect('');
+           
+        }
+
+        $this->successJson("Treino finalizado com sucesso.", "success");
+        return $this->redirect('');
+          
     }
-
+    
     public function salvarFotoPerfil($id)
     {
        
@@ -349,5 +375,27 @@ class Main extends MY_Aluno
     
       	$this->successJson("Foto do perfil alterada com sucesso.", "success");
 		return $this->redirect('');
+    }
+
+    public function verProdutos($id)
+    {
+        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
+       
+        $produtos = $this->doctrine->em->getRepository('Entities\Produtos')->findBy(['status' => \Entities\Base::ACTIVED]);
+       
+        $this->data['aluno'] = $aluno;
+        $this->data['produtos'] = $produtos;
+        
+        $this->render('ver-produtos');
+    }
+
+    public function verPontos($id)
+    {
+        $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
+       
+        
+        $this->data['aluno'] = $aluno;
+
+        $this->render('ver-pontos');
     }
 }

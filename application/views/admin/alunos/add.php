@@ -1,4 +1,5 @@
 <?php $this->load->view('header-mobile'); ?>
+<?php $alunos = $this->doctrine->em->getRepository('Entities\Alunos')->findBy(['status' => \Entities\Base::ACTIVED]); ?>
 
 <div class="card">
     <div class="card-header">
@@ -35,6 +36,16 @@
                         <div class="form-group fg-line">
                         <label for="bio">Whatsapp</label>
                         <input type="telefone" class="form-control input-sm somenteNumeros telefone" id="telefone" <?= getRetryInput('telefone') ?> name="telefone">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group fg-line">
+                            <label for="bio">Indicado por alguém?</label>
+                            <select class="form-control input-sm selectpicker descRequired doclimpa" id="indicacao" title="Selecione" data-live-search="true" name="indicacao">
+                                <?php foreach ($alunos as $value) : ?>
+                                    <option value="<?= $value->getId() ?>"><?= $value->getName() ?></option>
+                                <?php endforeach ?>
+                            </select>
                         </div>
                     </div>
                     <div class="col-md-12">

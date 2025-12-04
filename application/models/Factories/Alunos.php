@@ -15,6 +15,7 @@ class Alunos extends Base
 		$cpf 	            = $this->CI->input->post('cpf');
 		$dtNascimento 	        = $this->CI->input->post('dtNascimento');
 		$telefone 	        = $this->CI->input->post('telefone');
+		$indicacao 	        = $this->CI->input->post('indicacao');
 	
 		$status 	        	= $this->CI->input->post('status');
 		$pagamento            = $this->CI->input->post('pagamento');
@@ -81,7 +82,14 @@ class Alunos extends Base
 
 
 		}
-				
+			
+		$indic_aluno = $this->em->getRepository(\Entities\Alunos::class)->findOneBy(['id' => $indicacao]);
+		$pontos = $indic_aluno->getPontos() + 25;
+		$indic_aluno->setPontos($pontos);
+
+		$this->em->persist($indic_aluno);
+		$this->em->flush();
+
 	}
 
 

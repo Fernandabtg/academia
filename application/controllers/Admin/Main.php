@@ -599,15 +599,7 @@ class Main extends MY_Admin
 		$this->successJson("Sucesso!", $arrayErros);
 	}
 
-	public function edit($id = null)
-	{
 
-		$this->data['action'] = "edit";
-		$this->module = $this->doctrine->em->getRepository('Entities\ModuleAgendamento')->findOneBy(['controller' => get_class($this)]);
-		$this->object =  $this->doctrine->em->getRepository('Entities\Agendamento')->findOneBy(['id' => $id]);
-
-		$this->render('dados-agendamento', true);
-	}
 
 	public function editEnvironmentForm()
 	{
@@ -1102,27 +1094,61 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 	public function registrarPagamento($id = null)
 	{
 		if ($id != null) { 
-			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
+			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')
+				->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
 		} else {
 			$aluno_id = $this->input->post('aluno');
-			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $aluno_id, 'status' => \Entities\Base::ACTIVED]);
-	
+			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')
+				->findOneBy(['id' => $aluno_id, 'status' => \Entities\Base::ACTIVED]);
 		}
-		$tipo_pagamento = $this->input->post('tipo_pagamento');
+
+		$tipo_pagamento  = $this->input->post('tipo_pagamento');
 		$forma_pagamento = $this->input->post('forma_pagamento');
 
 		$pagamento = new \Entities\Pagamento();
-
 		$pagamento->setAluno($aluno);
 		$pagamento->setTipoPagamento($tipo_pagamento);
 		$pagamento->setFormaPagamento($forma_pagamento);
 
+		$ultimoPagamento = $this->doctrine->em
+			->getRepository('Entities\Pagamento')
+			->findOneBy(['aluno' => $aluno, 'produto' => ''], ['id' => 'DESC']);
+
+		$isAntecipado = false;
+
+		if ($ultimoPagamento) {
+
+			$dataUltimo = $ultimoPagamento->getDateCreated();
+
+			$vencimento = clone $dataUltimo;
+			$vencimento->modify('+30 days');
+
+			$limiteAntecipado = clone $vencimento;
+			$limiteAntecipado->modify('-5 days');
+
+			$hoje = new \DateTime('now');
+
+			if ($hoje <= $limiteAntecipado) {
+				$isAntecipado = true;
+			}
+		}
+
+		$pontosAtuais = $aluno->getPontos();
+
+		if ($isAntecipado) {
+			$aluno->setPontos($pontosAtuais + 25);
+		} else {
+			$aluno->setPontos($pontosAtuais + 15);
+		}
+
+		$this->doctrine->em->persist($aluno);
 		$this->doctrine->em->persist($pagamento);
 		$this->doctrine->em->flush();
 
-	
-		echo json_encode(array("status" => "success", "msg" => "Pagamento registrado com sucesso!"));
-
+		echo json_encode([
+			"status" => "success",
+			"msg" => "Pagamento registrado com sucesso!"
+		]);
 	}
 
 	public function pagamento()

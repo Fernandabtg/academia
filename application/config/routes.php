@@ -68,6 +68,8 @@ $route['aluno/logout']                                          = 'Aluno/Main/do
 $route['aluno/treino/(:any)']                                   = 'Aluno/Main/verTreino/$1';
 $route['aluno/medidas/(:any)']                                  = 'Aluno/Main/verMedidas/$1';
 $route['aluno/registrar-presenca/(:any)']                       = 'Aluno/Main/registrarPresenca/$1';
+$route['aluno/produtos/(:any)']                                 = 'Aluno/Main/verProdutos/$1';
+$route['aluno/alphacoins/(:any)']                               = 'Aluno/Main/verPontos/$1';
 
 $route['portal']                                                = 'Portal/Main/index';
 $route['portal/index']                                          = 'Portal/Main/index';
@@ -112,6 +114,8 @@ $route['adm/adicionar-medidas/(:num)']                               = 'Admin/Ma
 $route['adm/salvar-medidas/(:any)']                                  = 'Admin/Main/salvarMedidas/$1';
 $route['adm/adicionar-medidas']                                      = 'Admin/Main/adicionarMedidas';
 $route['adm/salvar-medidas']                                         = 'Admin/Main/salvarMedidas';
+
+$route['adm/produtos/editar/(:num)']                                 = 'Admin/Produtos/editar/$1';
 
 $route['adm']                                                        = 'Admin/Main/index';
 $route['adm/edit/(:num)']                                            = 'Admin/Main/edit/$1';

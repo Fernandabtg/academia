@@ -38,6 +38,11 @@ class Alunos extends Base
      */
     private $numero = "";
 
+        /**
+     * @Column(type="integer" , nullable=false)
+     */
+    private $pontos = "";
+
      /**
      * @OneToMany(targetEntity="Entities\Treino", mappedBy="aluno")
      */
@@ -103,9 +108,21 @@ class Alunos extends Base
 
         return $this;
     }
+
     public function getDtNascimento()
     {
         return $this->dtNascimento;
+    }
+
+    public function setPontos($pontos)
+    {
+        $this->pontos = $pontos;
+
+        return $this;
+    }
+    public function getPontos()
+    {
+        return $this->pontos;
     }
 
 
