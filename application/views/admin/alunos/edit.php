@@ -52,6 +52,19 @@
                 </div>
             </div>
             <div class="col-md-6">
+                        <div class="form-group fg-line">
+                            <label for="bio">Dia de Vencimento</label>
+                            <select class="form-control input-sm selectpicker descRequired doclimpa" id="diaVencimento" title="Selecione" name="diaVencimento">
+                                <option value="1" <?= $object->getDiaVencimento() == '1' ? 'selected' : '' ?>>1</option>
+                                <option value="5" <?= $object->getDiaVencimento() == '5' ? 'selected' : '' ?>>5</option>
+                                <option value="10" <?= $object->getDiaVencimento() == '10' ? 'selected' : '' ?>>10</option>
+                                <option value="15" <?= $object->getDiaVencimento() == '15' ? 'selected' : '' ?>>15</option>
+                                <option value="20" <?= $object->getDiaVencimento() == '20' ? 'selected' : '' ?>>20</option>
+                                <option value="25" <?= $object->getDiaVencimento() == '25' ? 'selected' : '' ?>>25</option>
+                            </select>
+                        </div>
+                    </div>
+            <div class="col-md-6">
               <div class="form-group">
                 <div class="toggle-switch">
                   <label for="status" class="ts-label">Status</label>
@@ -180,10 +193,11 @@
                 <table class="table" style="width: auto;">
                     <thead>
                         <tr>
-                            <th>Data</th>
+                            <th>Data Referente</th>
+                            <th>Status</th>
                             <th>Tipo</th>
                             <th>Forma</th>
-                            <th>Status</th>
+                            <th>Data Pagamento</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -199,10 +213,44 @@
                               }
                           ?>
                             <tr>
-                                <td><?=$value->getDateCreated()->format('d/m/Y')?></td>
+                                <td><?= $value->getDataReferente() ? $value->getDataReferente()->format('d/m/Y') : $value->getDateCreated()->format('d/m/Y')?></td> 
+                                <td><?=$status?></td>
                                 <td><?=$value->getTipoPagamento()?></td>
                                 <td><?=$value->getFormaPagamento()?></td>
-                                <td><?=$status?></td>
+                                <td><?=$value->getDateCreated()->format('d/m/Y')?></td>
+                            </tr>
+                        <?php endforeach ?>
+
+                        <?php if (empty($pagamento)): ?>
+                            <tr>
+                                <td style="color: #fff;" colspan="6">Não há pagamentos registrados.</td>
+                            </tr>
+                        <?php endif ?>
+                    </tbody>
+                </table>
+              </div> <br/>
+              <?php if (!empty($produtos)): ?>
+              <div class="table-responsive m-t-10" style="display: flex;justify-content: center;">
+                <table class="table" style="width: auto;">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Status</th>
+                            <th>Valor</th>
+                            <th>#</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($produtos as $key => $value): ?>
+                            <tr>
+                                <td><?=$value->getProduto()?></td>
+                                <td><?=$value->getPago() ? 'Pagamento feito' : 'Pagamento Pendente'?></td>
+                                <td><?=$value->getFormaPagamento()?></td>
+                                <td>
+                                <?php if ($value->getPago() == false): ?>
+                                  <a onclick="registrarPagamentoProduto(<?=$value->getId()?>)" style="display:flex; align-items: center; justify-content: center; margin-left:30 !important;" class="btn btnAdd"> Pagamento</a>
+                                  <?php endif ?>
+                                </td>
                             </tr>
                         <?php endforeach ?>
 
@@ -214,8 +262,7 @@
                     </tbody>
                 </table>
               </div>
-         
-       
+              <?php endif ?>
       </div>
 
 
@@ -430,6 +477,24 @@ function registrarPagamento(id) {
   pagamentoId = id; 
   $('#myModalAlt').modal('show');
 }
+
+function registrarPagamentoProduto(id) {
+  produtoId = id; 
+  $.ajax({
+    url: baseUrl + "Admin/Main/registrarPagamentoProduto/" + produtoId,
+    type: "POST",
+    dataType: "json",
+   
+  }).done(function(result) {
+    $("#loadCompleto").hide();
+    swal("Sucesso!", "Pagamento Registrado com Sucesso!", "success");
+    location.reload();
+  }).fail(function() {
+    $("#loadCompleto").hide();
+    swal("Erro!", "Erro ao registrar pagamento. Tente novamente!", "error");
+  });
+}
+
 
 $('#btnSalvaPagamento').on('click', function () {
   const tipo = $('#tipo_pagamento').val();

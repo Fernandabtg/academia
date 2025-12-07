@@ -26,10 +26,13 @@ class Alunos extends MY_AdminActions {
 
 		$treinos = $this->doctrine->em->getRepository('Entities\Treino')->findBy(['aluno' => $aluno, 'status' => \Entities\Base::ACTIVED]);
 		$medidas = $this->doctrine->em->getRepository('Entities\Medidas')->findBy(['aluno' => $aluno, 'status' => \Entities\Base::ACTIVED]);
-		$pagamento = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['produto' => '', 'aluno' => $aluno, 'status' => \Entities\Base::ACTIVED]);
+		$pagamento = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['produto' => '', 'aluno' => $aluno, 'status' => \Entities\Base::ACTIVED],  ['id' => 'DESC']);
+
+		$produtos = $this->doctrine->em->getRepository('Entities\Pagamento')->findBy(['tipo' => 'Venda', 'aluno' => $aluno, 'status' => \Entities\Base::ACTIVED],  ['id' => 'DESC']);
 
 		$this->data['treinos'] = $treinos;
 		$this->data['pagamento'] = $pagamento;
+		$this->data['produtos'] = $produtos;
 		$this->data['medidas'] = $medidas;
 		$this->data['object'] = $aluno;
 

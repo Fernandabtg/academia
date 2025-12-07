@@ -1090,8 +1090,23 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 		]);
 	}
 
+	public function registrarPagamentoProduto($id = null)
+	{
+		$produto = $this->doctrine->em->getRepository('Entities\Pagamento')
+				->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
 
-	public function registrarPagamento($id = null)
+		$produto->setPago(true);
+		$this->doctrine->em->persist($produto);
+		$this->doctrine->em->flush();
+	
+		echo json_encode([
+			"status" => "success",
+			"msg" => "Pagamento registrado com sucesso!"
+		]);
+	}
+
+	
+		public function registrarPagamento($id = null)
 	{
 		if ($id != null) { 
 			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')
@@ -1101,23 +1116,62 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 			$aluno = $this->doctrine->em->getRepository('Entities\Alunos')
 				->findOneBy(['id' => $aluno_id, 'status' => \Entities\Base::ACTIVED]);
 		}
-
+	
 		$tipo_pagamento  = $this->input->post('tipo_pagamento');
 		$forma_pagamento = $this->input->post('forma_pagamento');
-
+	
 		$pagamento = new \Entities\Pagamento();
 		$pagamento->setAluno($aluno);
 		$pagamento->setTipoPagamento($tipo_pagamento);
 		$pagamento->setFormaPagamento($forma_pagamento);
-
+	
 		$ultimoPagamento = $this->doctrine->em
 			->getRepository('Entities\Pagamento')
 			->findOneBy(['aluno' => $aluno, 'produto' => ''], ['id' => 'DESC']);
-
+	
 		$isAntecipado = false;
-
+		$hoje = new \DateTime('now');
+	
+		$diaVencimento = $aluno->getDiaVencimento();
+	
+		
 		if ($ultimoPagamento) {
 
+			// Data base: referente ou created
+			$dataBase = $ultimoPagamento->getDataReferente()
+				? clone $ultimoPagamento->getDataReferente()
+				: clone $ultimoPagamento->getDateCreated();
+
+			// Diferença em dias entre hoje e a data base
+			$diffDias = $dataBase->diff($hoje)->days;
+
+			// --- NOVA REGRA ---
+			// Se último pagamento foi há +60 dias (2 meses)
+			if ($diffDias > 60) {
+
+				// Jogamos a data referente para o mês atual no dia do vencimento
+				$dataReferente = new \DateTime('now');
+				$dataReferente->setDate(
+					$dataReferente->format("Y"),
+					$dataReferente->format("m"),
+					$diaVencimento
+				);
+
+			} else {
+
+				// Continuidade normal: +1 mês para a próxima referência
+				$dataReferente = clone $dataBase;
+				$dataReferente->modify('+1 month');
+
+				// Ajusta para o dia do vencimento
+				$dataReferente->setDate(
+					$dataReferente->format("Y"),
+					$dataReferente->format("m"),
+					$diaVencimento
+				);
+			}
+
+			// Verificação de pagamento antecipado (igual antes)
 			$dataUltimo = $ultimoPagamento->getDateCreated();
 
 			$vencimento = clone $dataUltimo;
@@ -1126,31 +1180,51 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 			$limiteAntecipado = clone $vencimento;
 			$limiteAntecipado->modify('-5 days');
 
-			$hoje = new \DateTime('now');
-
 			if ($hoje <= $limiteAntecipado) {
 				$isAntecipado = true;
 			}
+
+		} else {
+			// Primeiro pagamento
+			$dataReferente = new \DateTime('now');
+
+			if ((int)$dataReferente->format("d") <= $diaVencimento) {
+				$dataReferente->setDate(
+					$dataReferente->format("Y"),
+					$dataReferente->format("m"),
+					$diaVencimento
+				);
+			} else {
+				$dataReferente->modify('+1 month');
+				$dataReferente->setDate(
+					$dataReferente->format("Y"),
+					$dataReferente->format("m"),
+					$diaVencimento
+				);
+			}
 		}
 
-		$pontosAtuais = $aluno->getPontos();
 
+		$pagamento->setDataReferente($dataReferente);
+	
+		$pontosAtuais = $aluno->getPontos();
+	
 		if ($isAntecipado) {
 			$aluno->setPontos($pontosAtuais + 25);
 		} else {
 			$aluno->setPontos($pontosAtuais + 15);
 		}
-
+		
 		$this->doctrine->em->persist($aluno);
 		$this->doctrine->em->persist($pagamento);
 		$this->doctrine->em->flush();
-
+	
 		echo json_encode([
 			"status" => "success",
 			"msg" => "Pagamento registrado com sucesso!"
 		]);
 	}
-
+	
 	public function pagamento()
 	{
 		$this->module = '';

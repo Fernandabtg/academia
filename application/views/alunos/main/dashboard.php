@@ -62,11 +62,11 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                 <span class="text-left" style="font-family:<?= GTS_CONFIG_ENV["font-roman"] ?>; font-size:19px; color:#787878; margin-left:1%">Seja bem vindo(a)!</span>
             </div>
         </div>
-        <div class="col-md-4" style="margin-top: 10px;">
+            <div class="col-md-4" style="margin-top: 10px;">
                 <a  href="<?= $baseUrl . 'aluno/alphacoins/' . $object->getId() ?>" id="ver-alphacoins" class="btn btnCoins">
-                    <i class="fa-solid fa-coins" style="margin-right: 10px;"></i>
-                      <?= $object->getPontos() ?> AlphaCoins</a>
-                </div>
+                <i class="fa-solid fa-coins" style="margin-right: 10px;"></i>
+                <?= $object->getPontos() ?> AlphaCoins</a>
+            </div>
     </div>
 
     <?php if ($mensagem): ?>
@@ -157,49 +157,109 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                 <div style="color: white;margin-left: 50px;">Não há medidas cadastradas.</div>
             <?php endif ?>
 
-
+            
             </div> -->
             <?php 
+
             if (!empty($pagamento)) {
-                // Pega o último pagamento
+
+                $hoje = new DateTime();
+                $diaVenc = (int)$object->getDiaVencimento();
+
+                // Ordena pagamentos
+                usort($pagamento, function($a, $b) {
+                    return $a->getDateCreated() <=> $b->getDateCreated();
+                });
+
                 $ultimoPagamento = end($pagamento);
                 $dataPagamento = $ultimoPagamento->getDateCreated();
-                $hoje = new DateTime();
 
-                // Considerando pagamento válido por 30 dias
-                $diasValidos = 30;
-                $proxVencimento = (clone $dataPagamento)->modify("+{$diasValidos} days");
+                if ($diaVenc) {
 
-                // Diferença de dias entre hoje e próximo vencimento
-                $dias = (int) $hoje->diff($proxVencimento)->format('%r%a');
+                    // Criar vencimento do mês atual
+                    $vencimentoAtual = new DateTime();
+                    $vencimentoAtual->setDate(
+                        (int)$hoje->format('Y'),
+                        (int)$hoje->format('m'),
+                        $diaVenc
+                    );
 
-                if ($dias >= 0) {
-                    $status = "Em dia";
-                    $diasTexto = "$dias dias restantes";
-                } else {
-                    $status = "Vencido";
-                    $diasTexto = abs($dias) . " dias vencidos";
+                    // Criar vencimento anterior
+                    $vencimentoAnterior = clone $vencimentoAtual;
+                    $vencimentoAnterior->modify('-1 month');
+
+                    // Criar vencimento do próximo
+                    $vencimentoProximo = clone $vencimentoAtual;
+                    $vencimentoProximo->modify('+1 month');
+
+
+                    // --------------------------------------------------------------------
+                    // REGRAS DEFINITIVAS (CORRIGIDAS)
+                    // --------------------------------------------------------------------
+
+                    if ($dataPagamento >= $vencimentoAnterior && $dataPagamento < $vencimentoAtual) {
+                        // Pagamento cobre o MÊS ATUAL
+                        $vencimentoCoberto = clone $vencimentoAtual;
+
+                    } elseif ($dataPagamento >= $vencimentoAtual && $dataPagamento < $vencimentoProximo) {
+                        // Pagamento cobre o PRÓXIMO MÊS (antecipado)
+                        $vencimentoCoberto = clone $vencimentoProximo;
+
+                    } else {
+                        // Se cair fora, assume mês atual
+                        // (raríssimo acontecer)
+                        $vencimentoCoberto = clone $vencimentoAtual;
+                    }
+
+
+                    // --------------------------------------------------------------------
+                    // AGORA VERIFICAR STATUS 
+                    // --------------------------------------------------------------------
+                    if ($hoje <= $vencimentoCoberto) {
+                        $dias = (int)$hoje->diff($vencimentoCoberto)->format('%a');
+                        $status = "Em dia";
+                        $diasTexto = "$dias dias restantes";
+                    } else {
+                        $dias = -(int)$hoje->diff($vencimentoCoberto)->format('%a');
+                        $status = "Vencido";
+                        $diasTexto = abs($dias) . " dias vencidos";
+                    }
+
+                } 
+                else {
+                    // Sem dia fixo → 30 dias
+                    $proxVencimento = (clone $dataPagamento)->modify('+30 days');
+                    $dias = (int)$hoje->diff($proxVencimento)->format('%r%a');
+                    if ($dias >= 0) {
+                        $status = "Em dia";
+                        $diasTexto = "$dias dias restantes";
+                    } else {
+                        $status = "Vencido";
+                        $diasTexto = abs($dias) . " dias vencidos";
+                    }
                 }
-            } else {
+            } 
+            else {
                 $status = null;
             }
             ?>
-
+                
             <div class="card-header" style="margin: 10% 5% 7%;width: 90%;">
                 <div class="card-status">
                     <?php if ($status): ?>
                         <h4 style="color: #fff;">Status Pagamento</h4>
                         <h3 style="color:#ef4343;margin: 0 !important;"> <?= $status ?> </h3>
-                        <h5 style="color: #909090;">Próximo vencimento: <?= strftime('%d de %B', $proxVencimento->getTimestamp()); ?></h5>
+                        <h5 style="color: #909090;">Dia do seu vencimento: <?= $object->getDiaVencimento() ? $object->getDiaVencimento() :  strftime('%d de %B', $proxVencimento->getTimestamp()); ?></h5>
                         <h5 style="color: #909090;"><?= $diasTexto ?></h5>
                     <?php else: ?>
                         <div>Não há pagamentos registrados.</div>
                     <?php endif; ?>
-                    <hr>
+                   
                     <?php 
                     $exibiuTitulo = false; ?>
                     <?php foreach ($object->getPagamento() as $p) : ?>
                         <?php if ($p->getProduto() != '' && $p->getPago() == false): ?>
+                            <hr>
                           <?php if (!$exibiuTitulo): ?>
                                             <h5 style="color: #909090;">Produtos pendentes de pagamento:</h5>
                                 <?php $exibiuTitulo = true;

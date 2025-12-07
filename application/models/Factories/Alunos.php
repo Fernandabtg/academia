@@ -13,14 +13,15 @@ class Alunos extends Base
 	
 		$name 	            = $this->CI->input->post('name')             or $this->throwAException('Nome Inválido', 101);
 		$cpf 	            = $this->CI->input->post('cpf');
-		$dtNascimento 	        = $this->CI->input->post('dtNascimento');
+		$dtNascimento 	    = $this->CI->input->post('dtNascimento');
 		$telefone 	        = $this->CI->input->post('telefone');
 		$indicacao 	        = $this->CI->input->post('indicacao');
+		$diaVencimento 	    = $this->CI->input->post('diaVencimento');
 	
-		$status 	        	= $this->CI->input->post('status');
-		$pagamento            = $this->CI->input->post('pagamento');
-		$tipo_pagamento            = $this->CI->input->post('tipo_pagamento');
-		$forma_pagamento            = $this->CI->input->post('forma_pagamento');
+		$status 	        = $this->CI->input->post('status');
+		$pagamento          = $this->CI->input->post('pagamento');
+		$tipo_pagamento     = $this->CI->input->post('tipo_pagamento');
+		$forma_pagamento    = $this->CI->input->post('forma_pagamento');
 	
 		if (!$id) {
 
@@ -51,6 +52,7 @@ class Alunos extends Base
 						->setCpf($cpf)
 						->setNumero($telefone)
 						->setDtNascimento($dtNascimento)
+						->setDiaVencimento($diaVencimento)
 						->setStatus(\Entities\Base::ACTIVED);
 
 		
@@ -74,6 +76,7 @@ class Alunos extends Base
 			$aluno->setName($name)
 					->setCpf($cpf)
 					->setNumero($telefone)
+					->setDiaVencimento($diaVencimento)
 					->setDtNascimento($dtNascimento)
 					->setStatus(\Entities\Base::ACTIVED);
 
@@ -82,14 +85,14 @@ class Alunos extends Base
 
 
 		}
-			
-		$indic_aluno = $this->em->getRepository(\Entities\Alunos::class)->findOneBy(['id' => $indicacao]);
-		$pontos = $indic_aluno->getPontos() + 25;
-		$indic_aluno->setPontos($pontos);
+		if ($indicacao)	{
+			$indic_aluno = $this->em->getRepository(\Entities\Alunos::class)->findOneBy(['id' => $indicacao]);
+			$pontos = $indic_aluno->getPontos() + 25;
+			$indic_aluno->setPontos($pontos);
 
-		$this->em->persist($indic_aluno);
-		$this->em->flush();
-
+			$this->em->persist($indic_aluno);
+			$this->em->flush();
+		}
 	}
 
 

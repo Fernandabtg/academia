@@ -33,10 +33,15 @@ class Pagamento extends Base
      */
     private $produto = "";
 
-        /**
+    /**
      * @Column(type="boolean", nullable=true)
      */
     private $pago = false;
+
+     /**
+    * @Column(type="datetime", nullable=true)
+    **/
+    protected $date_referente = null;
 
     public function __construct()
     {
@@ -89,6 +94,17 @@ class Pagamento extends Base
     public function getPago()
     {
         return $this->pago;
+    }
+
+    public function setDataReferente($date_referente)
+    {
+        $this->date_referente = $date_referente;
+
+        return $this;
+    }
+    public function getDataReferente()
+    {
+        return $this->date_referente;
     }
 
     public function setProduto($produto)

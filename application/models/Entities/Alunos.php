@@ -38,10 +38,16 @@ class Alunos extends Base
      */
     private $numero = "";
 
-        /**
+    /**
      * @Column(type="integer" , nullable=false)
      */
     private $pontos = "";
+
+    
+    /**
+     * @Column(type="integer" , nullable=true)
+     */
+    private $dia_vencimento = "";
 
      /**
      * @OneToMany(targetEntity="Entities\Treino", mappedBy="aluno")
@@ -123,6 +129,17 @@ class Alunos extends Base
     public function getPontos()
     {
         return $this->pontos;
+    }
+
+    public function setDiaVencimento($dia_vencimento)
+    {
+        $this->dia_vencimento = $dia_vencimento;
+
+        return $this;
+    }
+    public function getDiaVencimento()
+    {
+        return $this->dia_vencimento;
     }
 
 

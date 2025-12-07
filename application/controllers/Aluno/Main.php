@@ -392,9 +392,20 @@ class Main extends MY_Aluno
     public function verPontos($id)
     {
         $aluno = $this->doctrine->em->getRepository('Entities\Alunos')->findOneBy(['id' => $id, 'status' => \Entities\Base::ACTIVED]);
-       
         
         $this->data['aluno'] = $aluno;
+
+        $alunos = $this->doctrine->em
+        ->createQueryBuilder()
+        ->select('a')
+        ->from('Entities\Alunos', 'a')
+        ->orderBy('a.pontos', 'DESC')
+        ->setMaxResults(10)
+        ->getQuery()
+        ->getResult();
+    
+
+        $this->data['alunos'] = $alunos;
 
         $this->render('ver-pontos');
     }

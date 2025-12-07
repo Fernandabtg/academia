@@ -48,7 +48,20 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-12">
+                    <div class="col-md-6">
+                        <div class="form-group fg-line">
+                            <label for="bio">Dia de Vencimento</label>
+                            <select class="form-control input-sm selectpicker descRequired doclimpa" id="diaVencimento" title="Selecione" name="diaVencimento">
+                                <option value="1">1</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                                <option value="20">20</option>
+                                <option value="25">25</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
                         <div class="form-group fg-line">
                             <div class="checkbox">
                                 <label style="color: #211f1f !important;">

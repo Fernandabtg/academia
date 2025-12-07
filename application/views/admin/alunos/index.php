@@ -97,38 +97,54 @@
                                 ?>
                                 </a></td>
                                 <td><a href="<?=$baseUrl . 'adm/aluno/visualizar/' . $object->getId()?>">
+                                <?php if ($object->getDiaVencimento()) : ?>
+                                    Dia do vencimento: <?= $object->getDiaVencimento() ?> <br/>
+                                <?php endif; ?>
                                 <?php
-                                    if ($object->getPagamento()) {
-                                        $pagamento = iterator_to_array($object->getPagamento());
-                                        
-                                        
-                                        $pagamentos = array_filter($pagamento, function ($pg) {
-                                            return empty($pg->getProduto());
+                                if ($object->getPagamento()) {
+                                
+                                    $pagamento = iterator_to_array($object->getPagamento());
+                                
+                                    // Filtra pagamentos sem produto
+                                    $pagamentos = array_filter($pagamento, function($pg) {
+                                        return empty($pg->getProduto());
+                                    });
+                                
+                                    if (!empty($pagamentos)) {
+                                
+                                        // Ordena do mais recente para o mais antigo
+                                        usort($pagamentos, function($a, $b) {
+                                            return $b->getDateCreated()->getTimestamp() - $a->getDateCreated()->getTimestamp();
                                         });
-
-                                         if (!empty($pagamentos)) {
-                                            usort($pagamentos, function($a, $b) {
-                                                return $b->getDateCreated()->getTimestamp() - $a->getDateCreated()->getTimestamp(); 
-                                            });
-
-                                            $ultimoPagamento = $pagamentos[0];
-                                            $dataCriacao = $ultimoPagamento->getDateCreated(); 
-                                            $dataAtual = new DateTime(); 
-
-                                            $intervalo = $dataAtual->diff($dataCriacao);
-
-                                            if ($intervalo->m >= 1 || $intervalo->y > 0) {
-                                                echo "Último: " . $dataCriacao->format('d/m/Y') . " - <b id='red'> PENDENTE </b>";
-                                            } else {
-                                                echo "Pago em: " . $dataCriacao->format('d/m/Y') . " - <b> OK </b>";
-                                            }
-                                        } else {
-                                            echo "Não há pagamentos registrados.";
-                                        }
+                                
+                                        $ultimoPagamento = $pagamentos[0];
+                                
+                                        // Usa dataReferente se existir, senão dateCreated
+                                        $dataBase = $ultimoPagamento->getDataReferente()
+                                            ? clone $ultimoPagamento->getDataReferente()
+                                            : clone $ultimoPagamento->getDateCreated();
+                                
+                                        $hoje = new DateTime();
+                                        $intervalo = $hoje->diff($dataBase);
+                                
+                                        // Se mais de 30 dias (1 mês) → pendente
+                                        $estaPendente = ($intervalo->days > 30);
+                                
+                                        $status = $estaPendente
+                                            ? "<b id='red'>PENDENTE</b>"
+                                            : "<b>OK</b>";
+                                
+                                        echo 'Última: ' . $dataBase->format('d/m') . " - " . $status;
+                                
                                     } else {
                                         echo "Não há pagamentos registrados.";
                                     }
-                                    ?>
+                                
+                                } else {
+                                    echo "Não há pagamentos registrados.";
+                                }
+                                ?>
+                                
 
                                 </a></td>
                                 

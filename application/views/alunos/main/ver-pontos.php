@@ -39,11 +39,53 @@ $this->load->helper('form');
                         </div>
                         <div style="margin-left: 20px;width: 60%;">
                             <h3 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin-left:1%; color: #fff;"><b><?= $aluno->getName() ?></b></h3>
-                            <span class="text-left" style="font-family:<?= GTS_CONFIG_ENV["font-roman"] ?>; font-size:19px; color:#ff2f2f; margin-left:1%"><b><?= $aluno->getPontos() ?> AlphaCoins</b></span>
                         </div>
                     </div>
+                        <div class="col-md-4" style="margin-top: 10px;">
+                            <span id="ver-alphacoins" class="btn btnCoins">
+                            <i class="fa-solid fa-coins" style="margin-right: 10px;"></i>
+                            <?= $aluno->getPontos() ?> AlphaCoins</span>
+                        </div>    
                 </div>
-                    <h3 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin-left: 3%;color: #fff">
+                    
+                    <h3 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin: 8% 0 0 5%;color: #fff">
+                    <i class="fa-solid fa-gift"></i>
+                    <b>Desafio - <?= $mesAtual = strftime('%B'); ?></b></h3>
+                    <h4 style="color: #fff;margin-left: 5%;">Mostre sua dedicação: o 1º lugar será premiado!</h4>
+
+                    <?php 
+                        $pos = 1;
+                        foreach ($alunos as $a): 
+                        ?>
+                            <div class="div-rank">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <?php if ($a->getPicture()): ?>
+                                        <div  style="width:45px; height:45px; border-radius:50%; background-image:url('<?= base_url() . $a->getPicture() ?>');background-size:cover;background-position:center;"></div>
+                                    <?php else: ?>
+                                        <div style="width:45px; height:45px; border-radius:50%; background:#c33; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold;">
+                                            <?= strtoupper(substr($a->getName(), 0, 2)) ?>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <div>
+                                        <div style="font-weight:bold;"><?= $a->getName() ?></div>
+                                        <div style="font-size:12px; color:#ccc;"><?= $a->getPontos() ?> AlphaCoins</div>
+                                    </div>
+                                </div>
+
+                                <!-- Posição -->
+                                <div style="font-size:18px; font-weight:bold;">
+                                    <?= $pos ?>º
+                                </div>
+
+                            </div>
+
+                        <?php 
+                        $pos++; 
+                        endforeach; 
+                        ?>
+
+<h3 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin-left: 3%;color: #fff">
                     <i class="fa-solid fa-coins"></i>
                     <b>Como Ganhar AlphaCoins </b></h3>
 
@@ -103,9 +145,6 @@ $this->load->helper('form');
                         </div>     
                     </div>   
                     
-                    <h3 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin: 8% 0;color: #fff">
-                    <i class="fa-solid fa-gift"></i>
-                    <b>Resgate seus prêmios com a equipe</b></h3>
             </div>      
         </div> 
     </section>
@@ -443,7 +482,29 @@ $this->load->helper('form');
         color: #999;
         overflow: hidden;
     }
-
+    .div-rank {
+       display:flex;
+       align-items:center; 
+       justify-content:space-between; 
+       background:#1f2229; 
+       color:white;
+       padding:10px; 
+       margin-bottom:5px; 
+       border-radius:10px;
+       border: 1px solid #8a8a8a;
+    }
+    .btnCoins {
+        background: linear-gradient(278deg, #1f2229, #1f2229);
+        color: #fff;
+        padding: 15px 30px;
+        border-radius: 10px;
+        font-size: 16px;
+        width: 100%;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-align: left;
+        border: 1px solid #6b6b6b;
+    }
         button {
             font-size: 18px;
             margin: 5px;
