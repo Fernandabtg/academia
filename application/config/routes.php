@@ -64,7 +64,7 @@ $route['aluno/index']                                           = 'Aluno/Main/in
 $route['aluno/login']                                           = 'Aluno/Main/do_login';
 $route['aluno/logout']                                          = 'Aluno/Main/do_logout';
 
-
+$route['aluno/treino']                                          = 'Aluno/Main/verTreino';
 $route['aluno/treino/(:any)']                                   = 'Aluno/Main/verTreino/$1';
 $route['aluno/medidas/(:any)']                                  = 'Aluno/Main/verMedidas/$1';
 $route['aluno/registrar-presenca/(:any)']                       = 'Aluno/Main/registrarPresenca/$1';
@@ -107,6 +107,8 @@ $route['adm/salvar-treino-biblioteca']                               = 'Admin/Ma
 $route['adm/salvar-edit-treino-biblioteca/(:any)']                   = 'Admin/Main/salvarEditTreinoBiblioteca/$1';
 
 $route['adm/pagamento']                                              = 'Admin/Main/pagamento';
+$route['adm/pontos']                                                 = 'Admin/Main/pontos';
+$route['adm/instagram-pontos/(:any)']                                = 'Admin/Main/instagramPontos/$1';
 
 $route['adm/aluno/visualizar/(:any)']                                = 'Admin/Alunos/verAluno/$1';
 

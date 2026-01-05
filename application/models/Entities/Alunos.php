@@ -55,6 +55,15 @@ class Alunos extends Base
     private $treino;
 
     /**
+     * @OneToMany(
+     *     targetEntity="Entities\Presenca",
+     *     mappedBy="aluno"
+     * )
+     * @OrderBy({"date_created" = "DESC"})
+     */
+    private $presenca;
+
+    /**
      * @OneToMany(targetEntity="Entities\Medidas", mappedBy="aluno")
      */
     private $medidas;
@@ -129,6 +138,17 @@ class Alunos extends Base
     public function getPontos()
     {
         return $this->pontos;
+    }
+
+    public function setPresenca($presenca)
+    {
+        $this->presenca = $presenca;
+
+        return $this;
+    }
+    public function getPresenca()
+    {
+        return $this->presenca;
     }
 
     public function setDiaVencimento($dia_vencimento)

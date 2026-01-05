@@ -212,13 +212,18 @@ class Main extends MY_Aluno
     }
 
  
-    public function verTreino($id)
+    public function verTreino($id = null)
     {
         setlocale(LC_TIME, 'pt_BR', 'pt_BR.utf-8', 'pt_BR.utf-8', 'portuguese');
         date_default_timezone_set('America/Sao_Paulo');
+        $treino = null;
+        $exercicios = [];
 
-        $treino = $this->doctrine->em->getRepository('Entities\Treino')->findOneBy(['id' => $id, "status" => \Entities\Base::ACTIVED]);
-        $exercicios = $this->doctrine->em->getRepository('Entities\TreinoExercicio')->findBy(['treino' => $treino, "status" => \Entities\Base::ACTIVED]);
+        if ($id) {
+            $treino = $this->doctrine->em->getRepository('Entities\Treino')->findOneBy(['id' => $id, "status" => \Entities\Base::ACTIVED]);
+            $exercicios = $this->doctrine->em->getRepository('Entities\TreinoExercicio')->findBy(['treino' => $treino, "status" => \Entities\Base::ACTIVED]);
+        }
+
         $dias = [
             'Domingo',
             'Segunda-feira',
@@ -237,7 +242,8 @@ class Main extends MY_Aluno
       
         $this->data['treino'] = $treino;
         $this->data['exercicios'] = $exercicios;
-        $this->data['aluno'] = $treino->getAluno();
+        $aluno = $this->doctrine->em->find('Entities\Alunos', $this->user->getId());
+        $this->data['aluno'] = $aluno;
         
         $aluno = $this->doctrine->em->find('Entities\Alunos', $this->user->getId());
         $inicioMes = (new DateTime('first day of this month'))->setTime(0, 0);
@@ -316,6 +322,10 @@ class Main extends MY_Aluno
         $inicio = new \DateTime('today 00:00:00');
         $fim    = new \DateTime('today 23:59:59'); 
 
+        $compartilhouInstagram = isset($_POST['compartilhou_instagram'])
+        ? (int) $_POST['compartilhou_instagram']
+        : 0;
+
         $query = $this->doctrine->em->createQuery("
             SELECT p FROM Entities\Presenca p
             WHERE p.aluno = :aluno
@@ -334,10 +344,11 @@ class Main extends MY_Aluno
             
             $presenca = new \Entities\Presenca();
             $presenca->setAluno($aluno);
+            $presenca->setCompartilhou($compartilhouInstagram);
 
             $pontos = $aluno->getPontos();
             $aluno->setPontos($pontos + 2);
-
+           
             $this->doctrine->em->persist($aluno);
             $this->doctrine->em->persist($presenca);
             $this->doctrine->em->flush();

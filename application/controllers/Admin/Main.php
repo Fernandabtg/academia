@@ -1,5 +1,5 @@
 <?php
-
+use Doctrine\Common\Collections\Criteria;
 use Entities\Base;
 use Carbon\Carbon;
 
@@ -1224,7 +1224,90 @@ private function criarTreinosParaAlunos(array $alunos, array $treinos, array $bi
 			"msg" => "Pagamento registrado com sucesso!"
 		]);
 	}
-	
+
+	public function pontos()
+	{
+		
+        $alunos = $this->doctrine->em
+        ->createQueryBuilder()
+        ->select('a')
+        ->from('Entities\Alunos', 'a')
+        ->orderBy('a.pontos', 'DESC')
+        ->getQuery()
+        ->getResult();
+    
+
+        $this->data['alunos'] = $alunos;
+
+		return $this->render('pontos');
+	}
+
+
+public function instagramPontos($alunoId)
+{
+    if (!$alunoId) {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Aluno inválido'
+        ]);
+        return;
+    }
+
+    $aluno = $this->doctrine->em
+        ->getRepository('Entities\Alunos')
+        ->find($alunoId);
+
+    if (!$aluno) {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Aluno não encontrado'
+        ]);
+        return;
+    }
+
+    // 🔎 pega a última presença
+    $presenca = null;
+    if (!$aluno->getPresenca()->isEmpty()) {
+        $criteria = Criteria::create()
+            ->orderBy(['dateCreated' => Criteria::DESC])
+            ->setMaxResults(1);
+
+        $presenca = $aluno->getPresenca()
+            ->matching($criteria)
+            ->first();
+    }
+
+    if (!$presenca) {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Nenhuma presença encontrada'
+        ]);
+        return;
+    }
+
+    // ❌ não compartilhou ou já foi usado
+    if (!$presenca->getCompartilhou()) {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Compartilhamento não disponível'
+        ]);
+        return;
+    }
+
+    // ➕ soma pontos
+    $aluno->setPontos($aluno->getPontos() + 2);
+
+    // 🔒 trava para não pontuar novamente
+    $presenca->setCompartilhou(false);
+
+    $this->doctrine->em->persist($aluno);
+    $this->doctrine->em->persist($presenca);
+    $this->doctrine->em->flush();
+
+    echo json_encode(['success' => true]);
+}
+
+
 	public function pagamento()
 	{
 		$this->module = '';

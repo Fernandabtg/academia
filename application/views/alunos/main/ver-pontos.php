@@ -56,6 +56,9 @@ $this->load->helper('form');
                     <?php 
                         $pos = 1;
                         foreach ($alunos as $a): 
+                            if ((int) $a->getPontos() <= 0) {
+                                continue;
+                            }
                         ?>
                             <div class="div-rank">
                                 <div style="display:flex; align-items:center; gap:10px;">
@@ -144,7 +147,17 @@ $this->load->helper('form');
                             </div>
                         </div>     
                     </div>   
-                    
+                    <div style="background:<?= GTS_CONFIG_ENV['primary_color'] ?>;border-radius: 20px;">
+                        <div class="col-md-12 card-coins">
+                            <div class="col-md-8" style="display: flex;align-items: center;width: 100%;">
+                                <i class="fa-brands fa-instagram" style="font-size: 25px;margin-right: 10px;color: #fff;"></i>
+                                <h4 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin-left:1%; color: #fff;"> Compartilhar no instagram</h4>    
+                            </div>
+                            <div class="col-md-4" style="width: 50%;">
+                                <h4 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin-left:1%; color: #ff2f2f;"><b> +2 Coins</b></h4>    
+                            </div>
+                        </div>     
+                    </div>   
             </div>      
         </div> 
     </section>

@@ -271,7 +271,7 @@ public $operadora = GTS_CONFIG_ENV['project_name'];
 
 		$offset = ($page == 1) ? 0 : (($page - 1) * $this->limitEntries);
 
-		if ($tipo != 'treino') {
+		if ($tipo != 'treino' || $tipo != 'Treino') {
 			$result = $this->rep->search($field, $criteria, $offset, $this->limitEntries);
 		} else {
 			$qb = $this->em->createQueryBuilder();
@@ -287,7 +287,8 @@ public $operadora = GTS_CONFIG_ENV['project_name'];
 			$qb->setParameter('criteria', '%' . $criteria . '%')
 			->setFirstResult($offset)
 			->setMaxResults($this->limitEntries);
-
+			$qb->orderBy('t.id', 'DESC');
+			
 			$objects = $qb->getQuery()->getResult();
 
 			$result = [
@@ -295,7 +296,22 @@ public $operadora = GTS_CONFIG_ENV['project_name'];
 			];
 		}
 		
-		$count = count($result);
+		$countQb = $this->em->createQueryBuilder();
+
+		$countQb->select('COUNT(t.id)')
+				->from('Entities\Treino', 't')
+				->join('t.aluno', 'a');
+
+		if ($field == 'aluno') {
+			$countQb->where('LOWER(a.name) LIKE LOWER(:criteria)');
+		} else {
+			$countQb->where('LOWER(t.' . $field . ') LIKE LOWER(:criteria)');
+		}
+
+		$countQb->setParameter('criteria', '%' . $criteria . '%');
+
+		$count = (int) $countQb->getQuery()->getSingleScalarResult();
+
 
 		$this->data['count']   = $count;
 		$this->data['objects'] = $result['objects'];

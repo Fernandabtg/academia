@@ -67,6 +67,18 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                 <i class="fa-solid fa-coins" style="margin-right: 10px;"></i>
                 <?= $object->getPontos() ?> AlphaCoins</a>
             </div>
+        </div>
+        <div class="card-heade">
+            <div style="display: flex;justify-content: center;">
+                <div class="col-md-6" style="border-right: 0px solid #f3f3f3;">
+                    <a id="ver-avisos" class="btn btnDiv">
+                    <i class="icons fa-solid fa-triangle-exclamation"></i> Avisos</a>
+                </div>
+                <div class="col-md-6">
+                    <a  href="<?= $baseUrl . 'aluno/produtos/' . $object->getId() ?>" id="ver-produtos" class="btn btnDiv">
+                    <i class="icons fa-solid fa-jar"></i>Produtos</a>
+                </div>
+            </div>
     </div>
 
     <?php if ($mensagem): ?>
@@ -76,30 +88,19 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
     <?php endif; ?>
     
    
-    <div style="width: 100%;padding: 10px;">
-            <?php if (!empty($avisos)): ?>
-                <div class="col-md-4">
-                    <a id="ver-avisos" class="btn btnAlunoAvisos">
-                    <i class="fa-solid fa-triangle-exclamation" style="margin-right: 10px;"></i>
-                        Avisos da Academia</a>
-                </div>
-            <?php endif; ?>
+    <div style="display: flex;justify-content: center;">
             <div class="col-md-4">
                 <a id="ver-treinos" class="btn btnAlunoTreino">
-                <i class="fa-solid fa-dumbbell" style="margin-right: 10px;"></i>
-                    Acessar meu treino</a>
+                <i class="fa-solid fa-dumbbell" style="font-size: 25px;"></i>
+                    Treinos</a>
             </div>
             <div class="col-md-4">
                 <a  href="<?= $baseUrl . 'aluno/medidas/' . $object->getId() ?>" id="ver-medidas" class="btn btnAlunoTreino">
-                <i class="fa-solid fa-chart-simple" style="margin-right: 10px;"></i>
-                    Visualizar medidas</a>
+                <i class="fa-solid fa-chart-simple" style="font-size: 25px;"></i>
+                    Medidas</a>
             </div>
-          
-            <div class="col-md-4">
-                <a  href="<?= $baseUrl . 'aluno/produtos/' . $object->getId() ?>" id="ver-produtos" class="btn btnAluno">
-                <i class="fa-solid fa-jar" style="margin-right: 10px;"></i>
-                    Produtos</a>
-            </div>
+        </div> 
+           
 
             <!-- <div class="div-medidas" style="display: none;">
                 <?php if (!empty($medidas)): ?>
@@ -244,7 +245,7 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
             }
             ?>
                 
-            <div class="card-header" style="margin: 10% 5% 7%;width: 90%;">
+            <div class="card-header" style="margin: 3% 5% 7%;width: 90%;">
                 <div class="card-status">
                     <?php if ($status): ?>
                         <h4 style="color: #fff;">Status Pagamento</h4>
@@ -369,6 +370,10 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
             <h3 style="color: #f3f3f3;">Meus Treinos</h3>
             <span id="modal-close-treino" style="color: #f3f3f3; font-size: 25px;">&times;</span>
         </div>
+        <a href="<?= $baseUrl . 'aluno/treino' ?>" class="btnTreino treino-name">
+            <i class="fa-solid fa-dumbbell"></i>
+                Registrar Presença
+            </a>
         <?php foreach ($treinos as $treino): ?>
             <a href="<?= $baseUrl . 'aluno/treino/' . $treino->getId() ?>" class="btnTreino treino-name">
             <i class="fa-solid fa-dumbbell"></i>
@@ -613,13 +618,14 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
     .btnAlunoTreino {
         background: linear-gradient(80deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b) !important;
         color: #fff;
-        padding: 15px 30px;
+        padding: 25px 35px;
         border-radius: 10px;
         font-size: 16px;
         width: 100%;
+        gap: 10px;
         font-weight: 700;
         margin-bottom: 10px;
-        text-align: left;
+        display: grid;
     }
     .btnAlunoAvisos {
         background: linear-gradient(278deg, #434751, #1f2229);
@@ -643,6 +649,19 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         margin-bottom: 10px;
         text-align: left;
         border: 1px solid #6b6b6b;
+    }
+    .btnDiv {
+        background: linear-gradient(278deg, #1f2229, #1f2229);
+        color: #fff;
+        padding: 15px 50px;
+        border-radius: 10px;
+        font-size: 12px;
+        width: 100%;
+        text-transform: math-auto;
+        margin-bottom: 10px;
+        gap: 2px;
+        border: 1px solid #6b6b6b;
+        display: grid;
     }
     .btnAluno {
         background: linear-gradient(278deg, #434751, #1f2229);
@@ -876,7 +895,10 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
         height: 60%;
         border-radius: 5px;
     }
-
+    .icons {
+        color: #f3f3f3;
+        font-size: 20px;
+    }
     .td-table {
         display: flex;
         position: relative;

@@ -6,7 +6,7 @@
                         <?php if ($page > 1): ?>
                             <li class="prev bg">
                                 <?php if ($action == 'search'): ?>
-                                    <a data-page="prev" href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/search?pag=<?=$pageStart?>&criteria=<?=$criteria?>&field=<?=$fieldUsed?>" data-page="<?=$pageStart?>" class="button"><i class="zmdi zmdi-chevron-left"></i></a>
+                                    <a data-page="prev" href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/search?page=<?=$pageStart?>&criteria=<?=$criteria?>&field=<?=$fieldUsed?>" data-page="<?=$pageStart?>" class="button"><i class="zmdi zmdi-chevron-left"></i></a>
                                 <?php else: ?>
                                     <a data-page="prev" href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/index" data-page="<?=$pageStart?>" class="button"><i class="zmdi zmdi-chevron-left"></i></a>
                                 <?php endif ?>
@@ -16,7 +16,7 @@
                         <?php for ($pageIndex = $pageStart; $pageIndex <= $pageEnd; $pageIndex++): ?>
                             <li class="page-<?=$pageIndex?> <?=($page == $pageIndex) ? 'active' : ''?>" aria-disabled="false" aria-selected="<?=($page == $pageIndex) ? 'true' : 'false'?>">
                                 <?php if ($action == 'search'): ?>
-                                    <a href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/search?pag=<?=$pageIndex?>&criteria=<?=$criteria?>&field=<?=$fieldUsed?>" data-page="<?=$pageIndex?>" class="button"><?=$pageIndex?></a>
+                                    <a href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/search?page=<?=$pageIndex?>&criteria=<?=$criteria?>&field=<?=$fieldUsed?>" data-page="<?=$pageIndex?>" class="button"><?=$pageIndex?></a>
                                 <?php else: ?>
                                     <a href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/index/<?=$pageIndex?>" data-page="<?=$pageIndex?>" class="button"><?=$pageIndex?></a>
                                 <?php endif ?>                               
@@ -27,7 +27,7 @@
                             <li class="next">
                             <?php if($page != $pageEnd): ?>
                             <?php if ($action == 'search'): ?>
-                                <a data-page="next" href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/search?pag=<?=$pageEnd?>&criteria=<?=$criteria?>&field=<?=$fieldUsed?>" data-page="<?=$pageEnd?>" class="button"><i class="zmdi zmdi-chevron-right"></i></a>
+                                <a data-page="next" href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/search?page=<?=$pageEnd?>&criteria=<?=$criteria?>&field=<?=$fieldUsed?>" data-page="<?=$pageEnd?>" class="button"><i class="zmdi zmdi-chevron-right"></i></a>
                             <?php else: ?>
                                 <a data-page="next" href="<?=$baseUrl?>adm/<?=$this->module->getController()?>/index/<?=$pageEnd?>" data-page="<?=$pageEnd?>" class="button"><i class="zmdi zmdi-chevron-right"></i></a>
                             <?php endif ?>

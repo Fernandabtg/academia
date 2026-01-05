@@ -17,7 +17,7 @@
 
 
 <div class="mini-chart">
-<a href="<?= $baseUrl . 'adm/alunos/add'?>">
+        <a href="<?= $baseUrl . 'adm/alunos/add'?>">
             <div class="col-sm-6 col-md-3">
                 <div class="mini-charts">
                     <small><i class="fa-solid fa-user" style="margin-right: 10px;"></i>Adicionar aluno</small>
@@ -42,6 +42,13 @@
             <div class="col-sm-6 col-md-3">
                 <div class="mini-charts">
                     <small><i class="fa-solid fa-credit-card" style="margin-right: 10px;"></i>Registrar Pagamento</small>
+                </div>
+            </div>
+        </a>
+        <a href="<?= $baseUrl . 'adm/pontos'?>">
+            <div class="col-sm-6 col-md-3">
+                <div class="mini-charts">
+                    <small><i class="fa-solid fa-user" style="margin-right: 10px;"></i>Controles de Pontos</small>
                 </div>
             </div>
         </a>

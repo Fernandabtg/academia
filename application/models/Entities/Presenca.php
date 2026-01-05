@@ -18,6 +18,11 @@ class Presenca extends Base
      */
     private $aluno;
 
+       /**
+     * @Column(type="boolean", nullable=true)
+     */
+    private $compartilhou = false;
+
 
     public function __construct()
     {
@@ -37,6 +42,17 @@ class Presenca extends Base
         return $this->aluno;
     }
 
+    
+    public function setCompartilhou($compartilhou)
+    {
+        $this->compartilhou = $compartilhou;
+
+        return $this;
+    }
+    public function getCompartilhou()
+    {
+        return $this->compartilhou;
+    }
 
 }
 

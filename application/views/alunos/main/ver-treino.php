@@ -45,7 +45,7 @@ $this->load->helper('form');
                 </div>
                     <h3 style="font-family:<?= GTS_CONFIG_ENV["font-bold"] ?>; margin-left: 3%;color: #fff">
                     <i class="fa fa-bullseye" aria-hidden="true"></i>
-                        <b><?= $treino->getName() ?></b></h3>
+                        <b><?= isset($treino) ? $treino->getName() : 'Treino' ?></b></h3>
                     <?php
                         
                      
@@ -54,7 +54,7 @@ $this->load->helper('form');
                     ?>
                 <div class="focus-section">
                     <div class="focus-title">Foco:</div>
-                    <div class="focus-muscles"><?= $treino->getGruposMusculares() ?></div>
+                    <div class="focus-muscles"><?=  isset($treino) ? $treino->getGruposMusculares() : '' ?></div>
                 </div>
                     <div class="info-grid mb-6">
                         <div class="info-item">
@@ -245,7 +245,7 @@ $this->load->helper('form');
 
     // const dataHoje = new Date().toISOString().slice(0, 10);
 
-    // const treinoId = 'treino_' + <?= $aluno->getId() ?> + '_' + <?= $treino->getId() ?> + '_' + dataHoje ;
+   
     // const chaveTempo = `inicio_treino_${treinoId}`;
    
     // if (!localStorage.getItem(chaveTempo)) {
@@ -285,58 +285,133 @@ $this->load->helper('form');
     }
 
     function finalizar() {
-          const checkboxes = document.querySelectorAll('.select-box');
-        const todosMarcados = Array.from(checkboxes).every(cb => cb.checked);
+    const checkboxes = document.querySelectorAll('.select-box');
+    const todosMarcados = Array.from(checkboxes).every(cb => cb.checked);
 
-        if (!todosMarcados) {
-            Swal.fire({
-                title: 'Atenção!',
-                text: 'Você precisa marcar todos os exercicios para finalizar o treino.',
-                icon: 'warning'
-            });
-            return;
-        }
-        const diasSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-        const hoje = new Date();
-        const diaSemana = diasSemana[hoje.getDay()];
-
-        const dataHoje = new Date().toISOString().slice(0, 10);
-        const treinoId = 'treino_' + <?= $aluno->getId() ?> + '_' + <?= $treino->getId() ?> + '_' + dataHoje;
-        const chaveTempo = `inicio_treino_${treinoId}`;
-        const [ano, mes, dia] = dataHoje.split('-');
-        const dataFormatada = `${dia}/${mes}`;
-
-        const inicio = parseInt(localStorage.getItem(chaveTempo), 10);
-        const agora = Date.now();
-        const tempoSegundos = Math.floor((agora - inicio) / 1000);
-
-        const tempoFinal = formatarTempoModal(seconds);
-        const htmlPresenca = gerarPresencaSemanaHTML(presencasSemana);
-
+    if (!todosMarcados) {
         Swal.fire({
-            title: '<i class="fas fa-dumbbell" style="color:#9b9b9b; font-size: 60px;"></i><br>Treino Finalizado!',
- 
-             html: `
-                <h4 style="margin-bottom: 20px;margin-top: -10px;color:#fff;">${dataFormatada} - ${diaSemana}</h4>
-                <h4 style='color:#fff'>Tempo: ${tempoFinal}</h4>
-               
-                ${htmlPresenca}
-            `,
-        }).then(() => {
-           
-            $.ajax({
-                url: baseUrl + 'aluno/registrar-presenca/' + <?= $aluno->getId() ?>,
-                type: 'POST',
-                dataType: 'json',
-                success: function(response) {
-                    window.location.href = "<?= $baseUrl . 'aluno'?>";
-                },
-                error: function() {
-                    Swal.fire("Erro", "Não foi possível registrar a presença. Tente novamente.", "error");
-                }
-            });
+            title: 'Atenção!',
+            text: 'Você precisa marcar todos os exercícios para finalizar o treino.',
+            icon: 'warning'
         });
+        return;
     }
+
+    Swal.fire({
+        title: 'Foto do Treino',
+        html: `
+            <input type="file" id="fotoTreino" class="swal2-file" accept="image/*" aria-label="Foto do Treino">
+            
+        <div id="statusFoto"
+             style="margin-top:8px; font-size:13px; color:#aaa;">
+            Nenhuma foto anexada
+        </div>
+            <div style="margin-top:10px; text-align:left;">
+                <label style="cursor:pointer;">
+                    <input type="checkbox" id="compartilhouInstagram">
+                    Compartilhei no Instagram
+                </label>
+            </div>
+        `,
+        confirmButtonText: 'Confirmar',
+        showCancelButton: true,
+        cancelButtonText: 'Cancelar',
+        allowOutsideClick: false,
+        didOpen: () => {
+        const inputFile = document.getElementById('fotoTreino');
+        const status = document.getElementById('statusFoto');
+
+        inputFile.addEventListener('change', () => {
+            if (inputFile.files.length > 0) {
+                status.innerHTML = '✔ Foto anexada';
+                status.style.color = '#28a745';
+            } else {
+                status.innerHTML = 'Nenhuma foto anexada';
+                status.style.color = '#aaa';
+            }
+        });
+    },
+
+        preConfirm: () => {
+        const file = document.getElementById('fotoTreino').files[0];
+        const compartilhouInstagram = document.getElementById('compartilhouInstagram').checked;
+
+        if (!file) {
+            Swal.showValidationMessage('A foto do treino é obrigatória');
+            return false;
+        }
+
+        if (!file.type.startsWith('image/')) {
+            Swal.showValidationMessage('Envie apenas imagens');
+            return false;
+        }
+
+        return {
+            file,
+            compartilhouInstagram
+        };
+    }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            finalizarTreino();
+        }
+    });
+}
+
+function finalizarTreino() {
+    const diasSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const hoje = new Date();
+    const diaSemana = diasSemana[hoje.getDay()];
+    const formData = new FormData();
+
+    const compartilhouInstagram =
+        document.getElementById('compartilhouInstagram')?.checked ? 1 : 0;
+    
+    formData.append('compartilhou_instagram', compartilhouInstagram);
+
+    const dataHoje = new Date().toISOString().slice(0, 10);
+    const treinoId = 'treino_' + <?= $aluno->getId() ?> + '_' + dataHoje;
+    const chaveTempo = `inicio_treino_${treinoId}`;
+    const [ano, mes, dia] = dataHoje.split('-');
+    const dataFormatada = `${dia}/${mes}`;
+
+    const inicio = parseInt(localStorage.getItem(chaveTempo), 10);
+    const agora = Date.now();
+    const tempoSegundos = Math.floor((agora - inicio) / 1000);
+
+    const tempoFinal = formatarTempoModal(seconds);
+    const htmlPresenca = gerarPresencaSemanaHTML(presencasSemana);
+
+    Swal.fire({
+        title: '<i class="fas fa-dumbbell" style="color:#9b9b9b; font-size: 60px;"></i><br>Treino Finalizado!',
+        html: `
+            <h4 style="margin-bottom: 20px;margin-top: -10px;color:#fff;">
+                ${dataFormatada} - ${diaSemana}
+            </h4>
+            <h4 style='color:#fff'>Tempo: ${tempoFinal}</h4>
+            ${htmlPresenca}
+        `,
+    }).then(() => {
+        $.ajax({
+            url: baseUrl + 'aluno/registrar-presenca/' + <?= $aluno->getId() ?>,
+            type: 'POST',
+            dataType: 'json',
+            data: formData,
+            processData: false, // 🔴 obrigatório
+            contentType: false, // 🔴 obrigatório
+            success: function () {
+                window.location.href = "<?= $baseUrl . 'aluno' ?>";
+            },
+            error: function () {
+                Swal.fire("Erro", "Não foi possível registrar a presença.", "error");
+            }
+        });
+    });
+}
+
+
+
+
         function abrirModal(src) {
             document.getElementById("imagemModal").style.display = "block";
             document.getElementById("imagemModalConteudo").src = src;
