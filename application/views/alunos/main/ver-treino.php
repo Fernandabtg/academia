@@ -204,24 +204,50 @@ $this->load->helper('form');
 <script>
     let seconds = 0;
     let timerInterval = null;
+    
+    window.addEventListener('load', () => {
+        const inicio = localStorage.getItem('inicio_treino');
 
-    function updateDisplay() {
-    const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
-    const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
-    const secs = String(seconds % 60).padStart(2, '0');
-    document.getElementById("display").textContent = `${hrs}:${mins}:${secs}`;
+        if (inicio) {
+            timerInterval = setInterval(updateByTimestamp, 1000);
+            document.getElementById("start-btn").style.display = "none";
+            document.getElementById("pause-btn").style.display = "inline-block";
+            updateByTimestamp();
+        }
+    });
+
+    function updateByTimestamp() {
+        const inicio = parseInt(localStorage.getItem('inicio_treino'), 10);
+        if (!inicio) return;
+
+        const agora = Date.now();
+        const diff = Math.floor((agora - inicio) / 1000);
+
+        seconds = diff;
+        updateDisplay();
+    }
+
+    function updateDisplay() { 
+        const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0'); 
+        const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0'); 
+        const secs = String(seconds % 60).padStart(2, '0'); 
+        document.getElementById("display").textContent = `${hrs}:${mins}:${secs}`;
     }
 
     function start() {
-    if (!timerInterval) {
-        timerInterval = setInterval(() => {
-        seconds++;
-        updateDisplay();
-        }, 1000);
-        document.getElementById("start-btn").style.display = "none";
-        document.getElementById("pause-btn").style.display = "inline-block";
+        if (!timerInterval) {
+
+            if (!localStorage.getItem('inicio_treino')) {
+                localStorage.setItem('inicio_treino', Date.now());
+            }
+
+            timerInterval = setInterval(updateByTimestamp, 1000);
+
+            document.getElementById("start-btn").style.display = "none";
+            document.getElementById("pause-btn").style.display = "inline-block";
+        }
     }
-    }
+
 
     function pause() {
     clearInterval(timerInterval);
@@ -233,49 +259,22 @@ $this->load->helper('form');
     function reset() {
     clearInterval(timerInterval);
     timerInterval = null;
+
     seconds = 0;
     updateDisplay();
+
+    // 🔥 APAGA o início do treino salvo
+    localStorage.removeItem('inicio_treino');
+
     document.getElementById("pause-btn").style.display = "none";
     document.getElementById("start-btn").style.display = "inline-block";
-    }
+}
+
 
 
     const presencasSemana = <?= json_encode($diasSemana) ?>;
     console.log(presencasSemana);
 
-    // const dataHoje = new Date().toISOString().slice(0, 10);
-
-   
-    // const chaveTempo = `inicio_treino_${treinoId}`;
-   
-    // if (!localStorage.getItem(chaveTempo)) {
-    //     localStorage.setItem(chaveTempo, Date.now());
-    // }
-
-    // function formatarTempo(segundos) {
-    //     const horas = Math.floor(segundos / 3600);
-    //     const minutos = Math.floor((segundos % 3600) / 60);
-    //     const segundosRestantes = segundos % 60;
-
-    //     return `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}:${String(segundosRestantes).padStart(2, '0')}`;
-    // }
-
-    // const tempoElement = document.getElementById("tempo");
-
-    // function atualizarTempo() {
-    //     const inicio = parseInt(localStorage.getItem(chaveTempo), 10);
-    //     const agora = Date.now();
-    //     const segundos = Math.floor((agora - inicio) / 1000);
-    //     tempoElement.textContent = formatarTempo(segundos);
-    // }
-
-    // setInterval(atualizarTempo, 1000);
-
-
-    // function zerarCronometro() {
-    //     localStorage.removeItem(chaveTempo);
-    //     tempoElement.textContent = "00:00:00";
-    // }
 
     function formatarTempoModal(segundos) {
         const hrs = String(Math.floor(segundos / 3600)).padStart(2, '0');
@@ -375,11 +374,13 @@ function finalizarTreino() {
     const [ano, mes, dia] = dataHoje.split('-');
     const dataFormatada = `${dia}/${mes}`;
 
-    const inicio = parseInt(localStorage.getItem(chaveTempo), 10);
+    const inicio = parseInt(localStorage.getItem('inicio_treino'), 10);
     const agora = Date.now();
     const tempoSegundos = Math.floor((agora - inicio) / 1000);
 
-    const tempoFinal = formatarTempoModal(seconds);
+    const tempoFinal = formatarTempoModal(tempoSegundos);
+
+
     const htmlPresenca = gerarPresencaSemanaHTML(presencasSemana);
 
     Swal.fire({
@@ -407,9 +408,10 @@ function finalizarTreino() {
             }
         });
     });
+    localStorage.removeItem('inicio_treino');
+    clearInterval(timerInterval);
+    timerInterval = null;
 }
-
-
 
 
         function abrirModal(src) {
