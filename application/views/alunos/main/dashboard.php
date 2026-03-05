@@ -68,7 +68,7 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                 <?= $object->getPontos() ?> AlphaCoins</a>
             </div>
         </div>
-        <div class="card-heade">
+        <!-- <div class="card-heade">
             <div style="display: flex;justify-content: center;">
                 <div class="col-md-6" style="border-right: 0px solid #f3f3f3;">
                     <a id="ver-avisos" class="btn btnDiv">
@@ -79,7 +79,28 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                     <i class="icons fa-solid fa-jar"></i>Produtos</a>
                 </div>
             </div>
-    </div>
+    </div> -->
+            <div class="card-header" style="margin: 2% 5%;width: 90%;">
+                <h4 style="color: #fff;">Hoje</h4>
+                   
+                <div>
+                        <p style="margin:0; font-size:14px; color:#bbb;"> Treino</p>
+                    <div id="timer-box">
+                        <div id="display">00:00:00</div>
+                            <div id="controls">
+                                <button class="btn-cron" id="start-btn" onclick="start()">
+                                    <i class="fa fa-play" aria-hidden="true"></i>
+                                </button>
+                                <button class="btn-cron" id="pause-btn" onclick="pause()" style="display: none;">
+                                    <i class="fa fa-pause" aria-hidden="true"></i>
+                                </button>
+                                <button class="btn-cron" id="reset-btn" onclick="reset()">
+                                    <i class="fa fa-refresh" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                    </div>
+                </div>
+            </div>
 
     <?php if ($mensagem): ?>
         <div class="aniversario">
@@ -199,18 +220,18 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
                     // --------------------------------------------------------------------
 
                     if ($dataPagamento >= $vencimentoAnterior && $dataPagamento < $vencimentoAtual) {
-                        // Pagamento cobre o MÊS ATUAL
+                        // Pagamento válido para o mês atual
                         $vencimentoCoberto = clone $vencimentoAtual;
-
+                    
                     } elseif ($dataPagamento >= $vencimentoAtual && $dataPagamento < $vencimentoProximo) {
-                        // Pagamento cobre o PRÓXIMO MÊS (antecipado)
+                        // Pagamento antecipado
                         $vencimentoCoberto = clone $vencimentoProximo;
-
+                    
                     } else {
-                        // Se cair fora, assume mês atual
-                        // (raríssimo acontecer)
-                        $vencimentoCoberto = clone $vencimentoAtual;
+                        // Pagamento antigo → vencido
+                        $vencimentoCoberto = clone $vencimentoAnterior;
                     }
+                    
 
 
                     // --------------------------------------------------------------------
@@ -406,6 +427,7 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
 </div>
 <?php endif; ?>
 <script>
+
     document.addEventListener("DOMContentLoaded", function() {
         const modal = document.getElementById("aviso-modal");
         const closeBtn = document.getElementById("modal-close-aviso");
@@ -425,6 +447,75 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
             }
         };
     });
+
+
+    let seconds = 0;
+    let timerInterval = null;
+    
+    window.addEventListener('load', () => {
+        const inicio = localStorage.getItem('inicio_cardio');
+
+        if (inicio) {
+            timerInterval = setInterval(updateByTimestamp, 1000);
+            document.getElementById("start-btn").style.display = "none";
+            document.getElementById("pause-btn").style.display = "inline-block";
+            updateByTimestamp();
+        }
+    });
+
+    function updateByTimestamp() {
+        const inicio = parseInt(localStorage.getItem('inicio_cardio'), 10);
+        if (!inicio) return;
+
+        const agora = Date.now();
+        const diff = Math.floor((agora - inicio) / 1000);
+
+        seconds = diff;
+        updateDisplay();
+    }
+
+    function updateDisplay() { 
+        const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0'); 
+        const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0'); 
+        const secs = String(seconds % 60).padStart(2, '0'); 
+        document.getElementById("display").textContent = `${hrs}:${mins}:${secs}`;
+    }
+
+    function start() {
+        if (!timerInterval) {
+
+            if (!localStorage.getItem('inicio_cardio')) {
+                localStorage.setItem('inicio_cardio', Date.now());
+            }
+
+            timerInterval = setInterval(updateByTimestamp, 1000);
+
+            document.getElementById("start-btn").style.display = "none";
+            document.getElementById("pause-btn").style.display = "inline-block";
+        }
+    }
+
+
+    function pause() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById("pause-btn").style.display = "none";
+    document.getElementById("start-btn").style.display = "inline-block";
+    }
+
+    function reset() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    seconds = 0;
+    updateDisplay();
+
+    // 🔥 APAGA o início do treino salvo
+    localStorage.removeItem('inicio_cardio');
+
+    document.getElementById("pause-btn").style.display = "none";
+    document.getElementById("start-btn").style.display = "inline-block";
+}
 
     const profileWrapper = document.getElementById("profile-display");
     const modal = document.getElementById("profile-modal");
@@ -784,6 +875,29 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
     .footer {
         margin-top: 10%;
     }
+    #timer-box {
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+        color: white;
+        font-family: sans-serif;
+        background: linear-gradient(278deg, #1f2229, #1f2229); 
+        border: 1px solid;
+        margin-bottom: 15px;
+    }
+    .btn-cron {
+        background: linear-gradient(272deg, <?= GTS_CONFIG_ENV['secondary_color'] ?>, #f3584b) !important;
+    }
+    #display {
+    font-size: 40px;
+    }
+
+    #controls button {
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    margin: 0 10px;
+    }
 
     #alert_default {
         color: #fff;
@@ -1099,6 +1213,17 @@ if ($dataHoje->format('m-d') === $dataNascimento->format('m-d')) {
             justify-content: center;
             width: 100%;
         }
+        button {
+            font-size: 18px;
+            margin: 5px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .start { background: #4CAF50; color: white; }
+        .pause { background: #f39c12; color: white; }
+        .reset { background: #e74c3c; color: white; }
 
         .menu-grid {
             position: absolute;

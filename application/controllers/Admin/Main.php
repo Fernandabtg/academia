@@ -78,54 +78,53 @@ class Main extends MY_Admin
 			$exercicios = $this->doctrine->em->getRepository('Entities\Exercicios')->findAll();
 			$this->data['exercicios'] = $exercicios;
 
-						// 1) inicializa meses (últimos 5 meses + mês atual)
-			$months = [];   // chave interna Y-m -> total em reais
-			$labels = [];   // mesma chave -> label para exibir (ex: Abr/25)
-			$startOfThisMonth = (new \DateTimeImmutable('first day of this month'));
+				// 1) inicializa meses (últimos 5 meses + mês atual)
+			$months = [];   // Y-m => total de alunos
+			$labels = [];   // Y-m => label para o gráfico
+			$startOfThisMonth = new \DateTimeImmutable('first day of this month');
 
 			for ($i = 5; $i >= 0; $i--) {
 				$d = $startOfThisMonth->modify("-{$i} months");
-				$key = $d->format('Y-m');      // ex: 2025-09
+				$key = $d->format('Y-m');
 				$months[$key] = 0;
-				$labels[$key] = $d->format('m/y'); // ex: Sep/25 -> se quiser pt-BR veja nota abaixo
+				$labels[$key] = $d->format('m/y'); // ex: 09/25
 			}
 
-			// 2) mapa de preços (normalize strings)
-			$priceMap = [
-				'integral' => 50,
-				'promoção casal' => 45,
-				'promocao casal' => 45,
-				'promocão casal' => 45, // só por precaução
-			];
+			// 2) controle para não contar o mesmo aluno duas vezes no mesmo mês
+			$alunoMesPago = []; // [alunoId][Y-m] = true
 
-			// 3) percorrer todos os alunos e todos os pagamentos
+			// 3) percorrer alunos e pagamentos
 			foreach ($alunos as $aluno) {
-				$pagamentos = iterator_to_array($aluno->getPagamento()); // collection -> array
+				$alunoId = $aluno->getId();
+				$pagamentos = iterator_to_array($aluno->getPagamento());
+
 				foreach ($pagamentos as $p) {
+
 					if ($p->getProduto() == '') {
-						$date = $p->getDateCreated(); // DateTime
+						$date = $p->getDateCreated();
 						if (! $date instanceof \DateTimeInterface) continue;
 
 						$key = $date->format('Y-m');
-						if (! array_key_exists($key, $months)) continue; // fora da janela
+						if (! array_key_exists($key, $months)) continue;
 
-						// preferir campo de valor se existir
-						$valor = 0.0;
-						if (method_exists($p, 'getValor') && $p->getValor() !== null) {
-							$valor = (float) $p->getValor();
-						} else {
-							$tipo = trim(mb_strtolower((string)$p->getTipoPagamento()));
-							$valor = $priceMap[$tipo] ?? 0;
+						// se esse aluno já foi contado nesse mês, ignora
+						if (isset($alunoMesPago[$alunoId][$key])) {
+							continue;
 						}
 
-						$months[$key] += $valor;
+						// marca como contado
+						$alunoMesPago[$alunoId][$key] = true;
+
+						// incrementa contador do mês
+						$months[$key]++;
 					}
 				}
 			}
 
-			// 4) preparar arrays para Chart.js (mantendo a ordem)
+			// 4) preparar arrays para Chart.js
 			$labelsForJs = [];
 			$valuesForJs = [];
+
 			foreach ($months as $k => $v) {
 				$labelsForJs[] = $labels[$k];
 				$valuesForJs[] = $v;
@@ -133,6 +132,7 @@ class Main extends MY_Admin
 
 			$this->data['labelsPagamentos'] = $labelsForJs;
 			$this->data['valoresPagamentos'] = $valuesForJs;
+
 
 
 			$pendentesPagamento = 0;

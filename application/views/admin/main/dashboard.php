@@ -18,35 +18,35 @@
 
 <div class="mini-chart">
         <a href="<?= $baseUrl . 'adm/alunos/add'?>">
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-2">
                 <div class="mini-charts">
                     <small><i class="fa-solid fa-user" style="margin-right: 10px;"></i>Adicionar aluno</small>
                 </div>
             </div>
         </a>
         <a href="<?= $baseUrl . 'adm/adicionar-medidas'?>">
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-2">
                 <div class="mini-charts">
                     <small><i class="fa-solid fa-chart-column" style="margin-right: 10px;"></i>Adicionar medidas</small>
                 </div>
             </div>
         </a>
         <a href="<?= $baseUrl . 'adm/adicionar-treino'?>">
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-2">
                 <div class="mini-charts">
                     <small><i class="fa-solid fa-dumbbell" style="margin-right: 10px;"></i>Adicionar treino</small>
                 </div>
             </div>
         </a>
         <a href="<?= $baseUrl . 'adm/pagamento'?>">
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-2">
                 <div class="mini-charts">
                     <small><i class="fa-solid fa-credit-card" style="margin-right: 10px;"></i>Registrar Pagamento</small>
                 </div>
             </div>
         </a>
         <a href="<?= $baseUrl . 'adm/pontos'?>">
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-6 col-md-2">
                 <div class="mini-charts">
                     <small><i class="fa-solid fa-user" style="margin-right: 10px;"></i>Controles de Pontos</small>
                 </div>
@@ -65,16 +65,16 @@
             </div> 
         </div>
 
-        <!-- <div class="col-sm-6 col-md-6">
+        <div class="col-sm-6 col-md-6">
             <div style="margin-bottom: 15px;display: grid;" class="chart-dash">
                 <div class="col-md-2">
-                    <p>Pagamentos Registrados:</p>   
+                    <p>Alunos ativos:</p>   
                 </div>
                 <div class="col-md-12">
                     <canvas id="graficoPagamentos"></canvas> 
                 </div>
             </div> 
-        </div> -->
+        </div>
 
         <div class="col-sm-6 col-md-6">
             <div style="margin-bottom: 15px;" class="chart-dash">
@@ -235,7 +235,7 @@
         data: {
             labels: <?= json_encode($labelsPagamentos) ?>,
             datasets: [{
-                label: "(R$)",
+                label: "Alunos ativos",
                 data: <?= json_encode($valoresPagamentos) ?>,
                 backgroundColor: "rgba(226, 52, 29, 0.6)",
                 borderColor: "rgb(216, 26, 26)",
@@ -254,7 +254,7 @@
                     align: "top",
                     font: { weight: "bold", size: 12 },
                     formatter: function(value) {
-                        return "R$ " + value;
+                        return "" + value;
                     }
                 }
             },
@@ -267,7 +267,7 @@
                         color: "#fff",
                         stepSize: 50, // intervalo dos valores
                         callback: function(value) {
-                            return "R$ " + value;
+                            return "" + value;
                         }
                     }
                 }
@@ -376,7 +376,7 @@
             transition: all .25s ease;
             color: white;
             font-size: 17px;
-            height: 50px;
+            height: 80px;
             font-family: <?= GTS_CONFIG_ENV['font-bold'] ?>;
         }
 
@@ -583,6 +583,9 @@
 
             #myChartDonuts {
                 display: block !important;
+            }
+            .mini-charts { 
+                height: 50px !important;
             }
 
         }
